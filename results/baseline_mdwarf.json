@@ -1,0 +1,56 @@
+{
+ "sample": "clean M dwarfs, sectors 99-108",
+ "split": "test",
+ "n_stars": 1376,
+ "n_light_curves": 2119,
+ "n_fallback_stars": 0,
+ "n_windows": 13608,
+ "n_injected": 6744,
+ "roc_auc": 0.6087501028281722,
+ "recall_at_1pct_fpr": 0.13018979833926453,
+ "median_empty_window_score": 4.710518079290312,
+ "completeness_by_snr": [
+  {
+   "snr_lo": 0,
+   "snr_hi": 4,
+   "n": 4650,
+   "recovered": 0.013548387096774193
+  },
+  {
+   "snr_lo": 4,
+   "snr_hi": 6,
+   "n": 422,
+   "recovered": 0.0071090047393364926
+  },
+  {
+   "snr_lo": 6,
+   "snr_hi": 8,
+   "n": 269,
+   "recovered": 0.01858736059479554
+  },
+  {
+   "snr_lo": 8,
+   "snr_hi": 10,
+   "n": 207,
+   "recovered": 0.033816425120772944
+  },
+  {
+   "snr_lo": 10,
+   "snr_hi": 15,
+   "n": 343,
+   "recovered": 0.10787172011661808
+  },
+  {
+   "snr_lo": 15,
+   "snr_hi": 25,
+   "n": 326,
+   "recovered": 0.7331288343558282
+  },
+  {
+   "snr_lo": 25,
+   "snr_hi": Infinity,
+   "n": 527,
+   "recovered": 0.9943074003795066
+  }
+ ]
+}

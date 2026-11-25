@@ -1,0 +1,73 @@
+C:\Users\Adir\Desktop\Coding\Dev\exoplanet-hunter\.venv\Lib\site-packages\batman\tests.py:107: SyntaxWarning: invalid escape sequence '\ '
+  )   \     /   (
+C:\Users\Adir\Desktop\Coding\Dev\exoplanet-hunter\.venv\Lib\site-packages\batman\tests.py:119: SyntaxWarning: invalid escape sequence '\/'
+  /_ \/ |__
+Screening 17284 light curves with 12 workers ...
+C:\Users\Adir\Desktop\Coding\Dev\exoplanet-hunter\.venv\Lib\site-packages\batman\tests.py:107: SyntaxWarning: invalid escape sequence '\ '
+  )   \     /   (
+C:\Users\Adir\Desktop\Coding\Dev\exoplanet-hunter\.venv\Lib\site-packages\batman\tests.py:119: SyntaxWarning: invalid escape sequence '\/'
+  /_ \/ |__
+C:\Users\Adir\Desktop\Coding\Dev\exoplanet-hunter\.venv\Lib\site-packages\batman\tests.py:107: SyntaxWarning: invalid escape sequence '\ '
+  )   \     /   (
+C:\Users\Adir\Desktop\Coding\Dev\exoplanet-hunter\.venv\Lib\site-packages\batman\tests.py:119: SyntaxWarning: invalid escape sequence '\/'
+  /_ \/ |__
+C:\Users\Adir\Desktop\Coding\Dev\exoplanet-hunter\.venv\Lib\site-packages\batman\tests.py:107: SyntaxWarning: invalid escape sequence '\ '
+  )   \     /   (
+C:\Users\Adir\Desktop\Coding\Dev\exoplanet-hunter\.venv\Lib\site-packages\batman\tests.py:119: SyntaxWarning: invalid escape sequence '\/'
+  /_ \/ |__
+C:\Users\Adir\Desktop\Coding\Dev\exoplanet-hunter\.venv\Lib\site-packages\batman\tests.py:107: SyntaxWarning: invalid escape sequence '\ '
+  )   \     /   (
+C:\Users\Adir\Desktop\Coding\Dev\exoplanet-hunter\.venv\Lib\site-packages\batman\tests.py:119: SyntaxWarning: invalid escape sequence '\/'
+  /_ \/ |__
+C:\Users\Adir\Desktop\Coding\Dev\exoplanet-hunter\.venv\Lib\site-packages\batman\tests.py:107: SyntaxWarning: invalid escape sequence '\ '
+  )   \     /   (
+C:\Users\Adir\Desktop\Coding\Dev\exoplanet-hunter\.venv\Lib\site-packages\batman\tests.py:119: SyntaxWarning: invalid escape sequence '\/'
+  /_ \/ |__
+C:\Users\Adir\Desktop\Coding\Dev\exoplanet-hunter\.venv\Lib\site-packages\batman\tests.py:107: SyntaxWarning: invalid escape sequence '\ '
+  )   \     /   (
+C:\Users\Adir\Desktop\Coding\Dev\exoplanet-hunter\.venv\Lib\site-packages\batman\tests.py:119: SyntaxWarning: invalid escape sequence '\/'
+  /_ \/ |__
+C:\Users\Adir\Desktop\Coding\Dev\exoplanet-hunter\.venv\Lib\site-packages\batman\tests.py:107: SyntaxWarning: invalid escape sequence '\ '
+  )   \     /   (
+C:\Users\Adir\Desktop\Coding\Dev\exoplanet-hunter\.venv\Lib\site-packages\batman\tests.py:119: SyntaxWarning: invalid escape sequence '\/'
+  /_ \/ |__
+C:\Users\Adir\Desktop\Coding\Dev\exoplanet-hunter\.venv\Lib\site-packages\batman\tests.py:107: SyntaxWarning: invalid escape sequence '\ '
+  )   \     /   (
+C:\Users\Adir\Desktop\Coding\Dev\exoplanet-hunter\.venv\Lib\site-packages\batman\tests.py:119: SyntaxWarning: invalid escape sequence '\/'
+  /_ \/ |__
+C:\Users\Adir\Desktop\Coding\Dev\exoplanet-hunter\.venv\Lib\site-packages\batman\tests.py:107: SyntaxWarning: invalid escape sequence '\ '
+  )   \     /   (
+C:\Users\Adir\Desktop\Coding\Dev\exoplanet-hunter\.venv\Lib\site-packages\batman\tests.py:119: SyntaxWarning: invalid escape sequence '\/'
+  /_ \/ |__
+C:\Users\Adir\Desktop\Coding\Dev\exoplanet-hunter\.venv\Lib\site-packages\batman\tests.py:107: SyntaxWarning: invalid escape sequence '\ '
+  )   \     /   (
+C:\Users\Adir\Desktop\Coding\Dev\exoplanet-hunter\.venv\Lib\site-packages\batman\tests.py:119: SyntaxWarning: invalid escape sequence '\/'
+  /_ \/ |__
+C:\Users\Adir\Desktop\Coding\Dev\exoplanet-hunter\.venv\Lib\site-packages\batman\tests.py:107: SyntaxWarning: invalid escape sequence '\ '
+  )   \     /   (
+C:\Users\Adir\Desktop\Coding\Dev\exoplanet-hunter\.venv\Lib\site-packages\batman\tests.py:119: SyntaxWarning: invalid escape sequence '\/'
+  /_ \/ |__
+C:\Users\Adir\Desktop\Coding\Dev\exoplanet-hunter\.venv\Lib\site-packages\batman\tests.py:107: SyntaxWarning: invalid escape sequence '\ '
+  )   \     /   (
+C:\Users\Adir\Desktop\Coding\Dev\exoplanet-hunter\.venv\Lib\site-packages\batman\tests.py:119: SyntaxWarning: invalid escape sequence '\/'
+  /_ \/ |__
+  1000/17284
+  2000/17284
+  3000/17284
+  4000/17284
+  5000/17284
+  6000/17284
+  7000/17284
+  8000/17284
+  9000/17284
+  10000/17284
+  11000/17284
+  12000/17284
+  13000/17284
+  14000/17284
+  15000/17284
+  16000/17284
+  17000/17284
+
+1864 of 17284 light curves (10.8%) have a dip above SNR 15.
+Updated mdwarf_targets.csv; scores in results/dip_screen.csv

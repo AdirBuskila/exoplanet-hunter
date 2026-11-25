@@ -1,0 +1,11 @@
+C:\Users\Adir\Desktop\Coding\Dev\exoplanet-hunter\.venv\Lib\site-packages\lightkurve\prf\__init__.py:7: UserWarning: Warning: the tpfmodel submodule is not available without oktopus installed, which requires a current version of autograd. See #1452 for details.
+  warnings.warn(
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+48 stars, 66 light curves still to fetch (about 0.0 GB); free disk: 359 GB
+1 light curves have no URL in MAST's lists (not processed yet?)
+  66/66 light curves, 65 saved, 1 failed, 45/min, about 0 min left, free 359 GB
+
+Done in 1.5 min: 65 new files, 1 failed (see download_failures.csv). C:\Users\Adir\Desktop\Coding\Dev\exoplanet-hunter\data\processed\lc holds 2.93 GB.

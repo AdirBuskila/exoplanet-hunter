@@ -1,0 +1,21 @@
+C:\Users\Adir\Desktop\Coding\Dev\exoplanet-hunter\.venv\Lib\site-packages\batman\tests.py:107: SyntaxWarning: invalid escape sequence '\ '
+  )   \     /   (
+C:\Users\Adir\Desktop\Coding\Dev\exoplanet-hunter\.venv\Lib\site-packages\batman\tests.py:119: SyntaxWarning: invalid escape sequence '\/'
+  /_ \/ |__
+Light curves per split: {'train': 18, 'val': 3, 'test': 4}
+25 light curves -> 22 usable windows of 1024 points (7.1 days at 10-min cadence)
+
+Box-search baseline on 66 windows (32 with a transit):
+  ROC AUC              0.955
+  recall at 1% FPR     0.844
+  median score of empty windows  3.2 sigma (pure white noise gives about 3-4)
+  recovered fraction by expected SNR:
+    SNR    0-4     n=5     recovered=0.20
+    SNR    4-6     n=1     recovered=0.00
+    SNR    6-8     n=3     recovered=1.00
+    SNR    8-10    n=0     recovered=nan
+    SNR   10-15    n=3     recovered=1.00
+    SNR   15-25    n=4     recovered=1.00
+    SNR   25-inf   n=16    recovered=1.00
+
+Saved C:\Users\Adir\Desktop\Coding\Dev\exoplanet-hunter\results\baseline_check.json and baseline_examples.png

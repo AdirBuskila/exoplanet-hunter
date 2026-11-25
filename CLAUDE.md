@@ -1,0 +1,100 @@
+# Single-Transit Exoplanet Hunter — notes for Claude
+
+Final project of Adir Buskila for the Deep Learning course (HIT, course 60311, lecturer Idan Tobis).
+This file is the hand-over for future chats. Keep it current when decisions change.
+
+## Goal
+Find planets that TESS saw cross their star only once ("single transits") or twice far apart ("duo
+transits"). Standard pipelines look for repeating dips and mostly skip these. Adir also wants a real
+scientific contribution: a vetted list of new candidates submitted to ExoFOP, and possibly a short
+Research Note (RNAAS). Candidates are "candidates not on ExoFOP as of <date>", never "discoveries";
+confirmation needs follow-up by other teams.
+
+## Course requirements and dates
+- Individual project. Novel application, CUSTOM architecture with justification, dataset with
+  preprocessing/augmentation, PyTorch notebook shared publicly, at least one baseline, analysis of
+  challenges and future work, 10-15 minute YouTube video.
+- Proposal due Thu 7 Jan 2027 11:04. Final submission Sun 14 Feb 2027 18:05 (Moodle).
+- Course Moodle: https://md.hit.ac.il/course/view.php?id=27857
+- AI policy (binding): AI-written code is allowed if it is marked (`# AI-assisted (Claude): ...`),
+  understood by Adir, and described in an AI-usage appendix. Hiding AI use, or submitting AI work with
+  no understanding or contribution from Adir, is an integrity violation. The lecturer may examine
+  him orally. So: explain what you build, keep `docs/AI_USAGE.md` current, and leave design
+  decisions and written analysis to Adir (ask him; edit his answers for accuracy, don't invent them).
+
+## Planned approach
+- Model: 1D CNN front-end -> small transformer over unfolded light-curve windows -> two heads:
+  (a) transit / no transit with uncertainty, (b) a differentiable transit-model decoder with physical
+  latents (Rp/Rs, impact parameter, duration). NOT built yet; the architecture is Adir's main
+  contribution and should be designed with him.
+- Training data: real TESS light curves + synthetic transits injected with `batman`.
+- Baselines: box-search matched filter (done, `baseline.py`), then an AstroNet-style 1D CNN.
+- Evaluation: injection-recovery completeness vs SNR/depth, ROC AUC, recall at 1% FPR, calibration,
+  recovery of known single-transit TOIs (109 in the ExoFOP table on 2026-11-22).
+- Vetting of candidates: odd/even, secondary eclipse, centroid shift, Gaia neighbours, duration vs
+  stellar density, TRICERATOPS, eclipsing-binary catalogues, ExoFOP cross-match. Not built yet.
+- Prior work to stay clear of: ExoMiner++ (arXiv:2502.09790), ExoMiner++ 2.0 (arXiv:2601.14877),
+  Salinas et al. transformer without phase folding (arXiv:2502.07542), Planet Hunters TESS
+  (arXiv:2011.13944). Our niche must be narrower: a stellar population and/or the newest sectors.
+- Full research report: `docs/research_report.md`.
+
+## What exists (25 Nov 2026)
+- `src/transit_hunter/`: `config.py` (paths, PipelineConfig), `catalog.py` (ExoFOP TOI table, known
+  transit mask), `targets.py` (M-dwarf list, known-object flags, deep-dip screen helpers),
+  `download.py` (direct-URL bulk download -> .npz), `preprocess.py` (clean, bin, detrend, normalize),
+  `inject.py` (batman transits, per-star sizes), `dataset.py` (InjectionDataset, split_by_star),
+  `baseline.py` (box search, BLS wrapper, metrics), `kaggle_ops.py` (GPU budget, run status).
+- `scripts/01`-`07` (catalog, downloads, baseline, target list, bulk download, dip screen, rotation
+  check), `kaggle_sync_data.py`, `kaggle_run.py`; `kaggle/job/` (GPU notebook). 47 offline tests pass.
+- Data: 17,284 of 17,285 M-dwarf light curves downloaded (2.9 GB, `data/processed/lc`; 1 has no MAST
+  file). Known objects: 155 stars. Deep-dip screen (SNR > 15): 1,864 light curves (10.8%), 1,414 more
+  stars. Clean: 9,174 stars, 14,438 light curves; split 10,152 / 2,166 / 2,119 by star.
+- Box baseline on the clean test split (1,376 stars, 13,608 windows): ROC AUC 0.609, recall 0.13 at
+  1% FPR; recovered 0.99 at SNR > 25, 0.73 at 15-25, 0.11 at 10-15, <= 0.03 below 10. 69% of injections
+  have SNR < 4. (`results/baseline_mdwarf.json`)
+- Dip-screen facts (`results/rotation_check.csv`): known EBs flagged 63%; Tmag < 10 flagged 33% vs 7%
+  for Tmag > 14; fast rotators (P < 2 d) flagged 5.3% vs 11.9%. The 2-day detrend does not remove
+  spots on stars spinning in ~1 day. Only 1 of the 109 single-transit TOIs is in our sample; our M
+  dwarfs host 120 TOIs.
+- Kaggle: dataset `transit-hunter-data` holds the light curves (lc.zip) since 25 Nov.
+- `presentation/`: proposal deck (reveal.js, same theme as the pelvis-xray-3d deck), 17 slides with
+  Hebrew speaker notes (a draft for Adir), `deck.pdf`, figures from `make_figures.py`. Serve with
+  `present.cmd` (port 8766); `export_pdf.sh` makes the PDF.
+
+## Decided (25 Nov 2026, by Adir)
+- GPU: Kaggle, run daily at 09:00 by a Claude Code scheduled task (Colab can't run unattended).
+- Target sample: M dwarfs in the newest TESS sectors, 99-108, SPOC 2-min. Cut: Teff <= 3900 K and
+  (logg >= 4.5 or R* <= 0.65 Rsun). 10,743 stars, 17,285 light curves.
+- Injected transits use each star's own TIC radius and density (rho = M / R^3); planets 0.8-12 R_earth.
+- Design: `docs/superpowers/specs/2026-11-25-mdwarf-data-baseline-kaggle-design.md`;
+  plan: `docs/superpowers/plans/2026-11-25-mdwarf-data-baseline-kaggle.md`.
+
+## Open decisions (ask Adir)
+1. Window length and cadence (default: 10-min bins, 1024 points, 7.1 days).
+2. The architecture details and the loss for the physics decoder.
+
+## Environment
+- Windows 10, no GPU (16-thread CPU). GPU = Kaggle (T4), about 30 GPU-hours/week; we cap ourselves
+  at 25 h/week (week starts Saturday 00:00 UTC), logged in `results/kaggle/gpu_hours.csv`.
+- Kaggle credentials live in `.env` (git-ignored; `KAGGLE_USERNAME`, `KAGGLE_API_TOKEN` or a `KGAT_`
+  token in `KAGGLE_KEY`). Never open or print `.env`. Scripts load it via `kaggle_ops.load_kaggle_env()`
+  BEFORE importing `kaggle` (the package logs in on import).
+- Kaggle: private dataset `transit-hunter-data` (wheel, tests, catalogs, lc.zip) synced by
+  `scripts/kaggle_sync_data.py`; job = `kaggle/job/job.yaml` + `job_notebook.py`, run by
+  `scripts/kaggle_run.py`. Kaggle says "complete" even when the notebook failed: `summary.json`
+  decides. Queue time is not GPU time.
+- Claude Code scheduled task `kaggle-daily-gpu` runs `kaggle_run.py` daily at 09:00 and writes
+  `results/kaggle/<date>/report.md`. The PC must be on. It only pushes when job, code or data changed.
+- MAST is often slow: download light curves by direct URL from the per-sector bulk scripts
+  (`download.sector_lc_urls`), not with a lightkurve search per star.
+- Python 3.12 venv in `.venv` (created with `uv`). Run things with `.venv/Scripts/python.exe`.
+- `uv pip install --python .venv/Scripts/python.exe -e ".[dev]"`, tests: `.venv/Scripts/python.exe -m pytest -q`.
+- Disk C: about 370 GB free (25 Nov). Downloads delete the FITS after conversion; keep an eye on size.
+- The project was moved out of the Google-Drive-synced course folder on purpose. Don't put data or
+  the venv back there. Course material lives in
+  `C:\Users\Adir\Desktop\BSC\שנה ג\סמסטר א\למידה עמוקה`.
+- Git repo initialised, nothing committed or pushed yet. Commit only when Adir asks.
+
+## Working with Adir
+- Plain, simple English; explain astronomy and ML terms when they first appear.
+- He wants the project to be ambitious, not minimal.

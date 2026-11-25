@@ -1,0 +1,660 @@
+<!doctype html>
+<html lang="en">
+<!-- AI-assisted (Claude): proposal deck, built on the reveal.js setup and theme of the pelvis-xray-3d deck.
+     Every number here comes from results/*.json|csv|log of this repo (25 Nov 2026). Speaker notes are a draft for Adir. -->
+<head>
+<meta charset="utf-8">
+<title>One dip, no repeat · Single-transit planets around M dwarfs · Adir Buskila</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="vendor/reveal/reset.css">
+<link rel="stylesheet" href="vendor/reveal/reveal.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  :root { --mdwarf: #ff9a5c; }
+  .notes-he { direction: rtl; text-align: right; }
+  .hero-canvas { position: absolute; top: 0; right: 0; width: 1920px; height: 1080px; pointer-events: none; }
+  .m { color: var(--mdwarf); }
+  .media.lc { background: #070a11; }
+  .media.lc img { width: 100%; }
+  .media.lc .tag { left: auto; right: 16px; }
+  .stage { display: flex; align-items: stretch; gap: 0; }
+  .blk { background: var(--panel); border: 1px solid var(--edge); border-radius: 16px; padding: 22px 18px; display: flex; flex-direction: column; justify-content: center; gap: 8px; text-align: center; }
+  .blk .t { font-family: var(--head); font-weight: 600; font-size: 29px; }
+  .blk .s { font-size: 20px; color: var(--dim); line-height: 1.35; }
+  .blk.on { border-color: rgba(127,208,255,.6); box-shadow: 0 0 40px rgba(127,208,255,.10) inset; }
+  .blk.hot { border-color: rgba(255,207,127,.55); box-shadow: 0 0 40px rgba(255,207,127,.08) inset; }
+  .open { font-family: var(--mono); font-size: 17px; letter-spacing: .1em; color: var(--warm); border: 1px dashed rgba(255,207,127,.5); border-radius: 6px; padding: 2px 8px; }
+  .tline.wide { grid-template-columns: 230px repeat(12, 1fr); }
+  .seg.d { background: rgba(125,255,176,.75); }
+  .mini { font-size: 22px; color: var(--dim); line-height: 1.4; }
+  .stat.m { color: var(--mdwarf); }
+</style>
+</head>
+<body>
+<div class="reveal"><div class="slides">
+
+<!-- 1 · TITLE ------------------------------------------------------------ -->
+<section>
+  <canvas class="hero-canvas" id="hero1" width="1920" height="1080"></canvas>
+  <div class="scrim"></div>
+  <div class="title-wrap">
+    <div class="kicker">Final project proposal <span class="n">·</span> Deep Learning 60311</div>
+    <h1>One dip,<br><span class="m">no repeat</span></h1>
+    <p class="lede">Hunting planets that TESS saw cross their star only once, around the small red stars called <span class="m">M dwarfs</span>, in the newest sectors of the sky survey.</p>
+    <div class="names"><span><b>Adir Buskila</b></span><span>HIT · lecturer Idan Tobis</span><span>2027</span></div>
+  </div>
+  <aside class="notes"><div class="notes-he">
+    <p><b>שקופית 1/17 · פתיחה · ~15 שנ׳ · בלי לחיצות</b></p>
+    <p>שלום, אני אדיר. הפרויקט שלי מחפש כוכבי לכת שהטלסקופ TESS ראה עוברים מול הכוכב שלהם רק פעם אחת. באנימציה: הכוכב האדום הוא ננס M, כוכב קטן וקר, וכשכוכב הלכת עובר מולו, האור יורד קצת. פעם אחת, ואז שקט.</p>
+    <p>⏭ <b>עוברים לשקופית הבאה</b></p>
+  </div></aside>
+</section>
+
+<!-- 2 · WHAT A TRANSIT IS ------------------------------------------------ -->
+<section>
+  <div class="frame">
+    <div class="kicker"><span class="n">01</span> The signal</div>
+    <h2>A planet shows itself as a <span class="hl">small, regular dip</span> in starlight.</h2>
+    <div class="body" style="top:300px">
+      <div class="media lc"><img src="img/toi672.png" alt="TOI-672 light curve, sector 100"><span class="tag">TOI-672 · TESS sector 100 · our data</span></div>
+      <div class="cols c3" style="margin-top:40px; gap:40px; align-items:start">
+        <div><div class="stat x">0.9 %</div><div class="stat-l">dip depth: the planet blocks this much of the star</div></div>
+        <div class="fragment rise"><div class="stat hl">3.6 days</div><div class="stat-l">between dips: the orbit, so 6 dips in one sector</div></div>
+        <div class="fragment rise"><div class="stat">27 days</div><div class="stat-l">one TESS sector: how long each patch of sky is watched</div></div>
+      </div>
+      <p class="foot">Light curve = brightness over time. Grey: raw 2-minute points; blue: 10-minute bins after removing slow trends; gold: points in transit. TOI-672 b is a confirmed planet (ExoFOP).</p>
+    </div>
+  </div>
+  <aside class="notes"><div class="notes-he">
+    <p><b>שקופית 2/17 · האות · ~30 שנ׳ · 2 לחיצות</b></p>
+    <p>זה עקום אור אמיתי מהנתונים שלי: הבהירות של כוכב לאורך 27 יום. כל ירידה צהובה היא כוכב לכת שחוסם כ-0.9% מהאור.</p>
+    <p>▶ <b>לחיצה 1:</b> הירידות חוזרות כל 3.6 ימים, וזה זמן ההקפה.</p>
+    <p>▶ <b>לחיצה 2:</b> TESS מסתכל על כל חלק בשמיים 27 יום, אז כאן רואים שש ירידות.</p>
+    <p>⏭ <b>עוברים לשקופית הבאה</b></p>
+  </div></aside>
+</section>
+
+<!-- 3 · WHY SINGLE TRANSITS ARE MISSED ----------------------------------- -->
+<section>
+  <div class="frame">
+    <div class="kicker"><span class="n">02</span> The gap</div>
+    <h2>Standard pipelines <span class="x">fold</span> on the period. A planet with <span class="hl">one</span> dip has no period to fold.</h2>
+    <div class="body" style="top:330px">
+      <figure class="chart" style="margin:0">
+        <svg viewBox="0 0 1960 430" width="100%" role="img" aria-label="Transits of three planets during one 27-day sector">
+          <title>What one 27-day sector catches for three orbital periods</title>
+          <rect x="883" y="20" width="53" height="360" fill="rgba(143,166,196,0.07)"/>
+          <text class="sub" x="909" y="408" text-anchor="middle">data gap</text>
+          <g class="tick" text-anchor="middle"><text x="200" y="408">day 0</text><text x="1640" y="408">day 27</text></g>
+          <!-- row 1: P = 3.6 d -->
+          <g>
+            <path fill="none" stroke="#7fd0ff" stroke-width="3" d="M200,70 L258,70 L263,98 L273,98 L278,70 L447,70 L452,98 L462,98 L467,70 L642,70 L647,98 L657,98 L662,70 L831,70 L836,98 L846,98 L851,70 L883,70 M936,70 L1020,70 L1025,98 L1035,98 L1040,70 L1209,70 L1214,98 L1224,98 L1229,70 L1404,70 L1409,98 L1419,98 L1424,70 L1593,70 L1598,98 L1608,98 L1613,70 L1640,70"/>
+            <text class="lbl" x="180" y="78" text-anchor="end">P = 3.6 d</text>
+            <text class="sub" x="1660" y="78" style="fill:#7dffb0">a dip every 3.6 d · fold ✓</text>
+          </g>
+          <!-- row 2: P = 21 d -->
+          <g class="fragment rise">
+            <path fill="none" stroke="#ffcf7f" stroke-width="3" d="M200,200 L663,200 L668,236 L678,236 L683,200 L883,200 M936,200 L1640,200"/>
+            <text class="lbl" x="180" y="208" text-anchor="end">P = 21 d</text>
+            <text class="sub" x="1660" y="208" style="fill:#ffcf7f">1 dip · nothing to fold</text>
+          </g>
+          <!-- row 3: P = 90 d -->
+          <g class="fragment rise">
+            <path fill="none" stroke="#ffcf7f" stroke-width="3" d="M200,330 L883,330 M936,330 L1083,330 L1088,372 L1098,372 L1103,330 L1640,330"/>
+            <text class="lbl" x="180" y="338" text-anchor="end">P = 90 d</text>
+            <text class="sub" x="1660" y="338" style="fill:#ffcf7f">1 dip here, 0 in most sectors</text>
+          </g>
+        </svg>
+      </figure>
+      <p class="lede fragment rise" style="margin-top:14px !important">Planet Hunters TESS: <span class="hl">73 of its 90</span> best candidates were single transits the main pipelines had missed.</p>
+      <p class="foot">Folding = stacking the light curve at a trial period so repeated dips add up. TESS's main search wants at least two transits. Planet Hunters TESS: Eisner et al. 2021, arXiv:2011.13944.</p>
+    </div>
+  </div>
+  <aside class="notes"><div class="notes-he">
+    <p><b>שקופית 3/17 · הפער · ~35 שנ׳ · 3 לחיצות</b></p>
+    <p>החיפוש הרגיל "מקפל" את עקום האור לפי מחזור: עורם את כל הירידות אחת על השנייה כדי שיתחזקו. לכוכב לכת של 3.6 ימים יש שמונה ירידות בסקטור, וזה עובד.</p>
+    <p>▶ <b>לחיצה 1:</b> לכוכב לכת של 21 יום יש ירידה אחת. אין מה לקפל.</p>
+    <p>▶ <b>לחיצה 2:</b> ושל 90 יום: לכל היותר אחת, ובדרך כלל אפס.</p>
+    <p>▶ <b>לחיצה 3:</b> פרויקט Planet Hunters TESS הראה שזה לא שולי: 73 מתוך 90 המועמדים הטובים שלהם היו מעבר יחיד שהצנרת הרגילה פספסה.</p>
+    <p>⏭ <b>עוברים לשקופית הבאה</b></p>
+  </div></aside>
+</section>
+
+<!-- 4 · WHY M DWARFS ----------------------------------------------------- -->
+<section>
+  <div class="frame">
+    <div class="kicker"><span class="n">03</span> Where to look</div>
+    <h2>Small stars make <span class="m">deep dips</span>, so small planets become visible.</h2>
+    <div class="body" style="top:300px">
+      <div class="cols c2" style="align-items:center; gap:80px">
+        <div>
+          <div class="eq">depth ≈ (<i>R</i><sub>planet</sub> / <i>R</i><sub>star</sub>)²</div>
+          <ul class="bul" style="margin-top:44px">
+            <li>An <b>M dwarf</b> is a cool red star, 0.1–0.6 times the Sun's size: <b>3 of every 4 stars</b> near us.</li>
+            <li class="fragment rise">Planets in their warm zone orbit in <b>weeks</b>, so one 27-day sector often catches a <b>single</b> transit.</li>
+            <li class="fragment rise">Sectors <b>99–108</b> are the newest. They are newer than the data in the published searches.</li>
+          </ul>
+        </div>
+        <div>
+          <div class="cols" style="grid-template-columns:1fr 1fr; gap:34px">
+            <div><div class="stat" style="font-size:80px">84 ppm</div><div class="stat-l">an Earth crossing the Sun</div></div>
+            <div class="fragment rise" data-fragment-index="0"><div class="stat m" style="font-size:80px">500 ppm</div><div class="stat-l">the same Earth crossing our median M dwarf (0.41 R<sub>☉</sub>)</div></div>
+            <div class="fragment rise" style="grid-column: span 2" data-fragment-index="2"><div class="stat x">10,743</div><div class="stat-l">M dwarfs that TESS watched at 2-minute cadence in sectors 99–108 (17,285 light curves)</div></div>
+          </div>
+        </div>
+      </div>
+      <p class="foot">ppm = parts per million of the star's light. M-dwarf cut: T<sub>eff</sub> ≤ 3900 K and (log g ≥ 4.5 or R ≤ 0.65 R<sub>☉</sub>), TIC v8.2. "3 of 4": M dwarfs are about 75% of stars in the solar neighbourhood.</p>
+    </div>
+  </div>
+  <aside class="notes"><div class="notes-he">
+    <p><b>שקופית 4/17 · איפה לחפש · ~35 שנ׳ · 3 לחיצות</b></p>
+    <p>עומק הירידה הוא בערך היחס בין רדיוס כוכב הלכת לרדיוס הכוכב, בריבוע. כדור הארץ מול השמש: 84 חלקים למיליון, כמעט בלתי נראה.</p>
+    <p>▶ <b>לחיצה 1:</b> אותו כדור ארץ מול ננס M טיפוסי מהמדגם שלי: 500, פי שש. ובאזור החם שלהם, ההקפה היא שבועות, אז בסקטור אחד רואים לרוב מעבר אחד.</p>
+    <p>▶ <b>לחיצה 2:</b> אני לוקח את הסקטורים הכי חדשים, 99 עד 108, שהמאמרים שפורסמו עוד לא כיסו.</p>
+    <p>▶ <b>לחיצה 3:</b> סך הכל 10,743 ננסי M ו-17,285 עקומי אור.</p>
+    <p>⏭ <b>עוברים לשקופית הבאה</b></p>
+  </div></aside>
+</section>
+
+<!-- 5 · PRIOR WORK ------------------------------------------------------- -->
+<section>
+  <div class="frame">
+    <div class="kicker"><span class="n">04</span> Prior work</div>
+    <h2>The direction is proven. <span class="hl">Our slice is narrower.</span></h2>
+    <div class="body" style="top:270px">
+      <table class="tbl">
+        <thead><tr><th style="width:26%">Work</th><th style="width:38%">What it does</th><th>What it leaves</th></tr></thead>
+        <tbody>
+          <tr><td>ExoMiner++ <span class="small mono">· 2025</span></td><td>Vets 147,568 TESS signals; 50 new candidates</td><td>Needs a periodic signal from the pipeline first</td></tr>
+          <tr class="fragment rise"><td>Planet Hunters TESS <span class="small mono">· 2021</span></td><td>Citizen scientists inspect light curves by eye</td><td>Doesn't scale; no learned model</td></tr>
+          <tr class="fragment rise"><td>Transformer, no folding <span class="small mono">· 2025</span></td><td>214 new candidates, 88 single-transit</td><td>All stars, older sectors; a black-box score</td></tr>
+          <tr class="fragment rise" style="background:rgba(255,154,92,0.06)"><td class="m">This project</td><td><b style="color:var(--text)">M dwarfs</b>, sectors <b style="color:var(--text)">99–108</b>, single + duo transits</td><td>Physical outputs (size, impact, duration) that can be <b style="color:var(--text)">checked against the star</b></td></tr>
+        </tbody>
+      </table>
+      <p class="foot">ExoMiner++ arXiv:2502.09790 · Planet Hunters TESS arXiv:2011.13944 · Salinas et al. arXiv:2502.07542. Duo transit = two dips far apart, with a gap too long to pin down the period.</p>
+    </div>
+  </div>
+  <aside class="notes"><div class="notes-he">
+    <p><b>שקופית 5/17 · עבודות קודמות · ~35 שנ׳ · 3 לחיצות</b></p>
+    <p>ExoMiner++ מסווג אותות שהצנרת כבר מצאה, אז הוא צריך אות מחזורי.</p>
+    <p>▶ <b>לחיצה 1:</b> Planet Hunters עובד בעיניים של מתנדבים, וזה לא סקיילבילי.</p>
+    <p>▶ <b>לחיצה 2:</b> ב-2025 transformer בלי קיפול מצא 214 מועמדים, 88 מהם מעבר יחיד. זה מוכיח שהכיוון אמיתי, אז התרומה שלי צריכה להיות צרה יותר.</p>
+    <p>▶ <b>לחיצה 3:</b> אצלי: רק ננסי M, רק הסקטורים החדשים, ומודל שמוציא גדלים פיזיקליים שאפשר לבדוק מול הכוכב.</p>
+    <p>⏭ <b>עוברים לשקופית הבאה</b></p>
+  </div></aside>
+</section>
+
+<!-- 6 · DATA FUNNEL ------------------------------------------------------ -->
+<section>
+  <div class="frame">
+    <div class="kicker"><span class="n">05</span> Data · already downloaded</div>
+    <h2>From every 2-minute target to a <span class="x">clean</span> training set.</h2>
+    <div class="body" style="top:290px">
+      <div class="cols c2" style="align-items:start; gap:70px">
+        <div>
+          <div class="funnel">
+            <div class="fun"><div class="bar" style="width:460px">10,743</div><span class="lab">M dwarfs · 17,284 light curves downloaded (2.9 GB)</span></div>
+            <div class="fun fragment rise"><div class="bar" style="width:453px">10,588</div><span class="lab">minus 155 with a known planet, TOI or binary</span></div>
+            <div class="fun fragment rise"><div class="bar last" style="width:393px">9,174</div><span class="lab">minus 1,414 with an unexplained deep dip: the <b style="color:var(--text)">clean</b> stars (14,438 light curves)</span></div>
+          </div>
+        </div>
+        <div>
+          <div class="card">
+            <h3>Sources</h3>
+            <p>TESS SPOC 2-minute light curves (MAST) · TIC v8.2 star sizes and masses · ExoFOP TOI and CTOI tables · NASA Exoplanet Archive · Villanova TESS eclipsing-binary catalogue.</p>
+          </div>
+          <div class="card warm fragment rise" style="margin-top:24px">
+            <h3>Split by star</h3>
+            <p>70 / 15 / 15 % of <b style="color:var(--text)">stars</b>, never of windows, so the same star is never in training and test: 10,152 / 2,166 / 2,119 light curves.</p>
+          </div>
+        </div>
+      </div>
+      <p class="foot">Flagged stars are not thrown away: they are kept out of the "no transit" examples and searched later. Bars to scale (stars).</p>
+    </div>
+  </div>
+  <aside class="notes"><div class="notes-he">
+    <p><b>שקופית 6/17 · נתונים · ~40 שנ׳ · 3 לחיצות</b></p>
+    <p>הנתונים כבר אצלי: 10,743 ננסי M, וכל עקומי האור שלהם הורדו, כמעט 3 ג׳יגה.</p>
+    <p>▶ <b>לחיצה 1:</b> הוצאתי 155 כוכבים עם כוכב לכת ידוע, מועמד או כוכב כפול מאפיל,</p>
+    <p>▶ <b>לחיצה 2:</b> ועוד 1,414 עם ירידה עמוקה שאין לה הסבר. אלה לא נזרקים: הם רק לא משמשים כדוגמה "בלי מעבר", ואחר כך מחפשים בהם. נשארו 9,174 כוכבים נקיים.</p>
+    <p>▶ <b>לחיצה 3:</b> החלוקה היא לפי כוכב, כדי שאותו כוכב לא יופיע גם באימון וגם בבדיקה.</p>
+    <p>⏭ <b>עוברים לשקופית הבאה</b></p>
+  </div></aside>
+</section>
+
+<!-- 7 · PREPROCESSING ---------------------------------------------------- -->
+<section>
+  <div class="frame">
+    <div class="kicker"><span class="n">06</span> Preprocessing</div>
+    <h2>Clean, bin, remove the star's own wobbles, cut into windows.</h2>
+    <div class="body" style="top:280px">
+      <div class="cols c55-45" style="align-items:start">
+        <div class="media lc"><img src="img/rotator.png" alt="Fast-rotating M dwarf before and after detrending"><span class="tag">TIC 88478727 · spins in 1.06 days</span></div>
+        <div>
+          <ul class="bul">
+            <li><b>Clean:</b> drop flagged cadences, clip 5σ outliers.</li>
+            <li><b>Bin:</b> 2-min → 10-min points (√5 ≈ 2.2× less noise per point).</li>
+            <li><b>Detrend:</b> divide by a 2-day running median.</li>
+            <li><b>Normalize:</b> flux ÷ robust noise σ.</li>
+            <li><b>Window:</b> 1024 points = <b>7.1 days</b>, step 256.</li>
+          </ul>
+          <p class="mini fragment rise" style="margin-top:22px">A 2-day median <span class="hl">can't follow</span> a star that spins in one day: its starspots survive (gold). The model must learn to see a dip <b style="color:var(--text)">through</b> them.</p>
+        </div>
+      </div>
+      <p class="foot">Window length and bin size are an open choice (alternative: 2-min data, shorter windows). Spots = dark patches that rotate with the star and make it brighten and dim.</p>
+    </div>
+  </div>
+  <aside class="notes"><div class="notes-he">
+    <p><b>שקופית 7/17 · עיבוד מקדים · ~35 שנ׳ · לחיצה אחת</b></p>
+    <p>ניקוי, איחוד לנקודות של 10 דקות, הסרת המגמות של הכוכב עצמו עם חציון נע של יומיים, נרמול לפי רמת הרעש, וחיתוך לחלונות של 7 ימים.</p>
+    <p>▶ <b>לחיצה 1:</b> אבל הנה בעיה אמיתית מהנתונים: הכוכב הזה מסתובב פעם ביום, והכתמים שלו שורדים את הסרת המגמה. במקום להסתיר את זה, הרשת צריכה ללמוד לזהות ירידה גם דרך זה.</p>
+    <p>⏭ <b>עוברים לשקופית הבאה</b></p>
+  </div></aside>
+</section>
+
+<!-- 8 · INJECTION -------------------------------------------------------- -->
+<section>
+  <div class="frame">
+    <div class="kicker"><span class="n">07</span> Training data</div>
+    <h2>Real noise, <span class="hl">fake planets</span>: inject transits we know the answer to.</h2>
+    <div class="body" style="top:280px">
+      <div class="cols c55-45" style="align-items:start">
+        <div class="media lc"><img src="img/inject.png" alt="One window without and with an injected transit"><span class="tag">same window · empty / + 2.4 R⊕ planet</span></div>
+        <div>
+          <ul class="bul">
+            <li><b>batman</b> draws a physically correct transit, with limb darkening.</li>
+            <li>Each star gets planets sized for <b>its own</b> radius and density (from TIC).</li>
+            <li>0.8–12 Earth radii, periods 20–400 days, random impact and timing.</li>
+            <li class="fragment rise"><b>Augmentation for free:</b> new planets every epoch, half the windows empty.</li>
+            <li class="fragment rise">Real systematics stay in: note the <span class="hl">ramp after the gap</span> at day 5.</li>
+          </ul>
+        </div>
+      </div>
+      <p class="foot">Shown: TIC 162809834, sector 100 (test split). Injected planet 2.41 R⊕, depth 1,622 ppm, 8.2 h, impact 0.49, expected SNR 14.7. Duration follows from the star's density: ρ = M / R³.</p>
+    </div>
+  </div>
+  <aside class="notes"><div class="notes-he">
+    <p><b>שקופית 8/17 · נתוני אימון · ~35 שנ׳ · 2 לחיצות</b></p>
+    <p>אין מספיק מעברים יחידים אמיתיים כדי לאמן, אז אני משתיל כוכבי לכת מזויפים ברעש אמיתי. למעלה חלון ריק, למטה אותו חלון עם כוכב לכת בגודל 2.4 כדורי ארץ. הספרייה batman מחשבת צורה פיזיקלית נכונה, והגודל והמשך נקבעים לפי הכוכב הספציפי.</p>
+    <p>▶ <b>לחיצה 1:</b> זו גם האוגמנטציה: בכל epoch כוכבי לכת חדשים.</p>
+    <p>▶ <b>לחיצה 2:</b> והרעש האמיתי נשאר, כמו הרמפה אחרי הפער ביום 5, שנראית קצת כמו מעבר בעצמה.</p>
+    <p>⏭ <b>עוברים לשקופית הבאה</b></p>
+  </div></aside>
+</section>
+
+<!-- 9 · PIPELINE --------------------------------------------------------- -->
+<section>
+  <div class="frame">
+    <div class="kicker"><span class="n">08</span> Pipeline</div>
+    <h2>Five stages, from raw light curve to an <span class="hl">ExoFOP</span> report.</h2>
+    <div class="body" style="top:300px">
+      <div class="pipe">
+        <div class="stg"><div class="box"><div class="num">01 · done</div><div class="t">Light curves</div><div class="s">17,284 M-dwarf light curves, cleaned and windowed</div></div></div>
+        <div class="arrow">→</div>
+        <div class="stg fragment rise" data-fragment-index="0"><div class="box"><div class="num">02 · done</div><div class="t">Injection</div><div class="s">per-star batman transits, labels and true parameters</div></div></div>
+        <div class="arrow fragment rise" data-fragment-index="1">→</div>
+        <div class="stg fragment rise" data-fragment-index="1"><div class="box" style="border-color:rgba(127,208,255,.55)"><div class="num">03</div><div class="t x">Network</div><div class="s">score + physical parameters per window</div></div></div>
+        <div class="arrow fragment rise" data-fragment-index="2">→</div>
+        <div class="stg fragment rise" data-fragment-index="2"><div class="box"><div class="num">04</div><div class="t">Vetting</div><div class="s">binaries, neighbours, star density, ExoFOP match</div></div></div>
+        <div class="arrow fragment rise" data-fragment-index="3">→</div>
+        <div class="stg fragment rise" data-fragment-index="3"><div class="box" style="border-color:rgba(255,207,127,.5)"><div class="num">05</div><div class="t hl">Candidates</div><div class="s">"not on ExoFOP as of &lt;date&gt;", never "discoveries"</div></div></div>
+      </div>
+      <div class="card warm fragment rise" data-fragment-index="4" style="margin:46px auto 0; max-width:1150px; text-align:center">
+        <p style="color:var(--text); font-size:29px"><span class="hl">Baseline:</span> a box-shaped matched filter slid over every window, scored with the <b>same</b> test split and metrics.</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes"><div class="notes-he">
+    <p><b>שקופית 9/17 · Pipeline · ~30 שנ׳ · 5 לחיצות</b></p>
+    <p>עקומי אור, שכבר מוכנים,</p>
+    <p>▶ <b>לחיצה 1:</b> השתלה, שגם היא בנויה,</p>
+    <p>▶ <b>לחיצה 2:</b> הרשת,</p>
+    <p>▶ <b>לחיצה 3:</b> סינון של מתחזים: כוכבים כפולים, שכנים בשמיים, בדיקה מול צפיפות הכוכב,</p>
+    <p>▶ <b>לחיצה 4:</b> ורשימת מועמדים. אני אקרא להם "מועמדים שלא ב-ExoFOP נכון לתאריך", לא "תגליות", כי אישור דורש תצפיות המשך.</p>
+    <p>▶ <b>לחיצה 5:</b> ולצד זה baseline קלאסי: פילטר בצורת קופסה.</p>
+    <p>⏭ <b>עוברים לשקופית הבאה</b></p>
+  </div></aside>
+</section>
+
+<!-- 10 · ARCHITECTURE ---------------------------------------------------- -->
+<section>
+  <div class="frame">
+    <div class="kicker"><span class="n">09</span> Proposed model <span class="open">details open</span></div>
+    <h2>A CNN sees the dip, a transformer sees the window, a <span class="hl">physics decoder</span> explains it.</h2>
+    <div class="body" style="top:330px">
+      <div class="stage" style="gap:0; align-items:stretch">
+        <div class="blk" style="flex:0.8"><div class="t">Window</div><div class="s">1024 points<br>7.1 days</div></div>
+        <div class="arrow">→</div>
+        <div class="blk" style="flex:1"><div class="t">1D CNN</div><div class="s">local shape:<br>ingress, flat bottom, egress</div></div>
+        <div class="arrow">→</div>
+        <div class="blk on" style="flex:1.1"><div class="t x">Transformer</div><div class="s">whole window at once,<br>no period, no folding</div></div>
+        <div class="arrow">→</div>
+        <div style="flex:2.1; display:flex; flex-direction:column; gap:18px">
+          <div class="blk fragment rise" data-fragment-index="0"><div class="t">Head A · transit?</div><div class="s">probability + uncertainty</div></div>
+          <div class="blk hot fragment rise" data-fragment-index="1"><div class="t hl">Head B · physics</div><div class="s">R<sub>p</sub>/R<sub>s</sub>, impact, duration, time → differentiable transit model → <b style="color:var(--text)">expected dip</b></div></div>
+        </div>
+      </div>
+      <div class="cols c3 fragment rise" data-fragment-index="2" style="margin-top:40px; gap:34px">
+        <p class="mini"><b style="color:var(--text)">Why a CNN:</b> a transit is a local shape, 18–90 points long.</p>
+        <p class="mini"><b style="color:var(--text)">Why attention:</b> a spot or a ramp only looks wrong next to the rest of the window.</p>
+        <p class="mini"><b style="color:var(--text)">Why physics:</b> the fitted duration must match the star's density. If not: not a planet.</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes"><div class="notes-he">
+    <p><b>שקופית 10/17 · המודל המוצע · ~45 שנ׳ · 3 לחיצות</b></p>
+    <p>החלון נכנס ל-CNN חד-ממדי שלומד צורה מקומית: כניסה, תחתית שטוחה, יציאה. אחריו transformer שמסתכל על כל החלון ביחד, בלי מחזור ובלי קיפול.</p>
+    <p>▶ <b>לחיצה 1:</b> ראש אחד: האם יש מעבר, עם אי-ודאות.</p>
+    <p>▶ <b>לחיצה 2:</b> ראש שני: מוציא פרמטרים פיזיקליים, ומודל מעבר דיפרנציאבילי מצייר מהם את הירידה הצפויה.</p>
+    <p>▶ <b>לחיצה 3:</b> ולמה: CNN לצורה, attention להקשר, ופיזיקה כי משך המעבר חייב להתאים לצפיפות הכוכב. אם לא, זה כנראה לא כוכב לכת. גדלי השכבות וה-loss של הראש הפיזיקלי עדיין פתוחים, ואני מחליט עליהם בשלב הבא.</p>
+    <p>⏭ <b>עוברים לשקופית הבאה</b></p>
+  </div></aside>
+</section>
+
+<!-- 11 · BASELINE -------------------------------------------------------- -->
+<section>
+  <div class="frame">
+    <div class="kicker"><span class="n">10</span> Baseline · already measured</div>
+    <h2>The box filter finds the obvious ones. <span class="hl">Mid-strength dips are the gap.</span></h2>
+    <div class="body" style="top:300px">
+      <div class="cols" style="grid-template-columns: 1fr 360px; gap:50px; align-items:center">
+        <figure class="chart" style="margin:0">
+          <svg viewBox="0 0 1640 470" width="100%" role="img" aria-label="Box-search recovery by expected SNR">
+            <title>Box-search baseline: fraction of injected transits recovered at 1% false-positive rate, by expected SNR (clean M dwarfs, test split)</title>
+            <rect x="543" y="20" width="634" height="360" fill="rgba(255,207,127,0.06)" class="fragment" data-fragment-index="0"/>
+            <text class="sub fragment" data-fragment-index="0" x="860" y="16" text-anchor="middle" style="fill:#ffcf7f">the target for the network</text>
+            <g>
+              <line class="grid" x1="120" x2="1600" y1="380" y2="380"/><line class="grid" x1="120" x2="1600" y1="295" y2="295"/>
+              <line class="grid" x1="120" x2="1600" y1="210" y2="210"/><line class="grid" x1="120" x2="1600" y1="125" y2="125"/>
+              <line class="grid" x1="120" x2="1600" y1="40" y2="40"/>
+              <g class="tick" text-anchor="end"><text x="104" y="386">0</text><text x="104" y="301">25%</text><text x="104" y="216">50%</text><text x="104" y="131">75%</text><text x="104" y="46">100%</text></g>
+            </g>
+            <line class="axis" x1="120" x2="1600" y1="380" y2="380"/>
+            <g fill="#7fd0ff" opacity="0.75">
+              <rect x="151" y="376.6" width="150" height="3.4" rx="2"><title>SNR 0-4: 1% (n=4650)</title></rect>
+              <rect x="362" y="376.6" width="150" height="3.4" rx="2"><title>SNR 4-6: 1% (n=422)</title></rect>
+              <rect x="574" y="373.2" width="150" height="6.8" rx="2"><title>SNR 6-8: 2% (n=269)</title></rect>
+              <rect x="785" y="369.8" width="150" height="10.2" rx="2"><title>SNR 8-10: 3% (n=207)</title></rect>
+              <rect x="996" y="342.6" width="150" height="37.4" rx="4"><title>SNR 10-15: 11% (n=343)</title></rect>
+              <rect x="1208" y="131.8" width="150" height="248.2" rx="4"><title>SNR 15-25: 73% (n=326)</title></rect>
+              <rect x="1419" y="43.4" width="150" height="336.6" rx="4"><title>SNR above 25: 99% (n=527)</title></rect>
+            </g>
+            <g class="val" text-anchor="middle">
+              <text x="226" y="362">1%</text><text x="437" y="362">1%</text><text x="649" y="358">2%</text><text x="860" y="354">3%</text>
+              <text x="1071" y="328">11%</text><text x="1283" y="118">73%</text><text x="1494" y="30">99%</text>
+            </g>
+            <g class="tick" text-anchor="middle">
+              <text x="226" y="412">0–4</text><text x="437" y="412">4–6</text><text x="649" y="412">6–8</text><text x="860" y="412">8–10</text>
+              <text x="1071" y="412">10–15</text><text x="1283" y="412">15–25</text><text x="1494" y="412">&gt;25</text>
+            </g>
+            <text class="sub" x="860" y="456" text-anchor="middle">expected signal-to-noise of the injected transit</text>
+          </svg>
+        </figure>
+        <div>
+          <div class="stat x">0.61</div><div class="stat-l">ROC AUC over all 13,608 test windows</div>
+          <div class="stat hl" style="margin-top:34px">13%</div><div class="stat-l">of transits found at 1% false alarms</div>
+          <p class="mini" style="margin-top:28px">Most injected planets are small and the stars faint: 69% of them have SNR &lt; 4, below anyone's reach.</p>
+        </div>
+      </div>
+      <p class="foot">Test split: 1,376 clean stars, 2,119 light curves, 4,536 windows × 3 rounds of fresh injections. Recovered = box score above the 1%-false-positive threshold of empty windows. SNR = depth / σ × √(points in transit).</p>
+    </div>
+  </div>
+  <aside class="notes"><div class="notes-he">
+    <p><b>שקופית 11/17 · Baseline · ~40 שנ׳ · לחיצה אחת</b></p>
+    <p>את ה-baseline כבר מדדתי על כוכבי הבדיקה. מעל SNR של 25 הוא מוצא 99%, וב-15 עד 25 הוא מוצא 73%. אבל מתחת ל-15 הוא כמעט עיוור.</p>
+    <p>▶ <b>לחיצה 1:</b> האזור הזה, SNR בין 6 ל-15, הוא היעד של הרשת. ה-AUC הכולל נמוך, 0.61, כי רוב כוכבי הלכת המושתלים קטנים מכדי שמישהו יראה אותם, וזה צפוי.</p>
+    <p>⏭ <b>עוברים לשקופית הבאה</b></p>
+  </div></aside>
+</section>
+
+<!-- 12 · WHAT THE DATA TAUGHT US ----------------------------------------- -->
+<section>
+  <div class="frame">
+    <div class="kicker"><span class="n">11</span> First findings</div>
+    <h2>The most convincing fake single dip: a <span style="color:var(--bad)">binary star</span>.</h2>
+    <div class="body" style="top:290px">
+      <div class="media lc"><img src="img/eb.png" alt="Eclipsing binary TIC 124350360"><span class="tag" style="color:var(--bad)">TIC 124350360 · catalogued eclipsing binary · 15% dips</span></div>
+      <div class="cols" style="grid-template-columns: repeat(3, 1fr); margin-top:28px; gap:40px; align-items:start">
+        <div class="fragment rise"><div class="stat" style="color:var(--bad); font-size:76px">63%</div><div class="stat-l">of known binaries are caught by our deep-dip screen</div></div>
+        <div class="fragment rise"><div class="stat hl" style="font-size:76px">33% vs 7%</div><div class="stat-l">flagged: bright stars (T &lt; 10) vs faint (T &gt; 14). Likely because low noise makes leftover wobbles look "deep"</div></div>
+        <div class="fragment rise"><div class="stat x" style="font-size:76px">5% vs 12%</div><div class="stat-l">flagged: fast rotators vs the rest. Likely because spots raise the noise estimate and hide dips</div></div>
+      </div>
+      <p class="foot">Deep-dip screen: box search over each whole light curve, flag above SNR 15: 1,864 of 17,284 light curves (10.8%). Fast rotator: strongest period &lt; 2 d with Lomb–Scargle power &gt; 0.3. T = TESS magnitude (higher = fainter).</p>
+    </div>
+  </div>
+  <aside class="notes"><div class="notes-he">
+    <p><b>שקופית 12/17 · ממצאים ראשונים · ~40 שנ׳ · 3 לחיצות</b></p>
+    <p>זה כוכב כפול מאפיל: שני כוכבים שמסתירים זה את זה. שתי ירידות של 15%, רחוקות זו מזו. זה בדיוק נראה כמו "מעבר כפול", וזה המתחזה העיקרי.</p>
+    <p>▶ <b>לחיצה 1:</b> הסינון שלי תופס 63% מהכפולים המוכרים.</p>
+    <p>▶ <b>לחיצה 2:</b> כוכבים בהירים מסומנים הרבה יותר, כי כשהרעש נמוך כל תנודה קטנה נראית "עמוקה".</p>
+    <p>▶ <b>לחיצה 3:</b> ולהפך: כוכבים שמסתובבים מהר מסומנים פחות, כי הכתמים מנפחים את הרעש ומסתירים ירידות. שני אלה משפיעים על איזה כוכבים נכנסים לאימון, ואני אבדוק את זה בניתוח.</p>
+    <p>⏭ <b>עוברים לשקופית הבאה</b></p>
+  </div></aside>
+</section>
+
+<!-- 13 · EVALUATION & VETTING -------------------------------------------- -->
+<section>
+  <div class="frame">
+    <div class="kicker"><span class="n">12</span> Evaluation</div>
+    <h2>Measure it on fake planets. <span class="hl">Prove it</span> on real ones.</h2>
+    <div class="body" style="top:280px">
+      <div class="cols c2" style="align-items:stretch; gap:44px">
+        <div class="card on">
+          <div class="kicker">On injections · test stars</div>
+          <ul class="bul">
+            <li><b>Completeness</b> vs SNR and depth, next to the box baseline</li>
+            <li><b>ROC AUC</b> and <b>recall at 1% false alarms</b></li>
+            <li><b>Calibration:</b> does "80% sure" mean right 80% of the time?</li>
+            <li><b>Parameter error</b> of R<sub>p</sub>/R<sub>s</sub>, impact, duration</li>
+          </ul>
+        </div>
+        <div class="card warm fragment rise">
+          <div class="kicker" style="color:var(--warm)">On real transits</div>
+          <ul class="bul">
+            <li><b>120 TOIs</b> on our M dwarfs: each of their dips, scored as if it were alone</li>
+            <li><b>109</b> known single-transit TOIs across TESS</li>
+            <li><b>Vetting</b> of new hits: odd/even depth, secondary eclipse, centroid shift, Gaia neighbours, duration vs star density, TRICERATOPS</li>
+          </ul>
+        </div>
+      </div>
+      <p class="foot">TOI = TESS Object of Interest (ExoFOP). Only 1 of the 109 single-transit TOIs falls in our M-dwarf sample, so that set needs its own download. A second baseline, an AstroNet-style 1D CNN, is planned.</p>
+    </div>
+  </div>
+  <aside class="notes"><div class="notes-he">
+    <p><b>שקופית 13/17 · הערכה · ~35 שנ׳ · לחיצה אחת</b></p>
+    <p>על כוכבי לכת מושתלים: כמה מוצאים לפי SNR, AUC, recall בשיעור אזעקות שווא של 1%, כיול של אי-הוודאות, וכמה מדויקים הפרמטרים הפיזיקליים.</p>
+    <p>▶ <b>לחיצה 1:</b> ועל אמיתיים: 120 מועמדים ידועים על ננסי ה-M שלי, כשכל ירידה נבדקת כאילו היא לבד, ו-109 מעברים יחידים ידועים מכל TESS. מועמדים חדשים עוברים סדרת בדיקות שמטרתן לפסול מתחזים.</p>
+    <p>⏭ <b>עוברים לשקופית הבאה</b></p>
+  </div></aside>
+</section>
+
+<!-- 14 · COMPUTE --------------------------------------------------------- -->
+<section>
+  <div class="frame">
+    <div class="kicker"><span class="n">13</span> Compute · already running</div>
+    <h2>A free <span class="x">Tesla T4</span> on Kaggle, started by a scheduled job every morning.</h2>
+    <div class="body" style="top:310px">
+      <div class="cols c3" style="gap:40px; align-items:start">
+        <div class="card"><div class="stat x">25×</div><div class="stat-l">faster than my CPU per training step (19 ms vs 475 ms, 1D CNN, batch 256)</div></div>
+        <div class="card fragment rise"><div class="stat hl">09:00</div><div class="stat-l">daily: push code and data, run, download results, write a report. Skips when nothing changed.</div></div>
+        <div class="card fragment rise"><div class="stat ok">47 / 47</div><div class="stat-l">tests run on the GPU before every job, so a broken build never burns quota</div></div>
+      </div>
+      <p class="lede fragment rise" style="margin-top:46px !important">Kaggle gives ~30 GPU-hours a week. We cap ourselves at <span class="hl">25</span> and log every run.</p>
+    </div>
+  </div>
+  <aside class="notes"><div class="notes-he">
+    <p><b>שקופית 14/17 · חישוב · ~25 שנ׳ · 3 לחיצות</b></p>
+    <p>האימון רץ על GPU חינמי של Kaggle, פי 25 מהמעבד שלי.</p>
+    <p>▶ <b>לחיצה 1:</b> משימה מתוזמנת מריצה אותו כל בוקר ב-9 ומביאה את התוצאות.</p>
+    <p>▶ <b>לחיצה 2:</b> לפני כל ריצה עוברים 47 בדיקות, כדי לא לבזבז מכסה על קוד שבור.</p>
+    <p>▶ <b>לחיצה 3:</b> ואני מגביל את עצמי ל-25 שעות בשבוע מתוך 30.</p>
+    <p>⏭ <b>עוברים לשקופית הבאה</b></p>
+  </div></aside>
+</section>
+
+<!-- 15 · RISKS ----------------------------------------------------------- -->
+<section>
+  <div class="frame">
+    <div class="kicker"><span class="n">14</span> Risks</div>
+    <h2>What could go wrong, and the plan for each.</h2>
+    <div class="body" style="top:260px">
+      <table class="tbl">
+        <thead><tr><th style="width:30%">Risk</th><th>Mitigation</th></tr></thead>
+        <tbody>
+          <tr><td>Most hits are binaries</td><td>Vetting before anything is called a candidate; known binaries as hard negatives in training.</td></tr>
+          <tr class="fragment rise"><td>Spots, flares, ramps</td><td>Real light curves as the background, never simulated noise; inspect the top false alarms by hand.</td></tr>
+          <tr class="fragment rise"><td>Fake ≠ real transits</td><td>Score the 120 real TOIs' dips; compare injected and real score distributions.</td></tr>
+          <tr class="fragment rise"><td>Physics head doesn't train</td><td>Fall back to head A alone; the decoder becomes an ablation, not a dependency.</td></tr>
+          <tr class="fragment rise"><td>GPU quota</td><td>Short runs with checkpoints, 25 h/week cap; CPU for debugging.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <aside class="notes"><div class="notes-he">
+    <p><b>שקופית 15/17 · סיכונים · ~35 שנ׳ · 4 לחיצות</b></p>
+    <p>רוב הממצאים יהיו כוכבים כפולים: לכן יש סינון לפני שמשהו נקרא מועמד.</p>
+    <p>▶ <b>לחיצה 1:</b> כתמים, התפרצויות ורמפות: הרקע תמיד אמיתי, ואני בודק את אזעקות השווא הכי חזקות בעיניים.</p>
+    <p>▶ <b>לחיצה 2:</b> אולי מעבר מזויף לא דומה מספיק לאמיתי: לכן בודקים על 120 המועמדים האמיתיים.</p>
+    <p>▶ <b>לחיצה 3:</b> אם הראש הפיזיקלי לא מתאמן, נשארים עם ראש הסיווג, והפיזיקה הופכת לניסוי ablation.</p>
+    <p>▶ <b>לחיצה 4:</b> ומכסת ה-GPU: ריצות קצרות עם checkpoints.</p>
+    <p>⏭ <b>עוברים לשקופית הבאה</b></p>
+  </div></aside>
+</section>
+
+<!-- 16 · PLAN ------------------------------------------------------------ -->
+<section>
+  <div class="frame">
+    <div class="kicker"><span class="n">15</span> Plan</div>
+    <h2>Data and baseline are done. <span class="x">Twelve weeks</span> to the final submission.</h2>
+    <div class="body" style="top:270px">
+      <div class="tline wide">
+        <div></div><div class="wk">22 Nov</div><div class="wk">29</div><div class="wk">6 Dec</div><div class="wk">13</div><div class="wk">20</div><div class="wk">27</div><div class="wk">3 Jan</div><div class="wk">10</div><div class="wk">17</div><div class="wk">24</div><div class="wk">31</div><div class="wk">7 Feb</div>
+        <div class="row">Data &amp; baseline</div><div class="seg d" style="grid-column: span 2">done</div><div style="grid-column: span 10"></div>
+        <div class="row">CNN baseline</div><div style="grid-column: span 2"></div><div class="seg a" style="grid-column: span 2">AstroNet-style</div><div style="grid-column: span 8"></div>
+        <div class="row">Model</div><div style="grid-column: span 3"></div><div class="seg a" style="grid-column: span 4">design, train, ablations</div><div style="grid-column: span 5"></div>
+        <div class="row">Proposal</div><div style="grid-column: span 6"></div><div class="seg n">7 Jan</div><div style="grid-column: span 5"></div>
+        <div class="row">Search &amp; vetting</div><div style="grid-column: span 7"></div><div class="seg a" style="grid-column: span 3">sectors 99–108</div><div style="grid-column: span 2"></div>
+        <div class="row">Notebook &amp; video</div><div style="grid-column: span 10"></div><div class="seg n" style="grid-column: span 2">14 Feb</div>
+      </div>
+      <p class="lede" style="margin-top:40px !important; font-size:28px">After the course: submit the vetted candidates to ExoFOP, and possibly a short Research Note.</p>
+    </div>
+  </div>
+  <aside class="notes"><div class="notes-he">
+    <p><b>שקופית 16/17 · תוכנית · ~25 שנ׳ · בלי לחיצות</b></p>
+    <p>הנתונים וה-baseline כבר מוכנים. עד ההגשה: baseline שני של CNN, תכנון ואימון המודל, חיפוש בכל הסקטורים וסינון, ובסוף מחברת וסרטון. אחרי הקורס אני רוצה להגיש את המועמדים ל-ExoFOP.</p>
+    <p>⏭ <b>עוברים לשקופית הבאה</b></p>
+  </div></aside>
+</section>
+
+<!-- 17 · CLOSE ----------------------------------------------------------- -->
+<section>
+  <canvas class="hero-canvas" id="hero2" width="1920" height="1080"></canvas>
+  <div class="scrim"></div>
+  <div class="title-wrap" style="bottom:140px">
+    <div class="kicker">In one line each</div>
+    <ul class="bul" style="max-width:1050px">
+      <li><b>Problem:</b> planets that transit once are skipped by period-folding searches.</li>
+      <li><b>Data:</b> 9,174 clean M dwarfs from the newest TESS sectors, already downloaded.</li>
+      <li><b>Method:</b> CNN + transformer with a physics decoder, trained on injected transits.</li>
+      <li><b>Bar to beat:</b> box filter, 11% recovery at SNR 10–15 (measured).</li>
+    </ul>
+    <h1 style="margin-top:56px; font-size:96px">Questions?</h1>
+    <div class="names"><span><b>Adir Buskila</b></span><span>Deep Learning 60311 · HIT</span></div>
+  </div>
+  <aside class="notes"><div class="notes-he">
+    <p><b>שקופית 17/17 · סיום · ~20 שנ׳ · בלי לחיצות</b></p>
+    <p>לסיכום: כוכבי לכת שעוברים פעם אחת נופלים בין הכיסאות. יש לי כבר 9,174 ננסי M נקיים, baseline מדוד, ותשתית GPU. הצעד הבא הוא המודל. תודה, אשמח לשאלות.</p>
+    <hr><p><b>שאלות צפויות:</b></p>
+    <p>• למה לא לקפל? כי יש רק מעבר אחד, אין מחזור.</p>
+    <p>• איך יודעים שזה כוכב לכת ולא כוכב כפול? בדיקות זוגי/אי-זוגי, ליקוי משני, מרכז האור, שכנים ב-Gaia, ומשך מול צפיפות הכוכב. ובסוף זה רק "מועמד".</p>
+    <p>• למה 7 ימים ו-10 דקות? מעבר ארוך הוא 3–15 שעות, אז 18–90 נקודות בחלון. זו עדיין החלטה פתוחה.</p>
+    <p>• למה לא רק transformer? CNN זול ומתאים לצורה מקומית, וה-transformer מוסיף הקשר.</p>
+    <p>• כמה כוכבי לכת אמיתיים יש לאימות? 120 מועמדים ידועים על ננסי M במדגם.</p>
+  </div></aside>
+</section>
+
+</div></div>
+
+<script>
+  // PDF export (headless Chrome, virtual time) never delivers animation frames to a page with nothing
+  // playing, and reveal.js waits for three before laying out the print pages. Use a timer instead.
+  if (/print-pdf/.test(location.search)) window.requestAnimationFrame = cb => setTimeout(() => cb(performance.now()), 16);
+</script>
+<script src="vendor/reveal/reveal.js"></script>
+<script src="vendor/reveal/notes/notes.js"></script>
+<script>
+  const shot = new URLSearchParams(location.search).has("shot"); // screenshot mode: all fragments shown
+  Reveal.initialize({
+    fragments: !shot,
+    width: 1920, height: 1080, margin: 0, minScale: 0.2, maxScale: 2,
+    hash: true, controls: false, progress: true, slideNumber: "c/t", center: false,
+    transition: "fade", transitionSpeed: "default", backgroundTransition: "fade",
+    autoPlayMedia: null, pdfSeparateFragments: false, showNotes: false,
+    plugins: [RevealNotes],
+  });
+
+  // Hero animation: an M dwarf, one planet crossing, and the light curve it leaves. Physically shaped:
+  // limb-darkened disc (quadratic law), dip = blocked area x local brightness.
+  function hero(id, cx, cy, R, still) {
+    const cv = document.getElementById(id), g = cv.getContext("2d");
+    const rp = R * 0.16, b = 0.3, u1 = 0.35, u2 = 0.25;
+    const I = mu => 1 - u1 * (1 - mu) - u2 * (1 - mu) ** 2;
+    const norm = Math.PI * (1 - u1 / 3 - u2 / 6);
+    const lc = { x0: Math.max(1230, cx - R * 1.4), x1: 1840, y: cy + R + 190, h: 200 };
+    const period = 15000, lead = 1800, cross = 3600;   // ms: quiet, one transit, then a long quiet stretch
+    const noise = Array.from({ length: 400 }, () => (Math.random() + Math.random() + Math.random() - 1.5) * 0.004);
+    const pts = [];
+    function flux(px, py) {
+      const d = Math.hypot(px - cx, py - cy) / R, p = rp / R;
+      if (d >= 1 + p) return 1;
+      let a;   // overlap area (unit star) of two circles
+      if (d <= 1 - p) a = Math.PI * p * p;
+      else {
+        const k0 = Math.acos((p * p + d * d - 1) / (2 * p * d)), k1 = Math.acos((1 - p * p + d * d) / (2 * d));
+        a = p * p * k0 + k1 - 0.5 * Math.sqrt(Math.max(0, 4 * d * d - (1 + d * d - p * p) ** 2));
+      }
+      const mu = Math.sqrt(Math.max(0, 1 - Math.min(d, 1) ** 2));
+      return 1 - a * I(mu) / norm;
+    }
+    function draw(ms) {
+      const ph = (ms % period) / period, s = Math.min(Math.max(((ms % period) - lead) / cross, 0), 1);
+      g.clearRect(0, 0, cv.width, cv.height);
+      // glow + limb-darkened disc
+      const glow = g.createRadialGradient(cx, cy, R * 0.8, cx, cy, R * 2.1);
+      glow.addColorStop(0, "rgba(255,120,60,0.28)"); glow.addColorStop(1, "rgba(255,120,60,0)");
+      g.fillStyle = glow; g.fillRect(0, 0, cv.width, cv.height);
+      const disc = g.createRadialGradient(cx, cy, 0, cx, cy, R);
+      for (let k = 0; k <= 10; k++) {
+        const r = k / 10, mu = Math.sqrt(1 - r * r), v = I(mu);
+        disc.addColorStop(r, `rgb(${Math.round(255 * Math.min(1, 0.55 + 0.5 * v))},${Math.round(70 + 120 * v ** 1.6)},${Math.round(25 + 70 * v ** 3)})`);
+      }
+      g.fillStyle = disc; g.beginPath(); g.arc(cx, cy, R, 0, 2 * Math.PI); g.fill();
+      // planet
+      const px = cx - R - rp * 2 + s * (2 * R + rp * 4), py = cy + b * R;
+      if (s > 0 && s < 1) { g.fillStyle = "#05070b"; g.beginPath(); g.arc(px, py, rp, 0, 2 * Math.PI); g.fill(); }
+      // light curve: time runs across the whole period; the transit sits in the first part
+      const n = Math.floor(ph * 400);
+      g.strokeStyle = "rgba(143,166,196,0.25)"; g.lineWidth = 1;
+      g.beginPath(); g.moveTo(lc.x0, lc.y); g.lineTo(lc.x1, lc.y); g.stroke();
+      for (let k = 0; k <= n; k++) {
+        const kms = (k / 400) * period, ks = Math.min(Math.max((kms - lead) / cross, 0), 1);
+        const kx = cx - R - rp * 2 + ks * (2 * R + rp * 4);
+        const f = (ks > 0 && ks < 1 ? flux(kx, py) : 1) + noise[k];
+        const x = lc.x0 + (k / 400) * (lc.x1 - lc.x0), y = lc.y - (f - 1) * lc.h * 11;
+        g.fillStyle = f < 0.99 ? "#ffcf7f" : "#7fd0ff";
+        g.fillRect(x - 2.5, y - 2.5, 5, 5);
+      }
+      g.font = "20px 'JetBrains Mono', monospace"; g.fillStyle = "#5d6f88";
+      g.fillText("BRIGHTNESS vs TIME", lc.x0, lc.y - 34);
+      if (ph > 0.6) { g.fillStyle = "#ffcf7f"; g.fillText("…and no second dip", lc.x1 - 270, lc.y + 60); }
+    }
+    if (still) { draw(period * 0.999); return; }
+    const t0 = performance.now();
+    (function loop(now) { draw(now - t0); requestAnimationFrame(loop); })(t0);
+  }
+  const print = /print-pdf/.test(location.search);
+  hero("hero1", 1450, 340, 230, print);
+  hero("hero2", 1500, 330, 220, print);
+</script>
+</body>
+</html>

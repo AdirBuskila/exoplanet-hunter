@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "transit-hunter"
+version = "0.1.0"
+description = "Single-transit exoplanet hunter for TESS light curves (Deep Learning course final project)"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy", "scipy", "pandas", "matplotlib", "astropy", "lightkurve", "batman-package",
+    "torch", "pyyaml", "tqdm",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "ipykernel", "kaggle", "python-dotenv"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+filterwarnings = ["ignore::UserWarning", "ignore::SyntaxWarning", "ignore::DeprecationWarning"]

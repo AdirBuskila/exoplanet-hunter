@@ -1,0 +1,51 @@
+{
+ "n_windows": 66,
+ "n_injected": 32,
+ "roc_auc": 0.9549632352941176,
+ "recall_at_1pct_fpr": 0.84375,
+ "median_empty_window_score": 3.178865611169078,
+ "completeness_by_snr": [
+  {
+   "snr_lo": 0,
+   "snr_hi": 4,
+   "n": 5,
+   "recovered": 0.2
+  },
+  {
+   "snr_lo": 4,
+   "snr_hi": 6,
+   "n": 1,
+   "recovered": 0.0
+  },
+  {
+   "snr_lo": 6,
+   "snr_hi": 8,
+   "n": 3,
+   "recovered": 1.0
+  },
+  {
+   "snr_lo": 8,
+   "snr_hi": 10,
+   "n": 0,
+   "recovered": NaN
+  },
+  {
+   "snr_lo": 10,
+   "snr_hi": 15,
+   "n": 3,
+   "recovered": 1.0
+  },
+  {
+   "snr_lo": 15,
+   "snr_hi": 25,
+   "n": 4,
+   "recovered": 1.0
+  },
+  {
+   "snr_lo": 25,
+   "snr_hi": Infinity,
+   "n": 16,
+   "recovered": 1.0
+  }
+ ]
+}

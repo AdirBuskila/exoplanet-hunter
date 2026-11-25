@@ -1,0 +1,117 @@
+# AI-assisted (Claude): push the GPU job to Kaggle, wait for it, fetch the outputs, log the GPU hours.
+"""Usage:  python scripts/kaggle_run.py [--force]
+
+Run by the daily scheduled task (09:00). Steps:
+  1. fingerprint kaggle/job/* plus the dataset fingerprint; skip if the last successful run had the
+     same one ("nothing new") or if this week's logged hours + the job's time limit would pass the
+     25 h budget (week starts Saturday 00:00 UTC)
+  2. build kaggle/build/kernel/ (notebook from job_notebook.py with job.yaml filled in + metadata), push
+  3. poll every 2 minutes until complete / error / cancelled, or time limit + 30 min
+  4. download outputs to results/kaggle/<YYYY-MM-DD>/, append a row to results/kaggle/gpu_hours.csv
+Exit code 0 when the run completed or was skipped, 1 otherwise. --force ignores the "nothing new" check.
+"""
+import argparse
+import json
+import sys
+import time
+from datetime import datetime, timezone
+
+import yaml
+
+from transit_hunter.kaggle_ops import (KAGGLE_DIR, KAGGLE_RESULTS, append_log, decide, fingerprint, gpu_hours,
+                                       fresh_summary, load_kaggle_env, py_to_ipynb, read_log,
+                                       run_status)
+
+JOB_DIR = KAGGLE_DIR / "job"
+KERNEL_DIR = KAGGLE_DIR / "build" / "kernel"
+DATA_FP = KAGGLE_DIR / "build" / "data_fingerprint.txt"
+KERNEL_SLUG = "transit-hunter-job"
+DATASET_SLUG = "transit-hunter-data"
+POLL_S = 120
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--force", action="store_true")
+    args = ap.parse_args()
+
+    job = yaml.safe_load((JOB_DIR / "job.yaml").read_text())
+    limit_h = float(job.get("time_limit_h", 1))
+    fp_files = sorted(JOB_DIR.glob("*")) + ([DATA_FP] if DATA_FP.exists() else [])
+    fp = fingerprint(p for p in fp_files if p.is_file())
+    now = datetime.now(timezone.utc)
+    log = read_log()
+    ok, why = decide(log, now, "" if args.force else fp, limit_h)
+    if not ok:
+        print(f"Skipped: {why}")
+        return 0
+
+    user = load_kaggle_env()
+    from kaggle.api.kaggle_api_extended import KaggleApi   # after load_kaggle_env: kaggle logs in on import
+    api = KaggleApi()
+    api.authenticate()
+
+    KERNEL_DIR.mkdir(parents=True, exist_ok=True)
+    nb = py_to_ipynb((JOB_DIR / "job_notebook.py").read_text(encoding="utf-8"), job)
+    (KERNEL_DIR / "transit_hunter_job.ipynb").write_text(json.dumps(nb, indent=1), encoding="utf-8")
+    kernel = f"{user}/{KERNEL_SLUG}"
+    (KERNEL_DIR / "kernel-metadata.json").write_text(json.dumps({
+        "id": kernel, "title": KERNEL_SLUG, "code_file": "transit_hunter_job.ipynb",
+        "language": "python", "kernel_type": "notebook", "is_private": True,
+        "enable_gpu": True, "enable_internet": True,
+        "dataset_sources": [f"{user}/{DATASET_SLUG}"], "competition_sources": [], "kernel_sources": [],
+    }, indent=1))
+
+    print(f"Pushing {kernel} (job: {job.get('job')}, time limit {limit_h:g} h) ...", flush=True)
+    start = datetime.now(timezone.utc)
+    api.kernels_push(str(KERNEL_DIR))
+    time.sleep(30)
+
+    # A terminal status only counts after we've seen this run queued or running: right after the push,
+    # Kaggle can still report the PREVIOUS session's "complete".
+    status, seen_active, deadline = "unknown", False, time.time() + (limit_h + 0.5) * 3600
+    while time.time() < deadline:
+        try:
+            st = api.kernels_status(kernel)
+            raw = getattr(st, "status", st)
+            status = str(getattr(raw, "name", raw)).lower().replace("kernelworkerstatus.", "")
+        except Exception as e:   # transient API errors: keep polling
+            print(f"  status check failed ({type(e).__name__}); retrying")
+        print(f"  {datetime.now().strftime('%H:%M')} status: {status}", flush=True)
+        if status in ("queued", "running"):
+            seen_active = True
+        elif seen_active and status in ("complete", "error", "cancel_acknowledged", "cancelacknowledged",
+                                        "cancelled"):
+            break
+        time.sleep(POLL_S)
+    else:
+        status = "timeout"
+    end = datetime.now(timezone.utc)
+
+    out_dir = KAGGLE_RESULTS / end.astimezone().strftime("%Y-%m-%d")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for old in out_dir.rglob("summary.json"):   # an earlier run today must not be mistaken for this one
+        old.unlink()
+    try:
+        api.kernels_output(kernel, str(out_dir), force=True)
+    except Exception as e:
+        print(f"Could not download outputs: {type(e).__name__}: {e}")
+    summ_path = next(iter(out_dir.rglob("summary.json")), None)
+    summary = json.loads(summ_path.read_text()) if summ_path else None
+    if summary is not None and fresh_summary(summary, start) is None:
+        print("The downloaded summary.json is from an earlier run; ignoring it.")
+        summary = None
+
+    wall_h = (end - start).total_seconds() / 3600
+    hours = gpu_hours(summary, wall_h, timed_out=(status == "timeout"), limit_h=limit_h)
+    status = run_status(status, summary)
+    append_log(dict(start_utc=start.isoformat(), end_utc=end.isoformat(), hours=round(hours, 3),
+                    status=status, fingerprint=fp))
+    print(f"Finished with status {status!r}: {wall_h * 60:.0f} min wall time (queue included), "
+          f"{hours * 60:.0f} min of GPU counted. Outputs in {out_dir}")
+    print(json.dumps(summary, indent=1) if summary else "No summary.json in the outputs.")
+    return 0 if status == "complete" else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

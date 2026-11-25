@@ -1,0 +1,166 @@
+# AI-assisted (Claude): bookkeeping for the daily Kaggle GPU job (credentials, weekly hours, skip-if-unchanged).
+"""Decides whether today's Kaggle run should happen.
+
+Kaggle's API does not report how much of the weekly GPU quota is left, so every run is logged in
+results/kaggle/gpu_hours.csv and we keep our own count. The quota week starts Saturday 00:00 UTC.
+A run is skipped when nothing changed since the last successful run, or when it could push the
+week over WEEKLY_BUDGET_H. Failed runs count toward the hours but are retried the next day.
+"""
+from __future__ import annotations
+
+import hashlib
+import os
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Iterable
+
+import pandas as pd
+
+from .config import RESULTS_DIR, ROOT
+
+KAGGLE_DIR = ROOT / "kaggle"
+KAGGLE_RESULTS = RESULTS_DIR / "kaggle"
+HOURS_LOG = KAGGLE_RESULTS / "gpu_hours.csv"
+LOG_COLUMNS = ["start_utc", "end_utc", "hours", "status", "fingerprint"]
+WEEKLY_BUDGET_H = 25.0
+
+
+def load_kaggle_env(path: Path = ROOT / ".env") -> str:
+    """Load Kaggle credentials from .env into the environment and return the username.
+
+    Must run BEFORE `import kaggle` (the package logs in on import). New-style tokens (KGAT_...)
+    only work as KAGGLE_API_TOKEN, so one stored as KAGGLE_KEY is moved there.
+    """
+    from dotenv import load_dotenv
+
+    load_dotenv(path, override=False)
+    key = os.environ.get("KAGGLE_KEY", "")
+    if key.startswith("KGAT_") and not os.environ.get("KAGGLE_API_TOKEN"):
+        os.environ["KAGGLE_API_TOKEN"] = key
+    if key.startswith("KGAT_"):
+        os.environ.pop("KAGGLE_KEY", None)
+    user = os.environ.get("KAGGLE_USERNAME", "")
+    if not user or not (os.environ.get("KAGGLE_API_TOKEN") or os.environ.get("KAGGLE_KEY")):
+        raise RuntimeError("Kaggle credentials missing: fill KAGGLE_USERNAME and KAGGLE_API_TOKEN in .env")
+    return user
+
+
+def week_start_utc(now: datetime) -> datetime:
+    """Most recent Saturday 00:00 UTC at or before `now` (tz-aware)."""
+    now = now.astimezone(timezone.utc)
+    midnight = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    return midnight - timedelta(days=(midnight.weekday() - 5) % 7)   # Monday=0 ... Saturday=5
+
+
+def read_log(path: Path = HOURS_LOG) -> pd.DataFrame:
+    if not path.exists():
+        return pd.DataFrame(columns=LOG_COLUMNS)
+    return pd.read_csv(path, parse_dates=["start_utc", "end_utc"])
+
+
+def append_log(row: dict, path: Path = HOURS_LOG) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    pd.DataFrame([row], columns=LOG_COLUMNS).to_csv(path, mode="a", header=not path.exists(), index=False)
+
+
+def hours_this_week(log: pd.DataFrame, now: datetime) -> float:
+    if log.empty:
+        return 0.0
+    start = pd.to_datetime(log["start_utc"], utc=True)
+    return float(log.loc[start >= pd.Timestamp(week_start_utc(now)), "hours"].sum())
+
+
+def fingerprint(paths: Iterable[Path]) -> str:
+    """sha256 over the files' names and bytes (sorted, so order doesn't matter)."""
+    h = hashlib.sha256()
+    for p in sorted(Path(p) for p in paths):
+        h.update(p.name.encode())
+        h.update(p.read_bytes())
+    return h.hexdigest()
+
+
+def last_success_fingerprint(log: pd.DataFrame) -> str | None:
+    ok = log[log["status"] == "complete"]
+    return None if ok.empty else str(ok.iloc[-1]["fingerprint"])
+
+
+def decide(log: pd.DataFrame, now: datetime, fp: str, job_limit_h: float) -> tuple[bool, str]:
+    if fp == last_success_fingerprint(log):
+        return False, "nothing new"
+    used = hours_this_week(log, now)
+    if used + job_limit_h > WEEKLY_BUDGET_H:
+        return False, f"over budget: {used:.1f} h used of {WEEKLY_BUDGET_H:.0f} h this week"
+    return True, "run"
+
+
+def py_to_ipynb(source: str, job: dict) -> dict:
+    """Turn a '# %%'-cell Python file into a notebook. The line starting 'JOB = ' gets the job dict.
+
+    A cell starts at a line that is exactly '# %%'. Text before the first one (the header) is dropped.
+    """
+    chunks, cur = [], None
+    for ln in source.splitlines():
+        if ln.strip() == "# %%":
+            cur = []
+            chunks.append(cur)
+        elif cur is not None:
+            cur.append(ln)
+    cells = []
+    for lines in chunks:
+        while lines and not lines[-1].strip():
+            lines.pop()
+        lines = [f"JOB = {job!r}" if ln.startswith("JOB = ") else ln for ln in lines]
+        if not any(ln.strip() for ln in lines):
+            continue
+        src = [ln + "\n" for ln in lines]
+        src[-1] = src[-1].rstrip("\n")
+        cells.append({"cell_type": "code", "execution_count": None, "metadata": {}, "outputs": [], "source": src})
+    return {"cells": cells, "metadata": {"kernelspec": {"display_name": "Python 3", "language": "python",
+                                                        "name": "python3"},
+                                         "language_info": {"name": "python"}},
+            "nbformat": 4, "nbformat_minor": 5}
+
+
+STARTUP_MARGIN_H = 5 / 60   # GPU session start-up before the notebook's first line runs
+
+
+def run_status(kaggle_status: str, summary: dict | None) -> str:
+    """Final status of a run. Kaggle says "complete" even when our notebook caught an error, so the
+    notebook's summary.json decides: an "error" key -> "job_error"; no summary at all -> "no_summary".
+    Only "complete" counts as a success (and stops tomorrow's run as "nothing new")."""
+    if kaggle_status != "complete":
+        return kaggle_status
+    if summary is None:
+        return "no_summary"
+    if summary.get("error") or summary.get("tests_ok") is False:
+        return "job_error"
+    return "complete"
+
+
+_SUMMARY_TIME = "%Y-%m-%d %H:%M:%S UTC"
+
+
+def fresh_summary(summary: dict | None, push_time: datetime) -> dict | None:
+    """The summary only if it belongs to THIS run (its 'started' is at or after the push).
+    After a timeout, or when Kaggle still reports the previous session, the downloaded outputs can
+    be the previous run's; those must not be counted as this run's result."""
+    try:
+        started = datetime.strptime(summary["started"], _SUMMARY_TIME).replace(tzinfo=timezone.utc)
+    except (TypeError, KeyError, ValueError):
+        return None
+    return summary if started >= push_time - timedelta(minutes=1) else None
+
+
+def gpu_hours(summary: dict | None, wall_hours: float, timed_out: bool = False, limit_h: float = 1.0) -> float:
+    """GPU time actually used: the notebook's own start/finish times plus a start-up margin.
+    Time spent waiting in Kaggle's queue costs no quota. Without a summary, fall back to wall time.
+    After a timeout the job may still be running on Kaggle (the notebook stops itself at limit_h),
+    so count at least the full time limit."""
+    if timed_out:
+        return max(wall_hours, limit_h + STARTUP_MARGIN_H)
+    try:
+        t0 = datetime.strptime(summary["started"], _SUMMARY_TIME)
+        t1 = datetime.strptime(summary["finished"], _SUMMARY_TIME)
+        return (t1 - t0).total_seconds() / 3600 + STARTUP_MARGIN_H
+    except (TypeError, KeyError, ValueError):
+        return wall_hours

@@ -1,0 +1,821 @@
+C:\Users\Adir\Desktop\Coding\Dev\exoplanet-hunter\.venv\Lib\site-packages\lightkurve\prf\__init__.py:7: UserWarning: Warning: the tpfmodel submodule is not available without oktopus installed, which requires a current version of autograd. See #1452 for details.
+  warnings.warn(
+Warning: 23% (4180/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 23% (4181/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4081/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+10602 stars, 17042 light curves still to fetch (about 3.1 GB); free disk: 368 GB
+1 light curves have no URL in MAST's lists (not processed yet?)
+  200/17042 light curves, 199 saved, 1 failed, 19/min, about 873 min left, free 368 GB
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4086/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 20% (3682/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 20% (3681/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 20% (3681/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 20% (3681/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+  400/17042 light curves, 399 saved, 1 failed, 19/min, about 865 min left, free 368 GB
+  600/17042 light curves, 599 saved, 1 failed, 19/min, about 885 min left, free 368 GB
+Warning: 22% (4024/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4023/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (3976/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 23% (4186/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+  800/17042 light curves, 799 saved, 1 failed, 18/min, about 879 min left, free 368 GB
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+  1000/17042 light curves, 999 saved, 1 failed, 18/min, about 874 min left, free 368 GB
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+  1200/17042 light curves, 1199 saved, 1 failed, 18/min, about 860 min left, free 368 GB
+Warning: 22% (4113/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4117/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 23% (4186/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 23% (4188/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4113/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 23% (4186/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4113/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4113/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4113/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4113/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 23% (4186/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 23% (4186/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 20% (3738/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+  1400/17042 light curves, 1399 saved, 1 failed, 18/min, about 858 min left, free 368 GB
+Warning: 22% (4045/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4044/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4046/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4044/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4044/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 20% (3692/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 20% (3690/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 20% (3683/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4023/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 20% (3683/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4044/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4049/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 21% (3914/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+  1600/17042 light curves, 1599 saved, 1 failed, 18/min, about 853 min left, free 368 GB
+Warning: 22% (3976/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (3976/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 21% (3914/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (3976/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+  1800/17042 light curves, 1798 saved, 2 failed, 18/min, about 844 min left, free 368 GB
+Warning: 22% (3977/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 21% (3913/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4085/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4085/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4081/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 23% (4187/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+  2000/17042 light curves, 1987 saved, 13 failed, 18/min, about 854 min left, free 368 GB
+Warning: 23% (4187/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 23% (4187/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 23% (4187/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 23% (4186/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 23% (4188/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 23% (4186/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 23% (4186/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 23% (4180/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 23% (4186/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 23% (4186/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 23% (4186/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 23% (4188/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 23% (4191/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 23% (4188/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 23% (4186/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (3976/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (3976/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (3976/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (3976/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 23% (4186/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4085/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+  2200/17042 light curves, 2185 saved, 15 failed, 19/min, about 797 min left, free 368 GB
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4085/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4085/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4081/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4085/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4086/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+  2400/17042 light curves, 2380 saved, 20 failed, 20/min, about 744 min left, free 368 GB
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4085/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4086/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4087/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4081/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4086/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4085/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 20% (3748/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+  2600/17042 light curves, 2580 saved, 20 failed, 21/min, about 702 min left, free 368 GB
+Warning: 20% (3690/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 20% (3681/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 20% (3681/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 20% (3681/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 20% (3690/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4085/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4081/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+  2800/17042 light curves, 2780 saved, 20 failed, 22/min, about 658 min left, free 368 GB
+Warning: 21% (3913/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 21% (3913/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 21% (3915/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 21% (3913/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 23% (4131/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 23% (4131/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4115/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 23% (4130/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4108/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4109/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+  3000/17042 light curves, 2980 saved, 20 failed, 23/min, about 624 min left, free 368 GB
+Warning: 20% (3739/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+  3200/17042 light curves, 3176 saved, 24 failed, 23/min, about 594 min left, free 368 GB
+Warning: 22% (4024/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+  3400/17042 light curves, 3376 saved, 24 failed, 24/min, about 566 min left, free 368 GB
+Warning: 21% (3913/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4114/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4101/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4108/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+  3600/17042 light curves, 3575 saved, 25 failed, 24/min, about 553 min left, free 368 GB
+Warning: 22% (4107/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4101/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4107/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4108/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4113/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4113/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4111/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4113/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4107/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4114/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4114/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+  3800/17042 light curves, 3775 saved, 25 failed, 25/min, about 539 min left, free 367 GB
+Warning: 22% (4081/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4082/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 23% (4186/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+  4000/17042 light curves, 3967 saved, 33 failed, 25/min, about 527 min left, free 367 GB
+Warning: 23% (4191/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 23% (4191/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 23% (4186/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 23% (4186/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4084/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 23% (4126/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 23% (4125/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 23% (4127/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4081/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+  4200/17042 light curves, 4153 saved, 47 failed, 25/min, about 524 min left, free 367 GB
+  4400/17042 light curves, 4344 saved, 56 failed, 23/min, about 555 min left, free 366 GB
+  4600/17042 light curves, 4544 saved, 56 failed, 23/min, about 543 min left, free 366 GB
+Warning: 20% (3748/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+  4800/17042 light curves, 4744 saved, 56 failed, 23/min, about 524 min left, free 366 GB
+Warning: 22% (4045/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+  5000/17042 light curves, 4944 saved, 56 failed, 24/min, about 508 min left, free 366 GB
+Warning: 23% (4186/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 23% (4187/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+  5200/17042 light curves, 5144 saved, 56 failed, 24/min, about 494 min left, free 366 GB
+Warning: 20% (3746/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 20% (3749/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+  5400/17042 light curves, 5344 saved, 56 failed, 24/min, about 479 min left, free 366 GB
+Warning: 23% (4131/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 23% (4128/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 20% (3738/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+  5600/17042 light curves, 5544 saved, 56 failed, 25/min, about 465 min left, free 365 GB
+Warning: 20% (3746/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 20% (3746/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 20% (3746/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 20% (3746/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4085/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4081/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4085/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4085/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4087/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4085/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+  5800/17042 light curves, 5743 saved, 57 failed, 25/min, about 451 min left, free 365 GB
+Warning: 20% (3693/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 20% (3690/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 21% (3770/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 21% (3771/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 20% (3682/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 21% (3773/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 20% (3681/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 20% (3681/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 23% (4139/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 23% (4139/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 20% (3682/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 20% (3682/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 23% (4131/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 23% (4132/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+  6000/17042 light curves, 5943 saved, 57 failed, 25/min, about 438 min left, free 365 GB
+Warning: 22% (4099/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4099/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 23% (4135/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4101/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4101/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4100/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4101/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4101/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4103/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4102/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+  6200/17042 light curves, 6143 saved, 57 failed, 25/min, about 426 min left, free 365 GB
+Warning: 21% (3770/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 21% (3770/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 20% (3682/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 23% (4129/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+  6400/17042 light curves, 6343 saved, 57 failed, 25/min, about 417 min left, free 365 GB
+Warning: 20% (3740/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 20% (3738/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 20% (3738/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 20% (3738/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 20% (3746/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 20% (3748/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 20% (3748/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+  6600/17042 light curves, 6543 saved, 57 failed, 26/min, about 404 min left, free 365 GB
+Warning: 23% (4128/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+  6800/17042 light curves, 6743 saved, 57 failed, 26/min, about 391 min left, free 365 GB
+Warning: 22% (4086/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4086/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4085/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4083/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+  7000/17042 light curves, 6943 saved, 57 failed, 26/min, about 381 min left, free 364 GB
+  7200/17042 light curves, 7143 saved, 57 failed, 27/min, about 370 min left, free 364 GB
+  7400/17042 light curves, 7343 saved, 57 failed, 27/min, about 359 min left, free 364 GB
+Warning: 23% (4186/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 23% (4186/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 23% (4187/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4114/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 23% (4186/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 23% (4186/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+  7600/17042 light curves, 7543 saved, 57 failed, 27/min, about 348 min left, free 364 GB
+Warning: 22% (4082/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 23% (4187/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 23% (4186/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 23% (4187/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 23% (4186/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4113/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 20% (3751/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 20% (3752/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 20% (3751/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 20% (3748/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 21% (3773/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 20% (3751/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 20% (3739/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 20% (3738/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4113/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 23% (4135/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4113/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+  7800/17042 light curves, 7743 saved, 57 failed, 27/min, about 338 min left, free 364 GB
+Warning: 21% (3770/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 21% (3770/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 21% (3770/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 23% (4141/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 23% (4135/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 21% (3914/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4045/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4044/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 20% (3694/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 20% (3685/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 20% (3682/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 20% (3681/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 20% (3682/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 20% (3682/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 20% (3746/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 21% (3775/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 20% (3752/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4047/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+  8000/17042 light curves, 7943 saved, 57 failed, 28/min, about 328 min left, free 364 GB
+Warning: 20% (3682/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+  8200/17042 light curves, 8143 saved, 57 failed, 28/min, about 317 min left, free 358 GB
+Warning: 20% (3692/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 20% (3683/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 20% (3693/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4099/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 20% (3682/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 20% (3682/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4081/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4081/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 23% (4126/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+  8400/17042 light curves, 8343 saved, 57 failed, 28/min, about 307 min left, free 364 GB
+Warning: 21% (3913/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 21% (3913/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 21% (3770/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 20% (3682/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4108/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4107/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4101/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4107/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4099/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4099/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+  8600/17042 light curves, 8543 saved, 57 failed, 29/min, about 296 min left, free 363 GB
+  8800/17042 light curves, 8743 saved, 57 failed, 29/min, about 286 min left, free 363 GB
+  9000/17042 light curves, 8943 saved, 57 failed, 29/min, about 276 min left, free 363 GB
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+  9200/17042 light curves, 9143 saved, 57 failed, 30/min, about 266 min left, free 363 GB
+Warning: 22% (4085/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4085/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4085/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4086/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4092/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4085/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4087/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4086/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4086/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4085/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4090/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4085/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4085/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4086/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4085/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4085/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 23% (4187/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 23% (4189/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 23% (4186/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 23% (4184/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 23% (4180/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 23% (4186/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 21% (3914/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (3976/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 21% (3913/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (3976/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 20% (3681/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 20% (3681/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+  9400/17042 light curves, 9343 saved, 57 failed, 30/min, about 256 min left, free 363 GB
+  9600/17042 light curves, 9543 saved, 57 failed, 30/min, about 246 min left, free 363 GB
+Warning: 22% (4109/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4116/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+  9800/17042 light curves, 9743 saved, 57 failed, 31/min, about 237 min left, free 363 GB
+Warning: 22% (3976/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (3976/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4022/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4101/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4101/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 20% (3690/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 21% (3770/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 21% (3770/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+  10000/17042 light curves, 9943 saved, 57 failed, 31/min, about 228 min left, free 363 GB
+Warning: 20% (3751/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 21% (3772/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 21% (3770/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 21% (3773/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 21% (3770/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 21% (3771/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 20% (3750/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 21% (3770/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 20% (3750/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 21% (3770/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 21% (3770/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 20% (3750/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 21% (3772/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 20% (3752/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 21% (3770/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 20% (3746/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+  10200/17042 light curves, 10143 saved, 57 failed, 31/min, about 218 min left, free 363 GB
+Warning: 20% (3749/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+  10400/17042 light curves, 10343 saved, 57 failed, 32/min, about 209 min left, free 362 GB
+  10600/17042 light curves, 10543 saved, 57 failed, 32/min, about 201 min left, free 362 GB
+  10800/17042 light curves, 10743 saved, 57 failed, 32/min, about 193 min left, free 362 GB
+  11000/17042 light curves, 10943 saved, 57 failed, 33/min, about 184 min left, free 362 GB
+Warning: 20% (3681/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 20% (3681/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 20% (3681/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+  11200/17042 light curves, 11143 saved, 57 failed, 33/min, about 176 min left, free 362 GB
+Warning: 20% (3681/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 20% (3681/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4082/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4113/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+  11400/17042 light curves, 11335 saved, 65 failed, 34/min, about 168 min left, free 362 GB
+Warning: 23% (4186/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+  11600/17042 light curves, 11535 saved, 65 failed, 34/min, about 161 min left, free 362 GB
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4081/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 23% (4128/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+  11800/17042 light curves, 11735 saved, 65 failed, 34/min, about 153 min left, free 362 GB
+Warning: 20% (3690/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+  12000/17042 light curves, 11935 saved, 65 failed, 35/min, about 146 min left, free 362 GB
+Warning: 23% (4136/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 23% (4133/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4099/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4101/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4101/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 23% (4181/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4054/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+  12200/17042 light curves, 12135 saved, 65 failed, 35/min, about 139 min left, free 362 GB
+Warning: 22% (4023/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4080/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+  12400/17042 light curves, 12335 saved, 65 failed, 35/min, about 132 min left, free 362 GB
+Warning: 20% (3684/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 20% (3681/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 20% (3682/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+  12600/17042 light curves, 12535 saved, 65 failed, 36/min, about 125 min left, free 361 GB
+  12800/17042 light curves, 12735 saved, 65 failed, 36/min, about 118 min left, free 361 GB
+Warning: 23% (4180/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+  13000/17042 light curves, 12935 saved, 65 failed, 36/min, about 111 min left, free 361 GB
+Warning: 22% (4101/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4101/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 23% (4132/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+  13200/17042 light curves, 13135 saved, 65 failed, 37/min, about 105 min left, free 361 GB
+Warning: 23% (4127/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+  13400/17042 light curves, 13335 saved, 65 failed, 37/min, about 99 min left, free 361 GB
+  13600/17042 light curves, 13535 saved, 65 failed, 37/min, about 93 min left, free 361 GB
+Warning: 22% (4087/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4108/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+  13800/17042 light curves, 13735 saved, 65 failed, 37/min, about 87 min left, free 361 GB
+  14000/17042 light curves, 13935 saved, 65 failed, 38/min, about 80 min left, free 361 GB
+Warning: 20% (3748/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 20% (3752/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 20% (3750/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4101/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4100/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+  14200/17042 light curves, 14135 saved, 65 failed, 38/min, about 74 min left, free 361 GB
+Warning: 20% (3746/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 20% (3682/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+  14400/17042 light curves, 14335 saved, 65 failed, 39/min, about 69 min left, free 361 GB
+  14600/17042 light curves, 14535 saved, 65 failed, 39/min, about 63 min left, free 361 GB
+Warning: 22% (4112/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 23% (4131/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 23% (4186/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4099/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 23% (4180/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 23% (4182/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 23% (4180/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+  14800/17042 light curves, 14735 saved, 65 failed, 39/min, about 57 min left, free 360 GB
+Warning: 23% (4187/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+  15000/17042 light curves, 14935 saved, 65 failed, 39/min, about 52 min left, free 360 GB
+Warning: 22% (4079/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+  15200/17042 light curves, 15135 saved, 65 failed, 40/min, about 46 min left, free 360 GB
+  15400/17042 light curves, 15335 saved, 65 failed, 40/min, about 41 min left, free 360 GB
+  15600/17042 light curves, 15535 saved, 65 failed, 40/min, about 36 min left, free 360 GB
+  15800/17042 light curves, 15735 saved, 65 failed, 41/min, about 31 min left, free 360 GB
+Warning: 22% (4045/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4022/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 22% (4044/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+  16000/17042 light curves, 15935 saved, 65 failed, 41/min, about 26 min left, free 360 GB
+  16200/17042 light curves, 16135 saved, 65 failed, 41/min, about 21 min left, free 360 GB
+  16400/17042 light curves, 16334 saved, 66 failed, 41/min, about 16 min left, free 360 GB
+  16600/17042 light curves, 16534 saved, 66 failed, 42/min, about 11 min left, free 360 GB
+  16800/17042 light curves, 16734 saved, 66 failed, 42/min, about 6 min left, free 360 GB
+Warning: 22% (4099/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 20% (3682/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 23% (4186/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+  17000/17042 light curves, 16934 saved, 66 failed, 42/min, about 1 min left, free 360 GB
+Warning: 21% (3913/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 23% (4136/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 21% (3770/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+Warning: 20% (3738/18307) of the cadences will be ignored due to the quality mask (quality_bitmask=17087).
+  17042/17042 light curves, 16976 saved, 66 failed, 42/min, about 0 min left, free 359 GB
+
+Done in 404.7 min: 16976 new files, 66 failed (see download_failures.csv). C:\Users\Adir\Desktop\Coding\Dev\exoplanet-hunter\data\processed\lc holds 2.92 GB.

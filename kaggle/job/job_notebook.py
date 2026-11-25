@@ -1,0 +1,124 @@
+# AI-assisted (Claude): the notebook that runs on Kaggle's GPU. scripts/kaggle_run.py turns this file into
+# a .ipynb (one cell per "# %%" marker) and puts the contents of job.yaml in the JOB variable below.
+# Every job writes /kaggle/working/outputs/summary.json, which kaggle_run.py downloads.
+
+# %%
+JOB = {}  # filled in by kaggle_run.py from kaggle/job/job.yaml
+
+import glob
+import json
+import os
+import subprocess
+import sys
+import time
+import traceback
+import zipfile
+
+OUT = "/kaggle/working/outputs"
+os.makedirs(OUT, exist_ok=True)
+summary = {"job": JOB.get("job"), "started": time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime())}
+
+
+def _watchdog():
+    """Stop the whole session at the job's time limit, so a hung job can't burn the weekly GPU quota."""
+    summary["error"] = f"time limit of {JOB.get('time_limit_h', 1)} h reached; stopped by the watchdog"
+    summary["finished"] = time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime())
+    save()
+    os._exit(1)
+
+
+import threading
+_timer = threading.Timer(float(JOB.get("time_limit_h", 1)) * 3600, _watchdog)
+_timer.daemon = True
+_timer.start()
+
+
+def save():
+    with open(f"{OUT}/summary.json", "w") as f:
+        json.dump(summary, f, indent=1)
+
+
+def find(pattern):
+    hits = glob.glob(f"/kaggle/input/**/{pattern}", recursive=True)
+    if not hits:
+        raise FileNotFoundError(f"{pattern} not found under /kaggle/input (is the dataset attached?)")
+    return hits[0]
+
+# %%
+def setup():
+    """Install our package from the dataset and report the GPU."""
+    import torch
+    summary["torch_version"] = torch.__version__
+    summary["gpu"] = torch.cuda.get_device_name(0) if torch.cuda.is_available() else None
+    wheel = find("transit_hunter-*.whl")
+    r = subprocess.run([sys.executable, "-m", "pip", "install", "-q", wheel, "pytest"],
+                       capture_output=True, text=True)
+    summary["install_ok"] = r.returncode == 0
+    if r.returncode:
+        summary["install_log"] = r.stderr[-2000:]
+        raise RuntimeError("pip install failed")
+
+
+def run_tests():
+    """Run our offline tests against the installed package (health check)."""
+    import shutil
+    dest = "/kaggle/working/tests"
+    # Kaggle unzips .zip files when it builds a dataset, so look for the unzipped tests first.
+    unzipped = glob.glob("/kaggle/input/**/test_pipeline.py", recursive=True)
+    if unzipped:
+        shutil.copytree(os.path.dirname(unzipped[0]), dest, dirs_exist_ok=True)
+    else:
+        with zipfile.ZipFile(find("tests.zip")) as z:
+            z.extractall(dest)
+    r = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", dest],
+                       capture_output=True, text=True, cwd="/kaggle/working")
+    summary["tests_ok"] = r.returncode == 0
+    summary["tests_tail"] = r.stdout.strip().splitlines()[-1] if r.stdout.strip() else r.stderr[-500:]
+    if r.returncode != 0:
+        raise RuntimeError(f"tests failed: {summary['tests_tail']}")
+
+
+def benchmark(steps=50):
+    """Time forward+backward passes of a tiny 1D CNN on GPU and CPU (batch 256, length 1024)."""
+    import torch
+    import torch.nn as nn
+
+    def model():
+        return nn.Sequential(nn.Conv1d(1, 32, 9, padding=4), nn.ReLU(), nn.Conv1d(32, 64, 9, padding=4, stride=2),
+                             nn.ReLU(), nn.Conv1d(64, 64, 9, padding=4, stride=2), nn.ReLU(),
+                             nn.AdaptiveAvgPool1d(1), nn.Flatten(), nn.Linear(64, 1))
+
+    for dev in (["cuda"] if torch.cuda.is_available() else []) + ["cpu"]:
+        m = model().to(dev)
+        opt = torch.optim.Adam(m.parameters())
+        x = torch.randn(256, 1, 1024, device=dev)
+        y = torch.rand(256, 1, device=dev)
+        n = steps if dev == "cuda" else max(steps // 5, 5)
+        for k in range(n + 3):
+            if k == 3:   # warm-up done
+                if dev == "cuda":
+                    torch.cuda.synchronize()
+                t0 = time.perf_counter()
+            opt.zero_grad()
+            nn.functional.binary_cross_entropy_with_logits(m(x), y).backward()
+            opt.step()
+        if dev == "cuda":
+            torch.cuda.synchronize()
+        summary[f"{'gpu' if dev == 'cuda' else 'cpu'}_ms_per_step"] = round(1000 * (time.perf_counter() - t0) / n, 2)
+
+# %%
+try:
+    if JOB.get("job") == "smoke":
+        setup()
+        run_tests()
+        benchmark()
+    else:
+        summary["error"] = f"unknown job {JOB.get('job')!r} in job.yaml"
+except Exception as e:
+    summary["error"] = f"{type(e).__name__}: {e}"
+    summary["traceback"] = traceback.format_exc()[-3000:]
+finally:
+    summary["finished"] = time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime())
+    _timer.cancel()
+    save()
+    print(json.dumps(summary, indent=1))

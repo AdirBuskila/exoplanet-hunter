@@ -1,0 +1,4 @@
+# What the daily Kaggle GPU run does. Changing this file makes the next daily run push a new job.
+# jobs: smoke (GPU check + tests + timing). Step 4 adds training jobs.
+job: smoke
+time_limit_h: 1
