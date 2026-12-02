@@ -19,3 +19,6 @@ kaggle/build/
 results/kaggle/
 build/
 dist/
+
+# planet-candidate lists stay private until Adir decides to publish (repo is public)
+results/candidates/

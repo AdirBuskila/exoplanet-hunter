@@ -51,11 +51,22 @@ def main():
     from kaggle.api.kaggle_api_extended import KaggleApi   # after load_kaggle_env: kaggle logs in on import
     api = KaggleApi()
     api.authenticate()
+    kernel = f"{user}/{KERNEL_SLUG}"
+
+    # 2 Dec: the daily task may now change job.yaml while an earlier run is still on Kaggle (several hours).
+    # Pushing again would start a new version of the kernel on top of it, so never push while one is active.
+    try:
+        raw = getattr(api.kernels_status(kernel), "status", None)
+        current = str(getattr(raw, "name", raw)).lower().replace("kernelworkerstatus.", "")
+    except Exception:   # first push ever, or a transient API error: nothing known to be running
+        current = "unknown"
+    if current in ("queued", "running"):
+        print(f"Skipped: a job is already {current} on Kaggle")
+        return 0
 
     KERNEL_DIR.mkdir(parents=True, exist_ok=True)
     nb = py_to_ipynb((JOB_DIR / "job_notebook.py").read_text(encoding="utf-8"), job)
     (KERNEL_DIR / "transit_hunter_job.ipynb").write_text(json.dumps(nb, indent=1), encoding="utf-8")
-    kernel = f"{user}/{KERNEL_SLUG}"
     (KERNEL_DIR / "kernel-metadata.json").write_text(json.dumps({
         "id": kernel, "title": KERNEL_SLUG, "code_file": "transit_hunter_job.ipynb",
         "language": "python", "kernel_type": "notebook", "is_private": True,

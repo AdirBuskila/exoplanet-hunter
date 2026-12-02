@@ -118,8 +118,15 @@ confirmation needs follow-up by other teams.
   `scripts/kaggle_sync_data.py`; job = `kaggle/job/job.yaml` + `job_notebook.py`, run by
   `scripts/kaggle_run.py`. Kaggle says "complete" even when the notebook failed: `summary.json`
   decides. Queue time is not GPU time.
-- Claude Code scheduled task `kaggle-daily-gpu` runs `kaggle_run.py` daily at 09:00 and writes
-  `results/kaggle/<date>/report.md`. The PC must be on. It only pushes when job, code or data changed.
+- Claude Code scheduled task `kaggle-daily-gpu` (rewritten 2 Dec, prompt in
+  `~/.claude/scheduled-tasks/kaggle-daily-gpu/SKILL.md`): daily 09:00, FULL AUTONOMY (Adir's choice).
+  Runs/collects the Kaggle job, then picks the most valuable next step, does it on branch `auto/<date>`
+  (based on the newest open auto/* branch, else master), opens a PR into master, logs each decision in
+  `docs/AUTO_DECISIONS.md`, writes `results/daily/<date>.md` and emails Adir a summary. Adir reviews and
+  merges the PRs; his PR comments override its choices. Candidate lists stay in git-ignored
+  `results/candidates/` (public repo). The PC must be on.
+- `kaggle_run.py` skips when a job is already queued/running on Kaggle (2 Dec), so a new job.yaml can be
+  committed while a run is in progress.
 - MAST is often slow: download light curves by direct URL from the per-sector bulk scripts
   (`download.sector_lc_urls`), not with a lightkurve search per star.
 - Python 3.12 venv in `.venv` (created with `uv`). Run things with `.venv/Scripts/python.exe`.
