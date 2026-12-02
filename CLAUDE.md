@@ -128,7 +128,8 @@ confirmation needs follow-up by other teams.
 - The project was moved out of the Google-Drive-synced course folder on purpose. Don't put data or
   the venv back there. Course material lives in
   `C:\Users\Adir\Desktop\BSC\שנה ג\סמסטר א\למידה עמוקה`.
-- Git repo initialised, nothing committed or pushed yet. Commit only when Adir asks.
+- Git: public repo https://github.com/AdirBuskila/exoplanet-hunter (created 2 Dec at Adir's request),
+  branch `master`. Commit and push only when Adir asks. Never commit data, checkpoints or `.env`.
 
 ## Working with Adir
 - Plain, simple English; explain astronomy and ML terms when they first appear.
