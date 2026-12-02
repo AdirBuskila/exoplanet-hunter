@@ -64,6 +64,9 @@ def main():
     if FP_FILE.exists() and FP_FILE.read_text().strip() == fp:
         print("Kaggle dataset is up to date; nothing uploaded.")
         return
+    # AI-assisted (Claude), 2 Dec: a version stamp the GPU notebook checks. Kaggle can start a job on the
+    # PREVIOUS dataset version while a new one is still processing (run 6 got the old wheel).
+    (UPLOAD / "data_version.txt").write_text(fp)
     size_mb = sum(p.stat().st_size for p in files) / 1e6
     (UPLOAD / "dataset-metadata.json").write_text(json.dumps(
         {"title": "transit-hunter-data", "id": f"{user}/{DATASET_SLUG}", "licenses": [{"name": "CC0-1.0"}]}))

@@ -45,8 +45,22 @@ def find(pattern):
     return hits[0]
 
 # %%
+def check_data_version():
+    """Stop at once if Kaggle attached an older dataset version than the one kaggle_run.py expects.
+    AI-assisted (Claude), 2 Dec: run 6 trained on the previous version's wheel for 3 h before this check."""
+    expected = JOB.get("_data_fp")
+    if not expected:
+        return
+    hits = glob.glob("/kaggle/input/**/data_version.txt", recursive=True)
+    found = open(hits[0]).read().strip() if hits else "none"
+    summary["data_version"] = found[:12]
+    if found != expected:
+        raise RuntimeError(f"stale dataset: attached version {found[:12]}, expected {expected[:12]}")
+
+
 def setup():
     """Install our package from the dataset and report the GPU."""
+    check_data_version()
     import torch
     summary["torch_version"] = torch.__version__
     summary["gpu"] = torch.cuda.get_device_name(0) if torch.cuda.is_available() else None

@@ -54,6 +54,12 @@ confirmation needs follow-up by other teams.
   stops it reaching any shared layer. Run 6 (`kaggle/job/job.yaml`, started 2 Dec by hand): 5 seeds each
   of `unet_detloc_s*` and `unet_dettrunk_s*`, plus `astronet_fp32_e40_s*` (40 epochs, 5 seeds). ~5 h GPU.
   Compare findable R@1% with no-physics (0.908) and full (0.868), and the duration/t0 errors of the head.
+- 2 Dec, run 6: `detach_locator` (5 seeds) gives findable R@1% 0.906, same as no head (0.908, p = 0.74),
+  and BETTER physics estimates than joint training (duration error 6.9% vs 9.3%, t0 6.2 vs 7.4 min).
+  Chosen detector: TransitUNet + `detach_locator: true`. AstroNet fp32 40 epochs x 5 seeds: 0.867 (it was
+  under-trained before), so our real lead is ~4 points. `detach_trunk` runs crashed (Kaggle attached the
+  previous dataset version, 1.5 min after the upload); rerun as run 6b. Fix: `data_version.txt` stamp in
+  the dataset, the notebook checks it before installing, `kaggle_run.py` retries up to 3x (10 min apart).
 - The daily task only pushes when `kaggle/job/*` or the synced data changed: when a run is finished, the
   next one must be written into job.yaml or nothing trains (this is why nothing ran on 1-2 Dec).
 - `kaggle_run.py` (30 Nov): the wait limit now counts from the first "running" (max 4 h in the queue);

@@ -124,6 +124,12 @@ def py_to_ipynb(source: str, job: dict) -> dict:
 STARTUP_MARGIN_H = 5 / 60   # GPU session start-up before the notebook's first line runs
 
 
+def stale_dataset(summary: dict | None) -> bool:
+    """AI-assisted (Claude): True when the notebook stopped because Kaggle attached an older dataset
+    version than the one we synced (it is still processing the new one): retry the push later."""
+    return bool(summary) and str(summary.get("error", "")).startswith("RuntimeError: stale dataset")
+
+
 def run_status(kaggle_status: str, summary: dict | None) -> str:
     """Final status of a run. Kaggle says "complete" even when our notebook caught an error, so the
     notebook's summary.json decides: an "error" key -> "job_error"; no summary at all -> "no_summary".

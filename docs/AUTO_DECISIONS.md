@@ -19,3 +19,13 @@ Format: date, decision, alternatives, why (with numbers), what to review.
 - **Also:** AstroNet baseline rerun for 40 epochs with 5 seeds (it was still improving at epoch 19/20).
 - **To review:** why gradients from a second head can hurt the first (shared features pulled toward
   fitting the transit shape rather than separating transits from noise).
+
+## 2026-12-02: keep the physics head, detached at the locator (from run 6; in a chat with Adir)
+- **Decision:** the detector is TransitUNet with `detach_locator: true`.
+- **Alternatives:** no physics head (same detection, but no duration/t0 estimates); joint training
+  (−0.04 findable recall); `detach_trunk` (run 6b pending, will be compared).
+- **Why:** findable R@1% 0.906 vs 0.908 without the head (p = 0.74) and the head's estimates improve
+  (duration error 6.9% vs 9.3%). Details: `results/model_results_2026-11-29.md`, "Update 2 Dec".
+- **To review:** be able to explain why stopping gradients through the soft-argmax locator helps both
+  the detector and the physics head. Also note honestly that the AstroNet baseline, trained properly,
+  is only ~4 points behind.

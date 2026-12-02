@@ -94,3 +94,42 @@ the no-physics ensemble has not been evaluated yet. Not tested: whether `detach_
 two-stage training removes the cost while keeping the duration/t0 estimates.
 
 GPU used this week (from Sat 28 Nov): 5.75 h of 25 h.
+
+## Update 2 Dec 2026: detached physics head and longer AstroNet (run 6)
+
+AI-assisted (Claude): runs, numbers and this summary. Files: `results/kaggle/2026-12-02/outputs/`.
+Test split, 5 seeds per group (seeds 0-4), single models; mean (range). p = Welch t-test.
+
+| Model | Findable R@1% | R@1% (all) | Findable AUC | AUC (all) | ECE | Dice (findable) |
+|---|---|---|---|---|---|---|
+| TransitUNet, physics head trained jointly | 0.867 (0.854–0.872) | 0.214 | 0.982 | 0.647 | 0.029 | 0.907 |
+| TransitUNet, no physics head | 0.908 (0.900–0.916) | 0.240 | 0.986 | 0.659 | 0.017 | 0.929 |
+| **TransitUNet, `detach_locator`** | **0.906 (0.892–0.920)** | **0.239** | 0.984 | 0.659 | 0.021 | **0.931** |
+| AstroNet CNN, fp32, 40 epochs | 0.867 (0.840–0.886) | 0.217 | 0.974 | 0.645 | 0.025 | – |
+| (AstroNet, 20 epochs, 1 seed, run 4) | 0.693 | 0.169 | 0.930 | 0.608 | 0.058 | – |
+
+Physics-head estimates on the 501 findable test transits (median errors, mean over seeds):
+
+| | Rp/Rs (relative) | b (absolute) | Duration (relative) | t0 (hours) |
+|---|---|---|---|---|
+| Trained jointly | 0.313 | 0.184 | 0.093 | 0.123 |
+| `detach_locator` | **0.280** | **0.167** | **0.069** | **0.103** |
+
+Findings:
+1. **Detaching the locator removes the detection cost.** `detach_locator` vs no head: findable R@1%
+   −0.002 (p = 0.74), i.e. no difference; vs joint training: +0.039 (p = 0.0002).
+2. **It also makes the physics estimates better**, not worse: duration error 6.9% vs 9.3%, t0 6.2 vs
+   7.4 minutes, and every parameter improves. Likely explanation (not yet tested directly): with joint
+   training, the physics loss moved the per-step
+   transit logits (the "where is the dip" weights) toward what helps the redraw rather than what marks
+   the transit, which hurt both jobs. So the harm came through the locator path.
+3. **The AstroNet baseline was under-trained before.** With 40 epochs and 5 seeds it reaches 0.867,
+   equal to the jointly trained TransitUNet, and 0.039 below `detach_locator` (p = 0.005). Our model's
+   real advantage over this baseline is about 4 points of findable recall (and it also gives per-step
+   transit masks and physical parameters, which AstroNet does not); the earlier gap (0.876 vs 0.693)
+   was mostly an under-trained baseline.
+4. Choice for the detector: **TransitUNet with `detach_locator: true`** (detection of the no-head model
+   plus duration/t0 estimates for vetting).
+
+Not done yet: `detach_trunk` (crashed: Kaggle attached the previous dataset version; rerun as run 6b);
+the ensemble of the chosen variant; all comparisons share one test split.

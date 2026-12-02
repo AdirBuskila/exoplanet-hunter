@@ -103,3 +103,24 @@ def test_timeout_counts_at_least_the_time_limit():
 def test_failed_tests_are_a_job_error():
     from transit_hunter.kaggle_ops import run_status
     assert run_status("complete", {"job": "smoke", "tests_ok": False}) == "job_error"
+
+
+def test_stale_dataset_detected():
+    # AI-assisted (Claude): the notebook's check_data_version error is recognised, other errors are not
+    from transit_hunter.kaggle_ops import stale_dataset
+    assert stale_dataset({"error": "RuntimeError: stale dataset: attached version abc, expected def"})
+    assert not stale_dataset({"error": "RuntimeError: at least one training run failed (see runs)"})
+    assert not stale_dataset({"job": "train"}) and not stale_dataset(None)
+
+
+def test_notebook_checks_data_version_first():
+    # the version check must run before pip installs the (possibly old) wheel
+    from pathlib import Path
+
+    import pytest
+    nb = Path(__file__).parents[1] / "kaggle" / "job" / "job_notebook.py"
+    if not nb.exists():   # on Kaggle the tests run from /kaggle/working/tests, without the repo around them
+        pytest.skip("job_notebook.py is only in the repo")
+    src = nb.read_text(encoding="utf-8")
+    setup = src[src.index("def setup():"):]
+    assert setup.index("check_data_version()") < setup.index("pip")

@@ -20,7 +20,7 @@ import yaml
 
 from transit_hunter.kaggle_ops import (KAGGLE_DIR, KAGGLE_RESULTS, append_log, decide, fingerprint, gpu_hours,
                                        fresh_summary, load_kaggle_env, py_to_ipynb, read_log,
-                                       run_status)
+                                       run_status, stale_dataset)
 
 JOB_DIR = KAGGLE_DIR / "job"
 KERNEL_DIR = KAGGLE_DIR / "build" / "kernel"
@@ -28,6 +28,8 @@ DATA_FP = KAGGLE_DIR / "build" / "data_fingerprint.txt"
 KERNEL_SLUG = "transit-hunter-job"
 DATASET_SLUG = "transit-hunter-data"
 POLL_S = 120
+STALE_RETRIES = 3   # 2 Dec: retries when the notebook reports a stale dataset version
+STALE_WAIT_MIN = 10
 MAX_QUEUE_H = 4      # give up if Kaggle has not started the job after this long in the queue
 
 
@@ -64,6 +66,21 @@ def main():
         print(f"Skipped: a job is already {current} on Kaggle")
         return 0
 
+    if DATA_FP.exists():   # the notebook stops at once if Kaggle attaches an older dataset version
+        job["_data_fp"] = DATA_FP.read_text().strip()
+    for attempt in range(1, STALE_RETRIES + 2):
+        status, summary = push_and_wait(api, kernel, job, limit_h, fp)
+        if not stale_dataset(summary) or attempt > STALE_RETRIES:
+            break
+        print(f"Kaggle attached an older dataset version (new one still processing); "
+              f"retry {attempt}/{STALE_RETRIES} in {STALE_WAIT_MIN} min", flush=True)
+        time.sleep(STALE_WAIT_MIN * 60)
+    return 0 if status == "complete" else 1
+
+
+def push_and_wait(api, kernel, job, limit_h, fp):
+    """Push the notebook, wait for it, fetch the outputs, log the GPU hours. Returns (status, summary)."""
+    user = kernel.split("/")[0]
     KERNEL_DIR.mkdir(parents=True, exist_ok=True)
     nb = py_to_ipynb((JOB_DIR / "job_notebook.py").read_text(encoding="utf-8"), job)
     (KERNEL_DIR / "transit_hunter_job.ipynb").write_text(json.dumps(nb, indent=1), encoding="utf-8")
@@ -129,7 +146,7 @@ def main():
     print(f"Finished with status {status!r}: {wall_h * 60:.0f} min wall time (queue included), "
           f"{hours * 60:.0f} min of GPU counted. Outputs in {out_dir}")
     print(json.dumps(summary, indent=1) if summary else "No summary.json in the outputs.")
-    return 0 if status == "complete" else 1
+    return status, summary
 
 
 if __name__ == "__main__":
