@@ -106,12 +106,58 @@ def benchmark(steps=50):
             torch.cuda.synchronize()
         summary[f"{'gpu' if dev == 'cuda' else 'cpu'}_ms_per_step"] = round(1000 * (time.perf_counter() - t0) / n, 2)
 
+def train_runs():
+    """job: train. Runs each entry of JOB["runs"] one after the other with transit_hunter.train.run.
+    Each run writes model.pt, history.csv, metrics.json into outputs/<name>/."""
+    import torch
+    from transit_hunter.train import run
+
+    hits = glob.glob("/kaggle/input/**/TIC*_SPOC.npz", recursive=True)
+    if hits:                      # Kaggle unzipped lc.zip for us
+        lc_dir = os.path.dirname(hits[0])
+    else:
+        lc_dir = "/kaggle/working/lc"
+        with zipfile.ZipFile(find("lc.zip")) as z:
+            z.extractall(lc_dir)
+    catalog_dir = os.path.dirname(find("mdwarf_targets.csv"))
+    summary["runs"] = {}
+    for r in JOB.get("runs", []):
+        r = dict(r)
+        name = r.pop("name")
+        log_path = f"{OUT}/{name}/train.log"
+        os.makedirs(os.path.dirname(log_path), exist_ok=True)
+
+        def log(msg, _p=log_path):
+            print(msg, flush=True)
+            with open(_p, "a") as f:
+                f.write(msg + "\n")
+        try:
+            m = run(r, lc_dir, catalog_dir, f"{OUT}/{name}", log=log)
+            t = m["test"]
+            summary["runs"][name] = dict(
+                n_params=m["n_params"], epochs_run=m["epochs_run"], best_epoch=m["best_epoch"],
+                hours=round(m["hours"], 2), test_roc_auc=t["roc_auc"], test_recall_at_1pct_fpr=t["recall_at_1pct_fpr"],
+                test_roc_auc_findable=t["roc_auc_findable"],
+                test_recall_at_1pct_fpr_findable=t["recall_at_1pct_fpr_findable"],
+                test_ece=t["ece"], temperature=m["temperature"],
+                flare_windows_fpr=m["flare_windows_false_positive_rate"])
+        except Exception as e:    # one failed run must not lose the others
+            summary["runs"][name] = {"error": f"{type(e).__name__}: {e}", "traceback": traceback.format_exc()[-2000:]}
+        save()
+        torch.cuda.empty_cache()
+    if any("error" in v for v in summary["runs"].values()):
+        raise RuntimeError("at least one training run failed (see runs)")
+
 # %%
 try:
     if JOB.get("job") == "smoke":
         setup()
         run_tests()
         benchmark()
+    elif JOB.get("job") == "train":
+        setup()
+        run_tests()
+        train_runs()
     else:
         summary["error"] = f"unknown job {JOB.get('job')!r} in job.yaml"
 except Exception as e:

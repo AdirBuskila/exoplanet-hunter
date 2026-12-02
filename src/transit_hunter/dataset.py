@@ -5,6 +5,7 @@ Each example is a fixed-length window cut from a real light curve. With probabil
 synthetic transit is injected, so the label and the true parameters are known exactly.
 Windows that overlap a transit of a catalogued TOI are never used.
 """
+from dataclasses import replace
 from pathlib import Path
 import re
 
@@ -12,6 +13,7 @@ import numpy as np
 import torch
 from torch.utils.data import Dataset
 
+from .augment import point_noise, random_flares, random_spots
 from .catalog import known_transit_mask
 from .config import PipelineConfig
 from .download import load_npz
@@ -54,22 +56,29 @@ class InjectionDataset(Dataset):
     """Windows of real light curves with on-the-fly transit injection.
 
     Each item is a dict:
-        x       float32 [1, window]  detrended flux in units of the noise sigma
+        x       float32 [2, window]  channel 0: detrended flux in units of the noise sigma (missing -> 0);
+                                     channel 1: 1 where the point is real, 0 where it is missing
         y       float32 scalar       1 if a transit was injected
         mask    float32 [window]     1 on in-transit points
         params  float32 [7]          depth, duration (days), t0 position in [0,1], Rp/Rs, impact parameter b,
                                      star density (solar), planet radius (R_earth); zeros if y=0.
                                      The last two are 0 without a star table.
         snr     float32 scalar       expected transit signal-to-noise (0 if y=0)
+        sigma   float32 scalar       the noise sigma used to normalize (relative flux units)
+        flare   float32 scalar       1 if synthetic flares were added (augment=True only)
 
+    augment=True (training): synthetic flares and spots as negatives, time reversal, and the SNR floor
+    `snr_floor` (curriculum; injected transits below it are scaled up). get_numpy() keeps x 1-D.
     deterministic=True gives the same injection for the same index every time (validation/test).
     star_table (columns tic, radius, mass): if given, transits are sized to each star (TIC radius and
     density). Stars with missing values use cfg.fallback_* M-dwarf ranges; their number is n_fallback_stars.
     """
 
     def __init__(self, paths, cfg: PipelineConfig | None = None, toi_table=None, deterministic: bool = False,
-                 seed: int = 0, p_inject: float | None = None, star_table=None):
+                 seed: int = 0, p_inject: float | None = None, star_table=None, augment: bool = False):
         self.cfg = cfg or PipelineConfig()
+        self.augment = augment          # synthetic flares/spots + time reversal (training only)
+        self.snr_floor = 0.0            # SNR curriculum: set by the training loop each epoch
         self.paths = [Path(p) for p in paths]
         self.deterministic = deterministic
         self.seed = seed
@@ -96,8 +105,12 @@ class InjectionDataset(Dataset):
         by_tic = None
         if toi_table is not None:
             by_tic = {tic: g for tic, g in toi_table.groupby("tic")}
-        for li, path in enumerate(self.paths):
-            time, flux = load_binned(path, cfg)
+        # Reading is limited by disk latency (Kaggle's input disk took up to 65 min cold for 14k files,
+        # 29 Nov 2026), so read with threads; map() keeps the file order.
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(16) as pool:
+            loaded = list(pool.map(lambda pth: load_binned(pth, cfg), self.paths))
+        for li, (path, (time, flux)) in enumerate(zip(self.paths, loaded)):
             self._lcs.append((time, flux.astype(np.float64)))
             if flux.size < cfg.context:
                 continue
@@ -123,6 +136,25 @@ class InjectionDataset(Dataset):
     def __len__(self):
         return len(self.index)
 
+    def _render(self, t, f0, p, spots, flares, lo, hi):
+        """f0 x transit x spots + flares -> clip flare peaks like clean() -> detrend -> normalize."""
+        cfg = self.cfg
+        f, in_transit = (inject(t, f0, p, exp_time_days=cfg.cadence_days) if p is not None
+                         else (f0.copy(), np.zeros(f0.size, bool)))
+        if spots is not None:
+            f = f * spots
+        if flares is not None:
+            f = f + flares
+            # clean() dropped 2-min points > clip_sigma above the median; on 10-min bins that is about
+            # clip_sigma * sqrt(5) bin sigmas. Do the same to synthetic flares, then fill short gaps.
+            noise = point_noise(f0)
+            clip = (flares > 0) & (f > np.nanmedian(f0) + cfg.clip_sigma * np.sqrt(5) * noise)
+            f[clip] = np.nan
+            f = fill_small_gaps(f, cfg.max_gap_points)
+        rel = detrend(f, round(cfg.detrend_window_days / cfg.cadence_days))[lo:hi]
+        x, sigma = normalize(rel)
+        return rel, x, sigma, in_transit[lo:hi]
+
     def get_numpy(self, i: int) -> dict:
         cfg = self.cfg
         li, start = self.index[i]
@@ -134,7 +166,6 @@ class InjectionDataset(Dataset):
         lo, hi = cfg.pad, cfg.pad + cfg.window
         y, params, snr, p = 0.0, np.zeros(7, np.float32), 0.0, None
         rho_used, rp_earth = 0.0, 0.0
-        in_transit = np.zeros(cfg.context, bool)
         if rng.random() < self.p_inject:
             margin = 0.05 * (t[hi - 1] - t[lo])  # keep the mid-time away from the very edge
             if self._stars is None:
@@ -149,23 +180,50 @@ class InjectionDataset(Dataset):
                 p, rp_earth = sample_transit_params_for_star(rng, t[lo] + margin, t[hi - 1] - margin, r_star,
                                                              rho_used, cfg.rp_earth_range, cfg.period_range,
                                                              cfg.b_max, cfg.max_rp_rs)
-            f, in_transit = inject(t, f, p, exp_time_days=cfg.cadence_days)
             y = 1.0
 
-        rel = detrend(f, round(cfg.detrend_window_days / cfg.cadence_days))[lo:hi]
-        x, sigma = normalize(rel)
-        mask = in_transit[lo:hi]
+        # Labelled negatives (training only): drawn after the transit so the transit draw is unchanged
+        spots = flares = None
+        if self.augment:
+            noise = point_noise(f)
+            if np.isfinite(noise) and noise > 0:
+                if rng.random() < cfg.p_spot:
+                    spots = random_spots(rng, t, noise)
+                if rng.random() < cfg.p_flare:
+                    flares = random_flares(rng, t, noise)
+
+        def measure(p):
+            rel, x, sigma, mask = self._render(t, f, p, spots, flares, lo, hi)
+            snr = 0.0
+            if p is not None:
+                n_in = int((mask & np.isfinite(rel)).sum())
+                depth = true_depth(t[lo:hi], p, cfg.cadence_days)   # right for grazing transits too
+                snr = depth / sigma * np.sqrt(max(n_in, 0))
+            return rel, x, sigma, mask, snr
+
+        rel, x, sigma, mask, snr = measure(p)
+        # SNR curriculum: a transit below the current floor is made bigger (depth ~ rp^2, so rp x sqrt(ratio))
+        if p is not None and self.snr_floor > 0 and 0 < snr < self.snr_floor:
+            k = min(np.sqrt(self.snr_floor / snr) * 1.05, cfg.max_rp_rs / p.rp)
+            if k > 1:
+                p = replace(p, rp=p.rp * k)
+                rp_earth *= k
+                rel, x, sigma, mask, snr = measure(p)
+        valid = np.isfinite(rel)
         if p is not None:
-            n_in = int((mask & np.isfinite(rel)).sum())
-            depth = true_depth(t[lo:hi], p, cfg.cadence_days)   # right for grazing transits too
-            snr = depth / sigma * np.sqrt(max(n_in, 0))
+            depth = true_depth(t[lo:hi], p, cfg.cadence_days)
             t0_pos = (p.t0 - t[lo]) / (t[hi - 1] - t[lo])
             params = np.array([depth, p.duration, t0_pos, p.rp, p.b, rho_used, rp_earth], np.float32)
-        return dict(x=x.astype(np.float32), y=np.float32(y), mask=mask.astype(np.float32),
-                    params=params, snr=np.float32(snr), time=t[lo:hi], sigma=sigma, transit=p)
+        if self.augment and flares is None and rng.random() < cfg.p_flip:   # a reversed flare is unphysical
+            x, mask, valid = x[::-1].copy(), mask[::-1].copy(), valid[::-1].copy()
+            params[2] = 1.0 - params[2] if p is not None else 0.0
+        return dict(x=x.astype(np.float32), valid=valid.astype(np.float32), y=np.float32(y),
+                    mask=mask.astype(np.float32), params=params, snr=np.float32(snr), time=t[lo:hi],
+                    sigma=sigma, transit=p, flare=flares is not None, spots=spots is not None)
 
     def __getitem__(self, i: int) -> dict:
         d = self.get_numpy(i)
-        return dict(x=torch.from_numpy(d["x"])[None], y=torch.tensor(d["y"]),
+        return dict(x=torch.from_numpy(np.stack([d["x"], d["valid"]])), y=torch.tensor(d["y"]),
                     mask=torch.from_numpy(d["mask"]), params=torch.from_numpy(d["params"]),
-                    snr=torch.tensor(d["snr"]))
+                    snr=torch.tensor(d["snr"]), sigma=torch.tensor(np.float32(d["sigma"])),
+                    flare=torch.tensor(float(d["flare"])))

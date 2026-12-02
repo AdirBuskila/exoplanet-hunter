@@ -111,7 +111,7 @@ def test_dataset_items(lc_files):
     ds = InjectionDataset(lc_files, cfg, deterministic=True, seed=1)
     assert len(ds) > 0
     item = ds[0]
-    assert item["x"].shape == (1, cfg.window) and item["mask"].shape == (cfg.window,)
+    assert item["x"].shape == (2, cfg.window) and item["mask"].shape == (cfg.window,)   # flux + valid channel
     assert str(item["x"].dtype) == "torch.float32"
     ys = np.array([float(ds[i]["y"]) for i in range(len(ds))])
     assert 0.3 < ys.mean() < 0.7                                    # about half injected

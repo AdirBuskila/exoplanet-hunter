@@ -28,6 +28,7 @@ DATA_FP = KAGGLE_DIR / "build" / "data_fingerprint.txt"
 KERNEL_SLUG = "transit-hunter-job"
 DATASET_SLUG = "transit-hunter-data"
 POLL_S = 120
+MAX_QUEUE_H = 4      # give up if Kaggle has not started the job after this long in the queue
 
 
 def main():
@@ -69,7 +70,11 @@ def main():
 
     # A terminal status only counts after we've seen this run queued or running: right after the push,
     # Kaggle can still report the PREVIOUS session's "complete".
-    status, seen_active, deadline = "unknown", False, time.time() + (limit_h + 0.5) * 3600
+    # Queue time must not eat the job's time: on 30 Nov a job queued for 2 h 22 min and the old single
+    # deadline (push + limit + 30 min) gave up 8 minutes after it started. Now: up to MAX_QUEUE_H in the
+    # queue, and limit + 30 min counted from the first "running".
+    status, seen_active, running_since = "unknown", False, None
+    deadline = time.time() + MAX_QUEUE_H * 3600
     while time.time() < deadline:
         try:
             st = api.kernels_status(kernel)
@@ -80,6 +85,9 @@ def main():
         print(f"  {datetime.now().strftime('%H:%M')} status: {status}", flush=True)
         if status in ("queued", "running"):
             seen_active = True
+            if status == "running" and running_since is None:
+                running_since = time.time()
+                deadline = running_since + (limit_h + 0.5) * 3600
         elif seen_active and status in ("complete", "error", "cancel_acknowledged", "cancelacknowledged",
                                         "cancelled"):
             break

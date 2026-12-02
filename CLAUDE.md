@@ -23,14 +23,41 @@ confirmation needs follow-up by other teams.
   decisions and written analysis to Adir (ask him; edit his answers for accuracy, don't invent them).
 
 ## Planned approach
-- Model: 1D CNN front-end -> small transformer over unfolded light-curve windows -> two heads:
-  (a) transit / no transit with uncertainty, (b) a differentiable transit-model decoder with physical
-  latents (Rp/Rs, impact parameter, duration). NOT built yet; the architecture is Adir's main
-  contribution and should be designed with him.
+- Model (built 29 Nov, design `docs/superpowers/specs/2026-11-29-model-architecture-design.md`):
+  TransitUNet = 1D U-Net encoder (1024 -> 64 tokens) + 4-layer transformer bottleneck + decoder, three
+  heads: per-time-step transit logits, window logit, physics head (Rp/Rs, b, duration, t0 -> the
+  differentiable transit model in `torch_transit.py` redraws the dip). 1.6M parameters.
+  Adir decided: physics decoder = second head. Everything else was Claude's proposal that Adir accepted
+  without reviewing details; walk him through it before he defends it.
 - Training data: real TESS light curves + synthetic transits injected with `batman`.
-- Baselines: box-search matched filter (done, `baseline.py`), then an AstroNet-style 1D CNN.
+- Baselines: box-search matched filter (done, `baseline.py`), AstroNet-style 1D CNN (`model.AstroNetCNN`).
 - Evaluation: injection-recovery completeness vs SNR/depth, ROC AUC, recall at 1% FPR, calibration,
   recovery of known single-transit TOIs (109 in the ExoFOP table on 2026-11-22).
+- Training: injected transits + synthetic flares/spots as negatives (`augment.py`), SNR curriculum
+  (floor 15 -> 0 over 60% of epochs), time reversal, ensemble of 5 + temperature scaling planned.
+  "Findable" = SNR >= 7; checkpoints chosen by val recall at 1% FPR on findable transits.
+  Ablations planned: no recon loss, no physics head, no flares/spots.
+- First results (29 Nov, `results/model_results_2026-11-29.md`): ensemble of 5 TransitUNets on the test
+  split: AUC 0.654, R@1% 0.217 (box search 0.609 / 0.13); findable (SNR >= 7) AUC 0.986, R@1% 0.876;
+  recovered 0.87 at SNR 10-15 (box 0.11). Ablation: WITHOUT the physics head findable R@1% is 0.912 (better
+  than all 5 full-model seeds), so the physics head hurts detection; it is useful for duration/t0.
+  Synthetic flares made no difference to flare false alarms (0.6%). One seed per ablation so far.
+  AstroNet baseline (30 Nov, fp32, 1 seed, 20 epochs, best epoch 19): AUC 0.608, R@1% 0.169, findable
+  AUC 0.930, findable R@1% 0.693 (`results/kaggle/2026-11-30/run4/`). It dies in fp16; keep `amp: false`.
+- 30 Nov: Adir chose "more seeds first" for the physics head. Run 5 (`unet_no_physics` seeds 1-4) is in:
+  5 vs 5 seeds, findable R@1% 0.908 (0.900-0.916) without the head vs 0.868 (0.854-0.872) with it, every
+  no-physics seed above every full seed (Welch p = 0.00003). Confirmed: joint training with the physics
+  head costs detection. Next decision for Adir: detach it (`detach_locator: true`), two-stage training,
+  or drop it from the detector. Details in the results file ("Update 30 Nov").
+- 2 Dec: Adir chose to try detaching the head. `detach_locator` only stops gradients into the seg logits;
+  the physics loss still trains the shared encoder/transformer/decoder. New switch `detach_trunk` (model.py)
+  stops it reaching any shared layer. Run 6 (`kaggle/job/job.yaml`, started 2 Dec by hand): 5 seeds each
+  of `unet_detloc_s*` and `unet_dettrunk_s*`, plus `astronet_fp32_e40_s*` (40 epochs, 5 seeds). ~5 h GPU.
+  Compare findable R@1% with no-physics (0.908) and full (0.868), and the duration/t0 errors of the head.
+- The daily task only pushes when `kaggle/job/*` or the synced data changed: when a run is finished, the
+  next one must be written into job.yaml or nothing trains (this is why nothing ran on 1-2 Dec).
+- `kaggle_run.py` (30 Nov): the wait limit now counts from the first "running" (max 4 h in the queue);
+  before, a 2 h 22 min queue made it give up on a job that then finished fine. Not yet tested on a real run.
 - Vetting of candidates: odd/even, secondary eclipse, centroid shift, Gaia neighbours, duration vs
   stellar density, TRICERATOPS, eclipsing-binary catalogues, ExoFOP cross-match. Not built yet.
 - Prior work to stay clear of: ExoMiner++ (arXiv:2502.09790), ExoMiner++ 2.0 (arXiv:2601.14877),
@@ -45,7 +72,13 @@ confirmation needs follow-up by other teams.
   `inject.py` (batman transits, per-star sizes), `dataset.py` (InjectionDataset, split_by_star),
   `baseline.py` (box search, BLS wrapper, metrics), `kaggle_ops.py` (GPU budget, run status).
 - `scripts/01`-`07` (catalog, downloads, baseline, target list, bulk download, dip screen, rotation
-  check), `kaggle_sync_data.py`, `kaggle_run.py`; `kaggle/job/` (GPU notebook). 47 offline tests pass.
+  check), `08_evaluate_ensemble.py`, `kaggle_sync_data.py`, `kaggle_run.py`; `kaggle/job/` (GPU notebook).
+  64 offline tests pass.
+- Model code (29 Nov): `torch_transit.py`, `augment.py`, `model.py`, `losses.py`, `metrics.py`, `train.py`
+  (`python -m transit_hunter.train --smoke` for a tiny CPU run). Kaggle `job: train` runs the list in
+  `kaggle/job/job.yaml` (`runs:`), outputs in `results/kaggle/<date>/outputs/<run name>/`.
+  After changing code, run `scripts/kaggle_sync_data.py` (full upload incl. lc.zip, ~3 GB) so Kaggle gets
+  the new wheel; otherwise the job runs old code.
 - Data: 17,284 of 17,285 M-dwarf light curves downloaded (2.9 GB, `data/processed/lc`; 1 has no MAST
   file). Known objects: 155 stars. Deep-dip screen (SNR > 15): 1,864 light curves (10.8%), 1,414 more
   stars. Clean: 9,174 stars, 14,438 light curves; split 10,152 / 2,166 / 2,119 by star.
@@ -70,8 +103,10 @@ confirmation needs follow-up by other teams.
   plan: `docs/superpowers/plans/2026-11-25-mdwarf-data-baseline-kaggle.md`.
 
 ## Open decisions (ask Adir)
-1. Window length and cadence (default: 10-min bins, 1024 points, 7.1 days).
-2. The architecture details and the loss for the physics decoder.
+1. Review the architecture choices Claude made (design doc) and change any he disagrees with.
+   Decide what to do with the physics head given the ablation (detach it, two-stage training, or more
+   seeds first).
+2. Whole-sector search (sliding windows + merging per-step curves) and vetting: not designed yet.
 
 ## Environment
 - Windows 10, no GPU (16-thread CPU). GPU = Kaggle (T4), about 30 GPU-hours/week; we cap ourselves

@@ -1,4 +1,105 @@
 # What the daily Kaggle GPU run does. Changing this file makes the next daily run push a new job.
-# jobs: smoke (GPU check + tests + timing). Step 4 adds training jobs.
-job: smoke
-time_limit_h: 1
+# jobs: smoke (GPU check + tests + timing); train (the runs below, one after the other, see
+# src/transit_hunter/train.py TrainConfig for every setting). Design: docs/superpowers/specs/2026-11-29-model-architecture-design.md
+# Done 29 Nov: run 2 (unet_full_s0, results/kaggle/2026-11-29/run2/) and run 3 (ablations + seeds 1-4,
+# results/kaggle/2026-11-29/outputs/). Summary: results/model_results_2026-11-29.md.
+# Done 30 Nov: run 4 (astronet_baseline_fp32, results/kaggle/2026-11-30/run4/) and run 5
+# (unet_no_physics seeds 1-4, results/kaggle/2026-11-30/outputs/): the physics head, trained jointly,
+# costs detection (findable R@1% 0.868 with it vs 0.908 without, 5 vs 5 seeds).
+# Run 6 (Adir's decision, 2 Dec): can we keep the physics head without the detection cost?
+#   unet_detloc_s*  : detach_locator  - physics gradients do not reach the seg logits (where the dip is),
+#                     but still reach the shared encoder/transformer/decoder features.
+#   unet_dettrunk_s*: detach_trunk    - physics gradients reach no shared layer; only phys_head learns from
+#                     them. Control: detection should then match "no physics head" (0.908).
+#   astronet_fp32_e40_s*: the AstroNet baseline was still improving at epoch 19/20 (run 4), so 40 epochs,
+#                     5 seeds, for a like-for-like comparison with TransitUNet. fp32 (it dies in fp16).
+# Seeds interleaved so that if the job is cut short both detach variants have the same seeds.
+# Estimate: ~0.3 h per UNet run (10) + ~0.4 h per AstroNet run (5) = about 5 h on a T4.
+job: train
+time_limit_h: 6.5
+runs:
+  - name: unet_detloc_s0
+    model_kw: {detach_locator: true}
+    epochs: 30
+    time_budget_h: 0.6
+    seed: 0
+  - name: unet_dettrunk_s0
+    model_kw: {detach_trunk: true}
+    epochs: 30
+    time_budget_h: 0.6
+    seed: 0
+  - name: unet_detloc_s1
+    model_kw: {detach_locator: true}
+    epochs: 30
+    time_budget_h: 0.6
+    seed: 1
+  - name: unet_dettrunk_s1
+    model_kw: {detach_trunk: true}
+    epochs: 30
+    time_budget_h: 0.6
+    seed: 1
+  - name: unet_detloc_s2
+    model_kw: {detach_locator: true}
+    epochs: 30
+    time_budget_h: 0.6
+    seed: 2
+  - name: unet_dettrunk_s2
+    model_kw: {detach_trunk: true}
+    epochs: 30
+    time_budget_h: 0.6
+    seed: 2
+  - name: unet_detloc_s3
+    model_kw: {detach_locator: true}
+    epochs: 30
+    time_budget_h: 0.6
+    seed: 3
+  - name: unet_dettrunk_s3
+    model_kw: {detach_trunk: true}
+    epochs: 30
+    time_budget_h: 0.6
+    seed: 3
+  - name: unet_detloc_s4
+    model_kw: {detach_locator: true}
+    epochs: 30
+    time_budget_h: 0.6
+    seed: 4
+  - name: unet_dettrunk_s4
+    model_kw: {detach_trunk: true}
+    epochs: 30
+    time_budget_h: 0.6
+    seed: 4
+  - name: astronet_fp32_e40_s0
+    model: astronet
+    loss: {seg_weight: 0.0, lambda_phys: 0.0}
+    epochs: 40
+    amp: false
+    time_budget_h: 0.6
+    seed: 0
+  - name: astronet_fp32_e40_s1
+    model: astronet
+    loss: {seg_weight: 0.0, lambda_phys: 0.0}
+    epochs: 40
+    amp: false
+    time_budget_h: 0.6
+    seed: 1
+  - name: astronet_fp32_e40_s2
+    model: astronet
+    loss: {seg_weight: 0.0, lambda_phys: 0.0}
+    epochs: 40
+    amp: false
+    time_budget_h: 0.6
+    seed: 2
+  - name: astronet_fp32_e40_s3
+    model: astronet
+    loss: {seg_weight: 0.0, lambda_phys: 0.0}
+    epochs: 40
+    amp: false
+    time_budget_h: 0.6
+    seed: 3
+  - name: astronet_fp32_e40_s4
+    model: astronet
+    loss: {seg_weight: 0.0, lambda_phys: 0.0}
+    epochs: 40
+    amp: false
+    time_budget_h: 0.6
+    seed: 4

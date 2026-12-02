@@ -44,6 +44,11 @@ class PipelineConfig:
     fallback_rho_range: tuple = (5.0, 40.0)  # M-dwarf density (solar units) when TIC values are missing
     fallback_rstar_range: tuple = (0.1, 0.6)  # M-dwarf radius (Rsun) when TIC values are missing
 
+    # Training-only augmentation (InjectionDataset(augment=True)); see augment.py and the 29 Nov design
+    p_flare: float = 0.3               # windows that get synthetic flares (labelled: no transit from them)
+    p_spot: float = 0.3                # windows that get synthetic spot modulation
+    p_flip: float = 0.5                # time reversal (skipped when a synthetic flare was added)
+
     @property
     def cadence_days(self) -> float:
         return self.cadence_min / 1440.0
