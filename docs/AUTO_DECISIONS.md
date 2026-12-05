@@ -29,3 +29,11 @@ Format: date, decision, alternatives, why (with numbers), what to review.
 - **To review:** be able to explain why stopping gradients through the soft-argmax locator helps both
   the detector and the physics head. Also note honestly that the AstroNet baseline, trained properly,
   is only ~4 points behind.
+
+## 2026-12-04: `detach_trunk` result; keep `detach_locator` (Claude, in Adir's session)
+- Run 6b (5 seeds of `detach_trunk`) finished. Detection equal to `detach_locator` and to no head
+  (findable R@1% 0.907 vs 0.906 / 0.908); physics errors clearly worse (duration 9.6% vs 6.9%,
+  t0 9.0 vs 6.2 min, all p < 0.01). Decision stays: `detach_locator: true`. Details in
+  `results/model_results_2026-11-29.md` ("Update 4 Dec").
+- The old Kaggle notebook `transit-hunter-job` sat queued for ~30 h (quota and dataset fine, no other
+  session). Jobs now go to a new notebook, `transit-hunter-job-v2` (Adir's choice); it started after 80 min.

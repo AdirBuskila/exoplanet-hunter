@@ -8,6 +8,8 @@ Run by the daily scheduled task (09:00). Steps:
   2. build kaggle/build/kernel/ (notebook from job_notebook.py with job.yaml filled in + metadata), push
   3. poll every 2 minutes until complete / error / cancelled, or time limit + 30 min
   4. download outputs to results/kaggle/<YYYY-MM-DD>/, append a row to results/kaggle/gpu_hours.csv
+If a job is already queued or running on Kaggle, no new push: it waits for that job and collects it.
+A job still queued after MAX_QUEUE_H is logged as "queue_timeout" with 0 GPU hours.
 Exit code 0 when the run completed or was skipped, 1 otherwise. --force ignores the "nothing new" check.
 """
 import argparse
@@ -16,6 +18,7 @@ import sys
 import time
 from datetime import datetime, timezone
 
+import pandas as pd
 import yaml
 
 from transit_hunter.kaggle_ops import (KAGGLE_DIR, KAGGLE_RESULTS, append_log, decide, fingerprint, gpu_hours,
@@ -25,7 +28,10 @@ from transit_hunter.kaggle_ops import (KAGGLE_DIR, KAGGLE_RESULTS, append_log, d
 JOB_DIR = KAGGLE_DIR / "job"
 KERNEL_DIR = KAGGLE_DIR / "build" / "kernel"
 DATA_FP = KAGGLE_DIR / "build" / "data_fingerprint.txt"
-KERNEL_SLUG = "transit-hunter-job"
+# 4 Dec: the old notebook "transit-hunter-job" got stuck in Kaggle's queue (about 30 h, quota fine, no other
+# session), so jobs now go to a fresh notebook. Kaggle derives the slug from the title.
+KERNEL_SLUG = "transit-hunter-job-v2"
+MACHINE_SHAPE = "NvidiaTeslaT4"   # the only GPU shape Kaggle still offers (P100 is retired)
 DATASET_SLUG = "transit-hunter-data"
 POLL_S = 120
 STALE_RETRIES = 3   # 2 Dec: retries when the notebook reports a stale dataset version
@@ -63,8 +69,16 @@ def main():
     except Exception:   # first push ever, or a transient API error: nothing known to be running
         current = "unknown"
     if current in ("queued", "running"):
-        print(f"Skipped: a job is already {current} on Kaggle")
-        return 0
+        # 3 Dec: run 6b sat in Kaggle's queue past MAX_QUEUE_H; the old code then skipped every later
+        # call, so nobody would ever fetch its outputs. Now: wait for that job and collect it. Its push
+        # time is the last logged start (every push is logged, a timeout included).
+        last = log["start_utc"].iloc[-1] if not log.empty else now
+        push_time = pd.Timestamp(last).tz_convert("UTC").to_pydatetime() if pd.Timestamp(last).tzinfo \
+            else pd.Timestamp(last).tz_localize("UTC").to_pydatetime()
+        print(f"A job is already {current} on Kaggle (pushed {push_time:%Y-%m-%d %H:%M} UTC); "
+              f"waiting for it instead of pushing", flush=True)
+        status, _ = wait_and_collect(api, kernel, limit_h, fp, push_time, seen_active=True)
+        return 0 if status == "complete" else 1
 
     if DATA_FP.exists():   # the notebook stops at once if Kaggle attaches an older dataset version
         job["_data_fp"] = DATA_FP.read_text().strip()
@@ -87,7 +101,7 @@ def push_and_wait(api, kernel, job, limit_h, fp):
     (KERNEL_DIR / "kernel-metadata.json").write_text(json.dumps({
         "id": kernel, "title": KERNEL_SLUG, "code_file": "transit_hunter_job.ipynb",
         "language": "python", "kernel_type": "notebook", "is_private": True,
-        "enable_gpu": True, "enable_internet": True,
+        "enable_gpu": True, "enable_internet": True, "machine_shape": MACHINE_SHAPE,
         "dataset_sources": [f"{user}/{DATASET_SLUG}"], "competition_sources": [], "kernel_sources": [],
     }, indent=1))
 
@@ -95,13 +109,18 @@ def push_and_wait(api, kernel, job, limit_h, fp):
     start = datetime.now(timezone.utc)
     api.kernels_push(str(KERNEL_DIR))
     time.sleep(30)
+    return wait_and_collect(api, kernel, limit_h, fp, start)
+
+
+def wait_and_collect(api, kernel, limit_h, fp, start, seen_active=False):
+    """Poll a pushed job until it ends, fetch its outputs, log its GPU hours. Returns (status, summary)."""
 
     # A terminal status only counts after we've seen this run queued or running: right after the push,
     # Kaggle can still report the PREVIOUS session's "complete".
     # Queue time must not eat the job's time: on 30 Nov a job queued for 2 h 22 min and the old single
     # deadline (push + limit + 30 min) gave up 8 minutes after it started. Now: up to MAX_QUEUE_H in the
     # queue, and limit + 30 min counted from the first "running".
-    status, seen_active, running_since = "unknown", False, None
+    status, running_since = "unknown", None
     deadline = time.time() + MAX_QUEUE_H * 3600
     while time.time() < deadline:
         try:
@@ -139,7 +158,14 @@ def push_and_wait(api, kernel, job, limit_h, fp):
         summary = None
 
     wall_h = (end - start).total_seconds() / 3600
-    hours = gpu_hours(summary, wall_h, timed_out=(status == "timeout"), limit_h=limit_h)
+    # A job that timed out still in the queue used no GPU (it is logged as "queue_timeout"); if it starts
+    # later, the next call attaches to it and logs its real hours.
+    # Same for a job cancelled while still queued (no summary, never seen running): count 0 h, not wall time.
+    never_ran = running_since is None and summary is None and status in (
+        "timeout", "cancel_acknowledged", "cancelacknowledged", "cancelled")
+    hours = 0.0 if never_ran else gpu_hours(summary, wall_h, timed_out=(status == "timeout"), limit_h=limit_h)
+    if never_ran:
+        status = "queue_timeout" if status == "timeout" else "cancelled_in_queue"
     status = run_status(status, summary)
     append_log(dict(start_utc=start.isoformat(), end_utc=end.isoformat(), hours=round(hours, 3),
                     status=status, fingerprint=fp))

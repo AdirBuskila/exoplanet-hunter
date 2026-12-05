@@ -60,6 +60,10 @@ confirmation needs follow-up by other teams.
   under-trained before), so our real lead is ~4 points. `detach_trunk` runs crashed (Kaggle attached the
   previous dataset version, 1.5 min after the upload); rerun as run 6b. Fix: `data_version.txt` stamp in
   the dataset, the notebook checks it before installing, `kaggle_run.py` retries up to 3x (10 min apart).
+- 4 Dec, run 6b: `detach_trunk` (physics loss trains only the head) detects the same (0.907) but its
+  physics estimates are worse (duration 9.6% vs 6.9%, t0 9.0 vs 6.2 min, all p < 0.01). Settled:
+  `detach_locator: true` is the detector; the physics loss helps the shared layers, only the path into
+  the seg logits hurt. Next: ensemble of the detloc variant, whole-sector search, TOI recovery, vetting.
 - The daily task only pushes when `kaggle/job/*` or the synced data changed: when a run is finished, the
   next one must be written into job.yaml or nothing trains (this is why nothing ran on 1-2 Dec).
 - `kaggle_run.py` (30 Nov): the wait limit now counts from the first "running" (max 4 h in the queue);
@@ -131,8 +135,11 @@ confirmation needs follow-up by other teams.
   `docs/AUTO_DECISIONS.md`, writes `results/daily/<date>.md` and emails Adir a summary. Adir reviews and
   merges the PRs; his PR comments override its choices. Candidate lists stay in git-ignored
   `results/candidates/` (public repo). The PC must be on.
-- `kaggle_run.py` skips when a job is already queued/running on Kaggle (2 Dec), so a new job.yaml can be
-  committed while a run is in progress.
+- `kaggle_run.py` never pushes while a job is queued/running on Kaggle: it waits for that job and collects
+  it (3 Dec). A job that never left the queue (timeout or cancelled) is logged with 0 GPU hours.
+- Kaggle notebook is `transit-hunter-job-v2` (4 Dec): the old `transit-hunter-job` sat queued ~30 h with
+  quota and data fine. If a job queues > 4 h again, suspect the notebook and try a fresh slug. Only GPU
+  shape left is `NvidiaTeslaT4` (P100 retired). The quota API prints 30 h as "21600s" (drops the day).
 - MAST is often slow: download light curves by direct URL from the per-sector bulk scripts
   (`download.sector_lc_urls`), not with a lightkurve search per star.
 - Python 3.12 venv in `.venv` (created with `uv`). Run things with `.venv/Scripts/python.exe`.

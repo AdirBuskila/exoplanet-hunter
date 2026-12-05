@@ -133,3 +133,33 @@ Findings:
 
 Not done yet: `detach_trunk` (crashed: Kaggle attached the previous dataset version; rerun as run 6b);
 the ensemble of the chosen variant; all comparisons share one test split.
+
+## Update 4 Dec 2026: `detach_trunk` (run 6b)
+
+AI-assisted (Claude): runs, numbers and this summary. Files: `results/kaggle/2026-12-04/outputs/`.
+`detach_trunk` stops the physics loss from reaching ANY shared layer (encoder, transformer, decoder,
+seg logits): only the physics head itself learns from it. Test split, seeds 0-4, mean (range).
+
+| Model | Findable R@1% | R@1% (all) | Findable AUC | ECE | Dice (findable) |
+|---|---|---|---|---|---|
+| No physics head | 0.908 (0.900–0.916) | 0.240 | 0.986 | 0.017 | 0.929 |
+| `detach_locator` | 0.906 (0.892–0.920) | 0.239 | 0.984 | 0.021 | 0.931 |
+| `detach_trunk` | 0.907 (0.898–0.914) | 0.240 | 0.986 | 0.020 | 0.929 |
+
+Physics-head median errors on the 501 findable test transits (p = Welch t-test, detloc vs dettrunk):
+
+| | Rp/Rs | b | Duration | t0 (hours) |
+|---|---|---|---|---|
+| `detach_locator` | **0.280** | **0.167** | **0.069** | **0.103** |
+| `detach_trunk` | 0.320 | 0.186 | 0.096 | 0.150 |
+| p | 0.008 | 0.0009 | 0.0001 | 0.001 |
+
+Findings:
+1. **Detection is the same for all three** (dettrunk vs detloc p = 0.94, vs no head p = 0.73). Once the
+   locator path is cut, letting the physics loss also train the shared layers costs nothing.
+2. **Those shared layers are what make the physics estimates good.** Cutting them off (dettrunk) makes
+   every parameter worse: duration error 9.6% vs 6.9%, t0 9.0 vs 6.2 minutes, about as bad as joint
+   training (9.3%, 7.4 min). So the physics loss helps the shared features for parameter estimation;
+   the only harmful path was the one into the per-step transit logits.
+3. This confirms the choice: **TransitUNet with `detach_locator: true`**. The physics head is now a
+   justified second head: no detection cost, and better parameters than either alternative.
