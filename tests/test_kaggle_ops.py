@@ -124,3 +124,31 @@ def test_notebook_checks_data_version_first():
     src = nb.read_text(encoding="utf-8")
     setup = src[src.index("def setup():"):]
     assert setup.index("check_data_version()") < setup.index("pip")
+
+
+def test_copy_models(tmp_path):
+    # AI-assisted (Claude): trained runs are copied into the Kaggle dataset for the search job.
+    from transit_hunter.kaggle_ops import copy_models
+    runs = []
+    for name in ("cf_f0_s0", "cf_f1_s0"):
+        d = tmp_path / "runs" / name
+        d.mkdir(parents=True)
+        for f in ("model.pt", "config.json", "metrics.json", "history.csv"):
+            (d / f).write_text(name)
+        runs.append(d)
+    copy_models(runs, tmp_path / "dest")
+    for name in ("cf_f0_s0", "cf_f1_s0"):
+        assert sorted(p.name for p in (tmp_path / "dest" / name).iterdir()) == ["config.json", "metrics.json",
+                                                                                   "model.pt"]
+    (runs[0] / "metrics.json").unlink()
+    with pytest.raises(FileNotFoundError):
+        copy_models(runs, tmp_path / "dest2")
+
+
+def test_search_job_needs_models_in_sync():
+    # review fix 4: a plain sync while job.yaml says "search" would upload a dataset without the models
+    from transit_hunter.kaggle_ops import check_sync_models
+    check_sync_models({"job": "train"}, [])
+    check_sync_models({"job": "search"}, ["results/x/cf_f0_s0"])
+    with pytest.raises(SystemExit):
+        check_sync_models({"job": "search"}, [])

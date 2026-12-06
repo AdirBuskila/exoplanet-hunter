@@ -64,6 +64,26 @@ confirmation needs follow-up by other teams.
   physics estimates are worse (duration 9.6% vs 6.9%, t0 9.0 vs 6.2 min, all p < 0.01). Settled:
   `detach_locator: true` is the detector; the physics loss helps the shared layers, only the path into
   the seg logits hurt. Next: ensemble of the detloc variant, whole-sector search, TOI recovery, vetting.
+- 5 Dec: whole-sector search designed with Adir (`docs/superpowers/specs/2026-12-05-sector-search-design.md`,
+  plan `docs/superpowers/plans/2026-12-05-sector-search.md`) and built on branch `feature/sector-search`
+  (uncommitted). Adir chose CROSS-FITTING: clean stars in 5 folds (`data/catalogs/crossfit_folds.csv`, written once
+  by `scripts/09_crossfit_folds.py`; never rewrite it after training), 15 models `cf_f{k}_s{seed}` (3 seeds/fold,
+  detach_locator), each clean star scored only by its own fold's models (leakage guard in `search.allowed_members`);
+  deep-dip/known stars by all 15. Flip light curves AFTER cleaning for the false-alarm test (Adir). Found while
+  building: with the 5% missing-data limit only 52% of the data is searchable (S106-108 have 1-2 h gaps every day);
+  Adir chose max_nan_frac 0.25 for the cf models AND the search (`TrainConfig.pipeline`; the search reads it from the
+  models' config.json). Run 7 = the 15 cf models (~4.5 GPU h, started 5 Dec). Then: `kaggle_sync_data.py --models
+  results/kaggle/<date>/outputs/cf_f*_s*`, `job: search` (writes real/inverted/injected step probabilities), then
+  locally `scripts/10_search_report.py --outputs .../search --date <date> --runs ".../cf_f*_s*"` -> private
+  `results/candidates/search_<date>/` + committed `results/search_<date>.md`. Vetting threshold = Adir's call
+  after seeing the false-alarm curve.
+  Run 7's models predate the fold-table record in config.json, so the search `job.yaml` must carry
+  `fold_sha256: 9df074d19c1ab4cc824a5a5eb85aa51e28039f015603d3703a24087b85011e9b` (the table they trained with); the
+  search refuses any other table. `kaggle_sync_data.py` refuses to sync without `--models` while job.yaml says search.
+- 6 Dec: run 7 hit its 5.5 h limit after 8 of 15 cf models (each takes 0.64 h, not 0.3 h; ~1.2 min/epoch x 30).
+  Finished models in `results/kaggle/2026-12-06/run7/outputs/` (held-out findable R@1% 0.911-0.940); the cut-off
+  cf_f3_s1 is in `run7/cf_f3_s1_cut_off` (do not use). Run 7b (the 7 missing models, same old wheel, no re-sync)
+  pushed 6 Dec ~08:15. For the search, pass BOTH folders' cf_f*_s* dirs to `kaggle_sync_data.py --models`.
 - The daily task only pushes when `kaggle/job/*` or the synced data changed: when a run is finished, the
   next one must be written into job.yaml or nothing trains (this is why nothing ran on 1-2 Dec).
 - `kaggle_run.py` (30 Nov): the wait limit now counts from the first "running" (max 4 h in the queue);

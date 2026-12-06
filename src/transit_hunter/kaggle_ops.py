@@ -170,3 +170,29 @@ def gpu_hours(summary: dict | None, wall_hours: float, timed_out: bool = False, 
         return (t1 - t0).total_seconds() / 3600 + STARTUP_MARGIN_H
     except (TypeError, KeyError, ValueError):
         return wall_hours
+
+
+MODEL_FILES = ("model.pt", "config.json", "metrics.json")
+
+
+def copy_models(run_dirs, dest: Path) -> None:
+    """AI-assisted (Claude), 5 Dec: copy trained runs (model.pt, config.json, metrics.json) into
+    dest/<run name>/, for the Kaggle dataset's models/ folder used by the search job."""
+    import shutil
+    run_dirs = [Path(d) for d in run_dirs]
+    for d in run_dirs:   # check all first, so a bad run leaves nothing half-copied
+        missing = [f for f in MODEL_FILES if not (d / f).exists()]
+        if missing:
+            raise FileNotFoundError(f"{d} lacks {missing}")
+    for d in run_dirs:
+        (Path(dest) / d.name).mkdir(parents=True, exist_ok=True)
+        for f in MODEL_FILES:
+            shutil.copy2(d / f, Path(dest) / d.name / f)
+
+
+def check_sync_models(job: dict, model_dirs) -> None:
+    """AI-assisted (Claude), 5 Dec: job: search needs the models in the dataset. A sync without --models
+    would upload a new version without them and the search job would fail, so refuse."""
+    if job.get("job") == "search" and not list(model_dirs):
+        raise SystemExit("job.yaml says job: search: run kaggle_sync_data.py with --models <cf run folders>, "
+                         "otherwise the new dataset version has no models")

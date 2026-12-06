@@ -1,11 +1,12 @@
 # AI-assisted (Claude): upload our code and data to a PRIVATE Kaggle dataset, only when something changed.
-"""Usage:  python scripts/kaggle_sync_data.py [--no-lc]
+"""Usage:  python scripts/kaggle_sync_data.py [--no-lc] [--models RUN_DIR ...]
 
 Builds kaggle/build/upload/ with:
   transit_hunter-*.whl   our package (built with `uv build --wheel`)
   tests.zip              the offline tests (the GPU job runs them as a health check)
   catalogs/              mdwarf_targets.csv and the TOI table
   lc.zip                 all processed light curves (skip with --no-lc)
+  models/<run>/          trained runs for the search job (--models; model.pt, config.json, metrics.json)
 Creates <user>/transit-hunter-data the first time (private), then uploads a new version only if
 the upload folder's fingerprint changed. Credentials come from .env (see .env.example).
 """
@@ -17,7 +18,9 @@ import sys
 import zipfile
 
 from transit_hunter.config import CATALOG_DIR, LC_DIR, ROOT
-from transit_hunter.kaggle_ops import KAGGLE_DIR, fingerprint, load_kaggle_env
+import yaml
+
+from transit_hunter.kaggle_ops import KAGGLE_DIR, check_sync_models, copy_models, fingerprint, load_kaggle_env
 
 DATASET_SLUG = "transit-hunter-data"
 BUILD = KAGGLE_DIR / "build"
@@ -32,31 +35,35 @@ def zip_dir(src, dest, pattern="*"):
                 z.write(p, p.relative_to(src))
 
 
-def build_upload(include_lc: bool):
+def build_upload(include_lc: bool, model_dirs=()):
     if UPLOAD.exists():
         shutil.rmtree(UPLOAD)
     (UPLOAD / "catalogs").mkdir(parents=True)
     subprocess.run(["uv", "build", "--wheel", "-o", str(UPLOAD), str(ROOT)], check=True,
                    stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
     zip_dir(ROOT / "tests", UPLOAD / "tests.zip", "*.py")
-    for name in ("mdwarf_targets.csv", "exofop_toi.csv"):
+    for name in ("mdwarf_targets.csv", "exofop_toi.csv", "crossfit_folds.csv"):   # folds: 5 Dec (AI-assisted)
         if (CATALOG_DIR / name).exists():
             shutil.copy2(CATALOG_DIR / name, UPLOAD / "catalogs" / name)
     if include_lc:
         zip_dir(LC_DIR, UPLOAD / "lc.zip", "TIC*_SPOC.npz")
+    if model_dirs:   # AI-assisted (Claude), 5 Dec: checkpoints for job: search
+        copy_models(model_dirs, UPLOAD / "models")
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--no-lc", action="store_true", help="leave the light curves out (fast first upload)")
+    ap.add_argument("--models", nargs="+", default=[], help="run folders (with model.pt) to include")
     args = ap.parse_args()
+    check_sync_models(yaml.safe_load((KAGGLE_DIR / "job" / "job.yaml").read_text()), args.models)
 
     user = load_kaggle_env()
     from kaggle.api.kaggle_api_extended import KaggleApi   # after load_kaggle_env: kaggle logs in on import
     api = KaggleApi()
     api.authenticate()
 
-    build_upload(include_lc=not args.no_lc)
+    build_upload(include_lc=not args.no_lc, model_dirs=args.models)
     files = [p for p in UPLOAD.rglob("*") if p.is_file()]
     # The wheel's bytes change on every build (timestamps), so fingerprint its name + the sources instead.
     src_files = sorted((ROOT / "src").rglob("*.py")) + [ROOT / "pyproject.toml"]

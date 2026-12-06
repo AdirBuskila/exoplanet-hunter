@@ -19,7 +19,8 @@ import torch
 from torch.utils.data import DataLoader, Subset
 
 from .config import CATALOG_DIR, LC_DIR, PipelineConfig
-from .dataset import InjectionDataset, split_by_star, tic_of
+from .dataset import (FOLD_CSV_NAME, InjectionDataset, crossfit_splits, file_sha256, read_folds, split_by_star,
+                      tic_of)
 from .losses import LossConfig, compute_loss
 from .metrics import dice_score, ece, fit_temperature, param_errors, window_metrics
 from .model import build_model, n_params
@@ -45,6 +46,10 @@ class TrainConfig:
     amp: bool = True
     time_budget_h: float = 3.0                # training hours (data loading excluded); then stop, test eval still runs
     max_files: int = 0                        # >0: only this many light-curve files (smoke runs)
+    crossfit_fold: int = -1                   # AI-assisted (Claude), 5 Dec: >=0 holds out this fold of
+                                              # catalogs/crossfit_folds.csv as the test set (sector search)
+    pipeline: dict = field(default_factory=dict)  # AI-assisted (Claude), 5 Dec: PipelineConfig overrides, e.g.
+                                              # {max_nan_frac: 0.25} (Adir's choice for the cross-fit models)
 
     @classmethod
     def from_dict(cls, d: dict) -> "TrainConfig":
@@ -55,13 +60,23 @@ class TrainConfig:
         return cls(**d)
 
 
+def pipeline_config(tc: TrainConfig) -> PipelineConfig:
+    """PipelineConfig with this run's overrides (tc.pipeline). Unknown names are an error."""
+    names = {f.name for f in fields(PipelineConfig)}
+    unknown = set(tc.pipeline) - names
+    if unknown:
+        raise ValueError(f"unknown pipeline settings: {sorted(unknown)}")
+    return replace(PipelineConfig(), **tc.pipeline)
+
+
 def snr_floor(tc: TrainConfig, epoch: int) -> float:
     end = max(tc.curriculum_end_frac * tc.epochs, 1)
     return float(tc.curriculum_start * max(0.0, 1 - epoch / end))
 
 
-def load_splits(lc_dir: Path, catalog_dir: Path, max_files: int = 0):
-    """Clean M-dwarf light curves split by star, the star table (radius, mass) and the TOI table."""
+def load_splits(lc_dir: Path, catalog_dir: Path, max_files: int = 0, crossfit_fold: int = -1):
+    """Clean M-dwarf light curves split by star, the star table (radius, mass) and the TOI table.
+    crossfit_fold >= 0: test = that fold of crossfit_folds.csv, train/val from the other folds."""
     from .catalog import load_toi_table
     from .targets import clean_paths, load_targets
 
@@ -76,7 +91,11 @@ def load_splits(lc_dir: Path, catalog_dir: Path, max_files: int = 0):
         star_table = targets[["tic", "radius", "mass"]].drop_duplicates("tic")
     if (Path(catalog_dir) / "exofop_toi.csv").exists():
         toi = load_toi_table(Path(catalog_dir) / "exofop_toi.csv")
-    splits = split_by_star(paths, seed=42)       # same split as the box-search baseline
+    if crossfit_fold >= 0:
+        folds = read_folds(Path(catalog_dir) / FOLD_CSV_NAME)
+        splits = crossfit_splits(paths, folds, crossfit_fold)
+    else:
+        splits = split_by_star(paths, seed=42)       # same split as the box-search baseline
     if max_files:
         splits = {k: v[: max(2, max_files * (3 if k == "train" else 1) // 5)] for k, v in splits.items()}
     return splits, star_table, toi
@@ -143,7 +162,7 @@ def summarize(pred: dict, cfg: PipelineConfig, temperature: float = 1.0, prefix:
 def run(config: dict, lc_dir=LC_DIR, catalog_dir=CATALOG_DIR, out_dir="results/train/run", log=print) -> dict:
     tc = TrainConfig.from_dict(config)
     lc = LossConfig(**tc.loss)
-    cfg = PipelineConfig()
+    cfg = pipeline_config(tc)
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     torch.manual_seed(tc.seed)
@@ -151,7 +170,7 @@ def run(config: dict, lc_dir=LC_DIR, catalog_dir=CATALOG_DIR, out_dir="results/t
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     t_start = time.time()
 
-    splits, star_table, toi = load_splits(Path(lc_dir), Path(catalog_dir), tc.max_files)
+    splits, star_table, toi = load_splits(Path(lc_dir), Path(catalog_dir), tc.max_files, tc.crossfit_fold)
     log(f"light curves per split: { {k: len(v) for k, v in splits.items()} }")
     train_ds = InjectionDataset(splits["train"], cfg, toi_table=toi, star_table=star_table, seed=1000 + tc.seed,
                                 augment=tc.augment)
@@ -238,7 +257,10 @@ def run(config: dict, lc_dir=LC_DIR, catalog_dir=CATALOG_DIR, out_dir="results/t
         hours=(time.time() - t_start) / 3600,
     )
     (out / "metrics.json").write_text(json.dumps(metrics, indent=1, default=float))
-    (out / "config.json").write_text(json.dumps(asdict(tc), indent=1))
+    conf = asdict(tc)
+    if tc.crossfit_fold >= 0:   # AI-assisted (Claude), 5 Dec: lets the search prove it uses the same fold table
+        conf["fold_sha256"] = file_sha256(Path(catalog_dir) / FOLD_CSV_NAME)
+    (out / "config.json").write_text(json.dumps(conf, indent=1))
     t = metrics["test"]
     log(f"TEST  AUC {t['roc_auc']:.3f}  R@1% {t['recall_at_1pct_fpr']:.3f}  findable AUC {t['roc_auc_findable']:.3f} "
         f"R@1% {t['recall_at_1pct_fpr_findable']:.3f}  ECE {t['ece']:.3f} (T={temp:.2f})  "

@@ -1,40 +1,65 @@
 # What the daily Kaggle GPU run does. Changing this file makes the next daily run push a new job.
 # jobs: smoke (GPU check + tests + timing); train (the runs below, one after the other, see
-# src/transit_hunter/train.py TrainConfig for every setting). Design: docs/superpowers/specs/2026-11-29-model-architecture-design.md
-# Done 29 Nov: run 2 (unet_full_s0) and run 3 (ablations + seeds 1-4). Done 30 Nov: run 4 (AstroNet fp32),
-# run 5 (unet_no_physics seeds 1-4). Summary: results/model_results_2026-11-29.md.
-# Done 2 Dec: run 6 (results/kaggle/2026-12-02/outputs/): unet_detloc_s0-4 and astronet_fp32_e40_s0-4 OK;
-# unet_dettrunk_s0-4 crashed because Kaggle attached the previous dataset version (old wheel without
-# detach_trunk). Fixed: data_version.txt stamp + check in the notebook + retry in kaggle_run.py.
-# Run 6b (2 Dec): only the five missing detach_trunk runs. detach_locator already removed the detection
-# cost (findable R@1% 0.906 vs 0.908 without the head) and improved the head's estimates; detach_trunk
-# shows whether the head's estimates still benefit when its loss cannot shape the shared features at all.
-# About 0.28 h each on a T4.
+# src/transit_hunter/train.py TrainConfig for every setting).
+# Earlier runs (1-6b, 29 Nov - 4 Dec): results/model_results_2026-11-29.md.
+# Run 7 (5 Dec): cross-fitting for the whole-sector search (docs/superpowers/specs/2026-12-05-sector-search-design.md,
+# chosen by Adir). The clean stars are cut into 5 folds (data/catalogs/crossfit_folds.csv); cf_f{k}_s{seed} trains
+# on the other 4 folds and is tested on fold k, so later every clean star is searched only by models that never
+# saw it. Settings as the chosen detector unet_detloc_s* (detach_locator). 15 runs x ~0.64 h (each run uses its 0.6 h budget, ~1.2 min/epoch).
+# Windows may have up to 25% missing points (pipeline max_nan_frac 0.25, Adir 5 Dec; was 5%): the newest
+# sectors have 1-2 h gaps every day, and at 5% only 52% of the data could be searched (S106-108 almost none).
+# Ordered by seed, then fold: if the watchdog stops the job early, every fold still has a model.
+# Run 7 (5-6 Dec, results/kaggle/2026-12-06/outputs) hit the 5.5 h limit after 8 models (cf_f3_s1 cut off mid-way).
+# Run 7b (6 Dec): the 7 models still missing, same settings and same code.
 job: train
-time_limit_h: 2.5
+time_limit_h: 5.5
 runs:
-  - name: unet_dettrunk_s0
-    model_kw: {detach_trunk: true}
-    epochs: 30
-    time_budget_h: 0.6
-    seed: 0
-  - name: unet_dettrunk_s1
-    model_kw: {detach_trunk: true}
+  - name: cf_f3_s1
+    model_kw: {detach_locator: true}
+    pipeline: {max_nan_frac: 0.25}
+    crossfit_fold: 3
     epochs: 30
     time_budget_h: 0.6
     seed: 1
-  - name: unet_dettrunk_s2
-    model_kw: {detach_trunk: true}
+  - name: cf_f4_s1
+    model_kw: {detach_locator: true}
+    pipeline: {max_nan_frac: 0.25}
+    crossfit_fold: 4
+    epochs: 30
+    time_budget_h: 0.6
+    seed: 1
+  - name: cf_f0_s2
+    model_kw: {detach_locator: true}
+    pipeline: {max_nan_frac: 0.25}
+    crossfit_fold: 0
     epochs: 30
     time_budget_h: 0.6
     seed: 2
-  - name: unet_dettrunk_s3
-    model_kw: {detach_trunk: true}
+  - name: cf_f1_s2
+    model_kw: {detach_locator: true}
+    pipeline: {max_nan_frac: 0.25}
+    crossfit_fold: 1
     epochs: 30
     time_budget_h: 0.6
-    seed: 3
-  - name: unet_dettrunk_s4
-    model_kw: {detach_trunk: true}
+    seed: 2
+  - name: cf_f2_s2
+    model_kw: {detach_locator: true}
+    pipeline: {max_nan_frac: 0.25}
+    crossfit_fold: 2
     epochs: 30
     time_budget_h: 0.6
-    seed: 4
+    seed: 2
+  - name: cf_f3_s2
+    model_kw: {detach_locator: true}
+    pipeline: {max_nan_frac: 0.25}
+    crossfit_fold: 3
+    epochs: 30
+    time_budget_h: 0.6
+    seed: 2
+  - name: cf_f4_s2
+    model_kw: {detach_locator: true}
+    pipeline: {max_nan_frac: 0.25}
+    crossfit_fold: 4
+    epochs: 30
+    time_budget_h: 0.6
+    seed: 2

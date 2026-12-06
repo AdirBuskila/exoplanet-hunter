@@ -44,6 +44,52 @@ def split_by_star(paths, val_frac: float = 0.15, test_frac: float = 0.15, seed: 
     return out
 
 
+# AI-assisted (Claude), 5 Dec: cross-fitting for the whole-sector search
+# (docs/superpowers/specs/2026-12-05-sector-search-design.md). The clean stars are cut into 5 folds; the
+# models for fold k train on the other folds, so every clean star is later searched by models that never saw it.
+FOLD_CSV_NAME = "crossfit_folds.csv"
+
+
+def crossfit_folds(tics, n_folds: int = 5, seed: int = 2026) -> dict[int, int]:
+    """Assign every star (TIC) to one of n_folds folds at random (fixed seed). Fold sizes differ by <= 1."""
+    tics = np.array(sorted({int(t) for t in tics}))
+    np.random.default_rng(seed).shuffle(tics)
+    return {int(t): k for k, part in enumerate(np.array_split(tics, n_folds)) for t in part}
+
+
+def crossfit_splits(paths, folds: dict[int, int], fold: int, val_frac: float = 0.15, seed: int = 42):
+    """train/val/test for the model of fold `fold`: test = that fold's stars; val = val_frac of the other
+    folds' stars (by star, fixed seed); train = the rest. Every path's star must be in the fold table."""
+    unknown = sorted({tic_of(p) for p in paths} - set(folds))
+    if unknown:
+        raise ValueError(f"{len(unknown)} stars are not in the fold table (e.g. TIC {unknown[0]})")
+    others = np.array(sorted({tic_of(p) for p in paths if folds[tic_of(p)] != fold}))
+    np.random.default_rng(seed).shuffle(others)
+    val = set(others[:int(round(len(others) * val_frac))].tolist())
+    out = {"train": [], "val": [], "test": []}
+    for p in paths:
+        t = tic_of(p)
+        out["test" if folds[t] == fold else "val" if t in val else "train"].append(p)
+    return out
+
+
+def write_folds(folds: dict[int, int], path: Path) -> None:
+    import pandas as pd
+    pd.DataFrame(sorted(folds.items()), columns=["tic", "fold"]).to_csv(path, index=False)
+
+
+def file_sha256(path: Path) -> str:
+    """sha256 of a file's bytes. Training records the fold table's hash; the search refuses another table."""
+    import hashlib
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def read_folds(path: Path) -> dict[int, int]:
+    import pandas as pd
+    df = pd.read_csv(path)
+    return {int(t): int(f) for t, f in zip(df["tic"], df["fold"])}
+
+
 def load_binned(path: Path, cfg: PipelineConfig):
     """Load one .npz, clean it, bin to the working cadence and fill short gaps. Returns (time, flux)."""
     d = load_npz(path)

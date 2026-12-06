@@ -120,19 +120,48 @@ def benchmark(steps=50):
             torch.cuda.synchronize()
         summary[f"{'gpu' if dev == 'cuda' else 'cpu'}_ms_per_step"] = round(1000 * (time.perf_counter() - t0) / n, 2)
 
+def find_lc_dir():
+    """The light curves: unzipped by Kaggle, or extracted here from lc.zip."""
+    hits = glob.glob("/kaggle/input/**/TIC*_SPOC.npz", recursive=True)
+    if hits:                      # Kaggle unzipped lc.zip for us
+        return os.path.dirname(hits[0])
+    lc_dir = "/kaggle/working/lc"
+    with zipfile.ZipFile(find("lc.zip")) as z:
+        z.extractall(lc_dir)
+    return lc_dir
+
+
+def find_models_dir():
+    """The cf_* models synced into the dataset's models/ folder (kaggle_sync_data.py --models)."""
+    hits = glob.glob("/kaggle/input/**/cf_f0_s0/model.pt", recursive=True)
+    if hits:
+        return os.path.dirname(os.path.dirname(hits[0]))
+    dest = "/kaggle/working/models"
+    with zipfile.ZipFile(find("models.zip")) as z:
+        z.extractall(dest)
+    return dest
+
+
+def search_job():
+    """job: search (AI-assisted, Claude, 5 Dec; design docs/superpowers/specs/2026-12-05-sector-search-design.md).
+    Searches every light curve with the models it is allowed (cross-fitting), for the real, inverted and
+    injected variants; outputs in outputs/search/<variant>/. Events are extracted locally afterwards."""
+    from transit_hunter.search import VARIANTS, run_search
+    catalog_dir = os.path.dirname(find("crossfit_folds.csv"))
+    summary["search"] = run_search(find_lc_dir(), catalog_dir, find_models_dir(), f"{OUT}/search",
+                                   variants=tuple(JOB.get("variants", VARIANTS)),
+                                   max_files=int(JOB.get("max_files", 0)), log=lambda m: print(m, flush=True),
+                                   expected_fold_sha=JOB.get("fold_sha256"))   # run 7 models predate the record
+    save()
+
+
 def train_runs():
     """job: train. Runs each entry of JOB["runs"] one after the other with transit_hunter.train.run.
     Each run writes model.pt, history.csv, metrics.json into outputs/<name>/."""
     import torch
     from transit_hunter.train import run
 
-    hits = glob.glob("/kaggle/input/**/TIC*_SPOC.npz", recursive=True)
-    if hits:                      # Kaggle unzipped lc.zip for us
-        lc_dir = os.path.dirname(hits[0])
-    else:
-        lc_dir = "/kaggle/working/lc"
-        with zipfile.ZipFile(find("lc.zip")) as z:
-            z.extractall(lc_dir)
+    lc_dir = find_lc_dir()
     catalog_dir = os.path.dirname(find("mdwarf_targets.csv"))
     summary["runs"] = {}
     for r in JOB.get("runs", []):
@@ -172,6 +201,10 @@ try:
         setup()
         run_tests()
         train_runs()
+    elif JOB.get("job") == "search":
+        setup()
+        run_tests()
+        search_job()
     else:
         summary["error"] = f"unknown job {JOB.get('job')!r} in job.yaml"
 except Exception as e:
