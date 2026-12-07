@@ -162,14 +162,18 @@ def gpu_hours(summary: dict | None, wall_hours: float, timed_out: bool = False, 
     Time spent waiting in Kaggle's queue costs no quota. Without a summary, fall back to wall time.
     After a timeout the job may still be running on Kaggle (the notebook stops itself at limit_h),
     so count at least the full time limit."""
-    if timed_out:
-        return max(wall_hours, limit_h + STARTUP_MARGIN_H)
+    # AI-assisted (Claude), 7 Dec: a summary with both times is trusted even after a timeout. On 6-7 Dec the
+    # search job stopped after 1 s (stale dataset), but the waiting script timed out later and logged the
+    # whole 23.2 h since the push (queue included), which wrongly used up the weekly budget.
     try:
         t0 = datetime.strptime(summary["started"], _SUMMARY_TIME)
         t1 = datetime.strptime(summary["finished"], _SUMMARY_TIME)
         return (t1 - t0).total_seconds() / 3600 + STARTUP_MARGIN_H
     except (TypeError, KeyError, ValueError):
-        return wall_hours
+        pass
+    if timed_out:
+        return max(wall_hours, limit_h + STARTUP_MARGIN_H)
+    return wall_hours
 
 
 MODEL_FILES = ("model.pt", "config.json", "metrics.json")

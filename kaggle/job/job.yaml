@@ -1,65 +1,17 @@
 # What the daily Kaggle GPU run does. Changing this file makes the next daily run push a new job.
-# jobs: smoke (GPU check + tests + timing); train (the runs below, one after the other, see
-# src/transit_hunter/train.py TrainConfig for every setting).
+# jobs: smoke (GPU check + tests + timing); train (runs: list, see src/transit_hunter/train.py TrainConfig);
+# search (whole-sector search, src/transit_hunter/search.py run_search).
 # Earlier runs (1-6b, 29 Nov - 4 Dec): results/model_results_2026-11-29.md.
-# Run 7 (5 Dec): cross-fitting for the whole-sector search (docs/superpowers/specs/2026-12-05-sector-search-design.md,
-# chosen by Adir). The clean stars are cut into 5 folds (data/catalogs/crossfit_folds.csv); cf_f{k}_s{seed} trains
-# on the other 4 folds and is tested on fold k, so later every clean star is searched only by models that never
-# saw it. Settings as the chosen detector unet_detloc_s* (detach_locator). 15 runs x ~0.64 h (each run uses its 0.6 h budget, ~1.2 min/epoch).
-# Windows may have up to 25% missing points (pipeline max_nan_frac 0.25, Adir 5 Dec; was 5%): the newest
-# sectors have 1-2 h gaps every day, and at 5% only 52% of the data could be searched (S106-108 almost none).
-# Ordered by seed, then fold: if the watchdog stops the job early, every fold still has a model.
-# Run 7 (5-6 Dec, results/kaggle/2026-12-06/outputs) hit the 5.5 h limit after 8 models (cf_f3_s1 cut off mid-way).
-# Run 7b (6 Dec): the 7 models still missing, same settings and same code.
-job: train
-time_limit_h: 5.5
-runs:
-  - name: cf_f3_s1
-    model_kw: {detach_locator: true}
-    pipeline: {max_nan_frac: 0.25}
-    crossfit_fold: 3
-    epochs: 30
-    time_budget_h: 0.6
-    seed: 1
-  - name: cf_f4_s1
-    model_kw: {detach_locator: true}
-    pipeline: {max_nan_frac: 0.25}
-    crossfit_fold: 4
-    epochs: 30
-    time_budget_h: 0.6
-    seed: 1
-  - name: cf_f0_s2
-    model_kw: {detach_locator: true}
-    pipeline: {max_nan_frac: 0.25}
-    crossfit_fold: 0
-    epochs: 30
-    time_budget_h: 0.6
-    seed: 2
-  - name: cf_f1_s2
-    model_kw: {detach_locator: true}
-    pipeline: {max_nan_frac: 0.25}
-    crossfit_fold: 1
-    epochs: 30
-    time_budget_h: 0.6
-    seed: 2
-  - name: cf_f2_s2
-    model_kw: {detach_locator: true}
-    pipeline: {max_nan_frac: 0.25}
-    crossfit_fold: 2
-    epochs: 30
-    time_budget_h: 0.6
-    seed: 2
-  - name: cf_f3_s2
-    model_kw: {detach_locator: true}
-    pipeline: {max_nan_frac: 0.25}
-    crossfit_fold: 3
-    epochs: 30
-    time_budget_h: 0.6
-    seed: 2
-  - name: cf_f4_s2
-    model_kw: {detach_locator: true}
-    pipeline: {max_nan_frac: 0.25}
-    crossfit_fold: 4
-    epochs: 30
-    time_budget_h: 0.6
-    seed: 2
+# Runs 7 + 7b (5-6 Dec): the 15 cross-fit models cf_f{fold}_s{seed}, results/kaggle/2026-12-06/run7{,b}/outputs.
+# Search 1 (6 Dec): slide the 15 models over every light curve (design:
+# docs/superpowers/specs/2026-12-05-sector-search-design.md). Three passes: real, inverted (flipped upside down
+# after cleaning; counts false alarms) and injected (one fake transit per light curve; measures recovery).
+# Each clean star is scored only by its own fold's 3 models; deep-dip / known stars by all 15.
+# The models come in the dataset (kaggle_sync_data.py --models ...). They predate the fold-table record in
+# config.json, so the fold table's sha256 is given here; the search refuses any other table.
+# GPU time unknown before the first run (guess 2-3 h); the limit leaves room. Budget this week: 10.2 of 25 h used.
+# Search 1 failed on 6 Dec after 1 s (Kaggle attached the previous dataset version); pushed again 7 Dec by the
+# daily task, unchanged.
+job: search
+time_limit_h: 5
+fold_sha256: 9df074d19c1ab4cc824a5a5eb85aa51e28039f015603d3703a24087b85011e9b

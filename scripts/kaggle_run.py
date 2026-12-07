@@ -77,8 +77,12 @@ def main():
             else pd.Timestamp(last).tz_localize("UTC").to_pydatetime()
         print(f"A job is already {current} on Kaggle (pushed {push_time:%Y-%m-%d %H:%M} UTC); "
               f"waiting for it instead of pushing", flush=True)
-        status, _ = wait_and_collect(api, kernel, limit_h, fp, push_time, seen_active=True)
-        return 0 if status == "complete" else 1
+        status, summary = wait_and_collect(api, kernel, limit_h, fp, push_time, seen_active=True)
+        # AI-assisted (Claude), 7 Dec: the job we waited for can also stop on a stale dataset (search 1 did,
+        # 6 Dec); before, nothing retried it. Now it is pushed again like a fresh job (with its retries).
+        if not stale_dataset(summary):
+            return 0 if status == "complete" else 1
+        print("The job we waited for found a stale dataset version; pushing it again", flush=True)
 
     if DATA_FP.exists():   # the notebook stops at once if Kaggle attaches an older dataset version
         job["_data_fp"] = DATA_FP.read_text().strip()
@@ -158,12 +162,15 @@ def wait_and_collect(api, kernel, limit_h, fp, start, seen_active=False):
         summary = None
 
     wall_h = (end - start).total_seconds() / 3600
+    # AI-assisted (Claude), 7 Dec: without the notebook's own times, count GPU from the first "running" we saw,
+    # not from the push (queue time costs no quota).
+    gpu_wall_h = (time.time() - running_since) / 3600 if running_since is not None else wall_h
     # A job that timed out still in the queue used no GPU (it is logged as "queue_timeout"); if it starts
     # later, the next call attaches to it and logs its real hours.
     # Same for a job cancelled while still queued (no summary, never seen running): count 0 h, not wall time.
     never_ran = running_since is None and summary is None and status in (
         "timeout", "cancel_acknowledged", "cancelacknowledged", "cancelled")
-    hours = 0.0 if never_ran else gpu_hours(summary, wall_h, timed_out=(status == "timeout"), limit_h=limit_h)
+    hours = 0.0 if never_ran else gpu_hours(summary, gpu_wall_h, timed_out=(status == "timeout"), limit_h=limit_h)
     if never_ran:
         status = "queue_timeout" if status == "timeout" else "cancelled_in_queue"
     status = run_status(status, summary)

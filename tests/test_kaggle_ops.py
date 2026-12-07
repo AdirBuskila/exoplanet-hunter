@@ -100,6 +100,17 @@ def test_timeout_counts_at_least_the_time_limit():
     assert gpu_hours(None, wall_hours=2.0, timed_out=True, limit_h=1.0) == 2.0
 
 
+def test_timeout_with_finished_summary_counts_session_time():
+    # AI-assisted (Claude), 7 Dec: search 1 stopped after 1 s on Kaggle but the waiting script timed out 13 h
+    # later; the notebook's own start/finish times must win over the wall time since the push.
+    from transit_hunter.kaggle_ops import STARTUP_MARGIN_H, gpu_hours
+    s = {"started": "2026-12-06 20:58:35 UTC", "finished": "2026-12-06 20:58:36 UTC"}
+    assert gpu_hours(s, wall_hours=23.2, timed_out=True, limit_h=5.0) == pytest.approx(1 / 3600 + STARTUP_MARGIN_H)
+    # started but never finished (killed at the limit): still at least the limit
+    assert gpu_hours({"started": "2026-12-06 20:58:35 UTC"}, wall_hours=0.5, timed_out=True,
+                     limit_h=5.0) == pytest.approx(5.0 + STARTUP_MARGIN_H)
+
+
 def test_failed_tests_are_a_job_error():
     from transit_hunter.kaggle_ops import run_status
     assert run_status("complete", {"job": "smoke", "tests_ok": False}) == "job_error"
