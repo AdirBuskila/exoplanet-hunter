@@ -1,0 +1,26 @@
+# Project road map for the daily progress image (scripts/progress_image.py -> results/daily/<date>_progress.png).
+# The daily task updates "status" and "detail" every run. status: done | now | todo (exactly one "now").
+# Plain words, short (detail <= ~55 characters). Public repo: never put candidate TIC IDs here.
+title: Single-transit exoplanet hunter - where we stand
+stages:
+  - title: Collect the data
+    detail: 17,284 light curves of small red stars
+    status: done
+  - title: Build and test the AI detector
+    detail: Finds ~91% of clear dips, beats both baselines
+    status: done
+  - title: Write the search program
+    detail: Scans whole light curves, 121 tests pass
+    status: done
+  - title: Train 15 copies of the detector
+    detail: All 15 trained (91-94% of clear dips on unseen stars)
+    status: done
+  - title: Run the search on every star
+    detail: Queued on Kaggle (first try hit an old data copy)
+    status: now
+  - title: Check the dips it finds
+    detail: You set the cut-off, then we vet the list
+    status: todo
+  - title: Submit candidates, notebook, video
+    detail: Course deadline 14 Feb 2027
+    status: todo

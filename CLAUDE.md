@@ -86,6 +86,9 @@ confirmation needs follow-up by other teams.
   pushed 6 Dec ~08:15 and finished 10:31 UTC (4.5 GPU h, all 7 complete, held-out findable R@1% 0.913-0.942;
   outputs in `run7b/outputs/`). All 15 cf models exist. Search 1 (`job: search`, time limit 5 h, fold_sha256 set)
   pushed 6 Dec after `kaggle_sync_data.py --models` with both folders' cf_f*_s* dirs.
+- 7 Dec (Adir): the daily task ends each run with a progress image: it updates the road map `docs/progress.yaml`
+  (stages done / now / todo + a short detail line), runs `scripts/progress_image.py --date <date>` ->
+  `results/daily/<date>_progress.png`, and puts it inline at the top of its email and daily report.
 - The daily task only pushes when `kaggle/job/*` or the synced data changed: when a run is finished, the
   next one must be written into job.yaml or nothing trains (this is why nothing ran on 1-2 Dec).
 - `kaggle_run.py` (30 Nov): the wait limit now counts from the first "running" (max 4 h in the queue);
