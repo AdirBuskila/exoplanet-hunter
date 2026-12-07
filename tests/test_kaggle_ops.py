@@ -1,4 +1,5 @@
 # AI-assisted (Claude): offline tests for the Kaggle run bookkeeping (weekly GPU budget, skip-if-unchanged).
+import json
 from datetime import datetime, timedelta, timezone
 
 import pandas as pd
@@ -163,3 +164,83 @@ def test_search_job_needs_models_in_sync():
     check_sync_models({"job": "search"}, ["results/x/cf_f0_s0"])
     with pytest.raises(SystemExit):
         check_sync_models({"job": "search"}, [])
+
+
+# --- 7 Dec: the search job ran and failed at 20:58 but Kaggle's status said "queued" for 13 more hours ---
+def test_finished_summary_needs_this_run_and_a_finish_time():
+    from transit_hunter.kaggle_ops import finished_summary
+    push = datetime(2026, 12, 6, 10, 46, tzinfo=UTC)
+    done = {"started": "2026-12-06 20:58:35 UTC", "finished": "2026-12-06 20:58:36 UTC"}
+    assert finished_summary(done, push) is done
+    assert finished_summary({"started": "2026-12-06 20:58:35 UTC"}, push) is None        # still running
+    assert finished_summary({"started": "2026-12-05 20:58:35 UTC", "finished": "x"}, push) is None  # old run
+    assert finished_summary(None, push) is None
+
+
+def _load_kaggle_run(monkeypatch, tmp_path):
+    import importlib.util
+    import pathlib
+    path = pathlib.Path(__file__).resolve().parents[1] / "scripts" / "kaggle_run.py"
+    spec = importlib.util.spec_from_file_location("kaggle_run_under_test", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    monkeypatch.setattr(mod, "POLL_S", 0)
+    monkeypatch.setattr(mod, "SUMMARY_CHECK_EVERY", 2)
+    monkeypatch.setattr(mod, "KAGGLE_RESULTS", tmp_path / "kaggle")
+    monkeypatch.setattr(mod, "append_log", lambda row: rows.append(row))
+    monkeypatch.setattr(mod.time, "sleep", lambda s: None)
+    rows = []
+    return mod, rows
+
+
+class _StuckQueueApi:
+    """Kaggle says "queued" forever, but the job already finished and its summary.json is there."""
+    def __init__(self, summary):
+        self.summary, self.status_calls = summary, 0
+
+    def kernels_status(self, kernel):
+        self.status_calls += 1
+        if self.status_calls > 50:
+            raise AssertionError("kept polling a finished job")
+        import types
+        return types.SimpleNamespace(status="queued")
+
+    def kernels_output(self, kernel, path, file_pattern=None, force=False):
+        import os
+        os.makedirs(path, exist_ok=True)
+        with open(os.path.join(path, "summary.json"), "w") as f:
+            json.dump(self.summary, f)
+
+
+def test_wait_stops_when_the_summary_says_finished_despite_queued_status(monkeypatch, tmp_path):
+    mod, rows = _load_kaggle_run(monkeypatch, tmp_path)
+    summ = {"job": "search", "started": "2026-12-06 20:58:35 UTC", "finished": "2026-12-06 20:58:36 UTC",
+            "error": "RuntimeError: stale dataset: attached version a, expected b"}
+    api = _StuckQueueApi(summ)
+    status, summary = mod.wait_and_collect(api, "u/k", 5.0, "fp", datetime(2026, 12, 6, 10, 46, tzinfo=UTC))
+    assert summary == summ
+    assert status == "job_error"
+    assert rows[0]["hours"] < 0.1
+
+
+def test_wait_for_dataset_ready(monkeypatch, tmp_path):
+    mod, _ = _load_kaggle_run(monkeypatch, tmp_path)
+    answers = iter(["pending", "pending", "ready"])
+
+    class Api:
+        def dataset_status(self, ds):
+            return next(answers)
+    assert mod.wait_dataset_ready(Api(), "u/d") is True
+
+
+def test_attached_job_is_newer_than_the_last_collected_run():
+    # AI-assisted (Claude), 7 Dec: the daily task re-pushed search 1 after collecting the failed one (row end
+    # 7 Dec 09:58). A watcher attaching to the new job must not take the old run's summary as the new one's.
+    from transit_hunter.kaggle_ops import attached_job_since
+    log = _log([["2026-12-06T10:46:24+00:00", "2026-12-07T09:58:30+00:00", 0.084, "job_error", "f"]])
+    assert attached_job_since(log, datetime(2026, 12, 7, 12, tzinfo=UTC)) == datetime(2026, 12, 7, 9, 58, 30, tzinfo=UTC)
+    # still queued when we gave up: that same job may start later, so its push time counts
+    log = _log([["2026-12-06T10:46:24+00:00", "2026-12-06T14:47:40+00:00", 0.0, "queue_timeout", "f"]])
+    assert attached_job_since(log, datetime(2026, 12, 7, 12, tzinfo=UTC)) == datetime(2026, 12, 6, 10, 46, 24, tzinfo=UTC)
+    now = datetime(2026, 12, 7, 12, tzinfo=UTC)
+    assert attached_job_since(_log([]), now) == now

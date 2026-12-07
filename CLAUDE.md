@@ -94,6 +94,12 @@ confirmation needs follow-up by other teams.
   23.2 GPU h. Fixed: `gpu_hours` trusts the notebook's started/finished even after a timeout, else counts from the
   first "running"; a waited-for job that hit a stale dataset is pushed again. That log row was corrected to 0.084 h
   (backup `results/kaggle/gpu_hours_before_fix_2026-12-07.csv`). Search 1 pushed again 7 Dec ~10:10 UTC.
+  Same day, chat session (Adir: "do it all"): Kaggle's status API said "queued" for 13 h after that job had run,
+  so `kaggle_run.py` now also downloads only summary.json every 20 min (a finished one for this run ends the wait),
+  waits up to 30 min for the dataset to be "ready" before a push, and a watcher attaching to an already queued job
+  takes the last logged run's END as the earliest push time (`kaggle_ops.attached_job_since`; before, it would have
+  taken yesterday's failed summary as the new job's result and pushed a third time). Merged with the daily task's
+  PR into master the same day.
 - Vetting of candidates: odd/even, secondary eclipse, centroid shift, Gaia neighbours, duration vs
   stellar density, TRICERATOPS, eclipsing-binary catalogues, ExoFOP cross-match. Not built yet.
 - Prior work to stay clear of: ExoMiner++ (arXiv:2502.09790), ExoMiner++ 2.0 (arXiv:2601.14877),

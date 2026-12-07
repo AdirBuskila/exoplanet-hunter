@@ -157,6 +157,26 @@ def fresh_summary(summary: dict | None, push_time: datetime) -> dict | None:
     return summary if started >= push_time - timedelta(minutes=1) else None
 
 
+def attached_job_since(log, now: datetime) -> datetime:
+    """AI-assisted (Claude), 7 Dec: earliest time a job we find already queued/running on Kaggle can have been
+    pushed. Rows are logged when a run is collected, so a job pushed later (e.g. by another session) is newer
+    than the last row's end; only a job still queued when we gave up on it (queue_timeout / cancelled_in_queue)
+    is the same push, so its start counts. Its outputs older than this are a previous run's."""
+    if log.empty:
+        return now
+    row = log.iloc[-1]
+    t = pd.Timestamp(row["start_utc"] if row["status"] in ("queue_timeout", "cancelled_in_queue") else row["end_utc"])
+    t = t.tz_convert("UTC") if t.tzinfo else t.tz_localize("UTC")
+    return t.to_pydatetime()
+
+
+def finished_summary(summary: dict | None, push_time: datetime) -> dict | None:
+    """AI-assisted (Claude), 7 Dec: the summary only if it is THIS run's and the job has ended (the notebook
+    writes "finished" only at the very end or from the watchdog; earlier saves have no "finished")."""
+    s = fresh_summary(summary, push_time)
+    return s if s is not None and "finished" in s else None
+
+
 def gpu_hours(summary: dict | None, wall_hours: float, timed_out: bool = False, limit_h: float = 1.0) -> float:
     """GPU time actually used: the notebook's own start/finish times plus a start-up margin.
     Time spent waiting in Kaggle's queue costs no quota. Without a summary, fall back to wall time.

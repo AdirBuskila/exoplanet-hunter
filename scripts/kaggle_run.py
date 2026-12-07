@@ -17,12 +17,14 @@ import json
 import sys
 import time
 from datetime import datetime, timezone
+from pathlib import Path
 
 import pandas as pd
 import yaml
 
-from transit_hunter.kaggle_ops import (KAGGLE_DIR, KAGGLE_RESULTS, append_log, decide, fingerprint, gpu_hours,
-                                       fresh_summary, load_kaggle_env, py_to_ipynb, read_log,
+from transit_hunter.kaggle_ops import (KAGGLE_DIR, KAGGLE_RESULTS, append_log, attached_job_since, decide,
+                                       fingerprint, gpu_hours,
+                                       finished_summary, fresh_summary, load_kaggle_env, py_to_ipynb, read_log,
                                        run_status, stale_dataset)
 
 JOB_DIR = KAGGLE_DIR / "job"
@@ -37,6 +39,11 @@ POLL_S = 120
 STALE_RETRIES = 3   # 2 Dec: retries when the notebook reports a stale dataset version
 STALE_WAIT_MIN = 10
 MAX_QUEUE_H = 4      # give up if Kaggle has not started the job after this long in the queue
+# AI-assisted (Claude), 7 Dec: Kaggle's status said "queued" for 13 h after the search job had run (1 s) and
+# stopped. So every SUMMARY_CHECK_EVERY polls we also download only summary.json: if it is this run's and has a
+# "finished" time, the job is over, whatever the status says.
+SUMMARY_CHECK_EVERY = 10   # x POLL_S = every 20 min
+DATASET_WAIT_MIN = 30      # max wait for Kaggle to finish processing a new dataset version before a push
 
 
 def main():
@@ -70,12 +77,12 @@ def main():
         current = "unknown"
     if current in ("queued", "running"):
         # 3 Dec: run 6b sat in Kaggle's queue past MAX_QUEUE_H; the old code then skipped every later
-        # call, so nobody would ever fetch its outputs. Now: wait for that job and collect it. Its push
-        # time is the last logged start (every push is logged, a timeout included).
-        last = log["start_utc"].iloc[-1] if not log.empty else now
-        push_time = pd.Timestamp(last).tz_convert("UTC").to_pydatetime() if pd.Timestamp(last).tzinfo \
-            else pd.Timestamp(last).tz_localize("UTC").to_pydatetime()
-        print(f"A job is already {current} on Kaggle (pushed {push_time:%Y-%m-%d %H:%M} UTC); "
+        # call, so nobody would ever fetch its outputs. Now: wait for that job and collect it.
+        # AI-assisted (Claude), 7 Dec: its push time was the last logged start, but rows are logged when a run is
+        # collected, so a job pushed after that (the daily task re-pushed search 1) looked like the old run and
+        # its old summary.json would count as the new one's. Now: kaggle_ops.attached_job_since.
+        push_time = attached_job_since(log, now)
+        print(f"A job is already {current} on Kaggle (pushed after {push_time:%Y-%m-%d %H:%M} UTC); "
               f"waiting for it instead of pushing", flush=True)
         status, summary = wait_and_collect(api, kernel, limit_h, fp, push_time, seen_active=True)
         # AI-assisted (Claude), 7 Dec: the job we waited for can also stop on a stale dataset (search 1 did,
@@ -84,6 +91,9 @@ def main():
             return 0 if status == "complete" else 1
         print("The job we waited for found a stale dataset version; pushing it again", flush=True)
 
+    # AI-assisted (Claude), 7 Dec: the search job was pushed 6 min after an upload and Kaggle attached the
+    # previous dataset version (no models). Wait until the dataset is processed before pushing.
+    wait_dataset_ready(api, f"{kernel.split('/')[0]}/{DATASET_SLUG}")
     if DATA_FP.exists():   # the notebook stops at once if Kaggle attaches an older dataset version
         job["_data_fp"] = DATA_FP.read_text().strip()
     for attempt in range(1, STALE_RETRIES + 2):
@@ -94,6 +104,40 @@ def main():
               f"retry {attempt}/{STALE_RETRIES} in {STALE_WAIT_MIN} min", flush=True)
         time.sleep(STALE_WAIT_MIN * 60)
     return 0 if status == "complete" else 1
+
+
+def wait_dataset_ready(api, dataset):
+    """Poll Kaggle until the dataset's newest version is processed ("ready"); True if it is."""
+    deadline = time.time() + DATASET_WAIT_MIN * 60
+    while True:
+        try:
+            st = str(api.dataset_status(dataset)).lower()
+        except Exception as e:   # transient API error: keep trying until the deadline
+            st = f"unknown ({type(e).__name__})"
+        if st == "ready":
+            return True
+        if time.time() >= deadline:
+            print(f"Dataset {dataset} still {st!r} after {DATASET_WAIT_MIN} min; pushing anyway", flush=True)
+            return False
+        print(f"  dataset {dataset}: {st}; waiting", flush=True)
+        time.sleep(60)
+
+
+def _peek_summary(api, kernel, start):
+    """Download only summary.json; return it if this run has finished, else None."""
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        try:
+            api.kernels_output(kernel, tmp, file_pattern=r"summary\.json$", force=True)
+        except Exception:
+            return None
+        p = next(iter(Path(tmp).rglob("summary.json")), None)
+        if p is None:
+            return None
+        try:
+            return finished_summary(json.loads(p.read_text()), start)
+        except ValueError:
+            return None
 
 
 def push_and_wait(api, kernel, job, limit_h, fp):
@@ -124,9 +168,14 @@ def wait_and_collect(api, kernel, limit_h, fp, start, seen_active=False):
     # Queue time must not eat the job's time: on 30 Nov a job queued for 2 h 22 min and the old single
     # deadline (push + limit + 30 min) gave up 8 minutes after it started. Now: up to MAX_QUEUE_H in the
     # queue, and limit + 30 min counted from the first "running".
-    status, running_since = "unknown", None
+    status, running_since, polls = "unknown", None, 0
     deadline = time.time() + MAX_QUEUE_H * 3600
     while time.time() < deadline:
+        polls += 1
+        if polls % SUMMARY_CHECK_EVERY == 0 and _peek_summary(api, kernel, start) is not None:
+            print("  summary.json says the job has finished (Kaggle's status is lagging)", flush=True)
+            status = "complete"
+            break
         try:
             st = api.kernels_status(kernel)
             raw = getattr(st, "status", st)
