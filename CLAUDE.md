@@ -83,11 +83,17 @@ confirmation needs follow-up by other teams.
 - 6 Dec: run 7 hit its 5.5 h limit after 8 of 15 cf models (each takes 0.64 h, not 0.3 h; ~1.2 min/epoch x 30).
   Finished models in `results/kaggle/2026-12-06/run7/outputs/` (held-out findable R@1% 0.911-0.940); the cut-off
   cf_f3_s1 is in `run7/cf_f3_s1_cut_off` (do not use). Run 7b (the 7 missing models, same old wheel, no re-sync)
-  pushed 6 Dec ~08:15. For the search, pass BOTH folders' cf_f*_s* dirs to `kaggle_sync_data.py --models`.
+  pushed 6 Dec ~08:15 and finished 10:31 UTC (4.5 GPU h, all 7 complete, held-out findable R@1% 0.913-0.942;
+  outputs in `run7b/outputs/`). All 15 cf models exist. Search 1 (`job: search`, time limit 5 h, fold_sha256 set)
+  pushed 6 Dec after `kaggle_sync_data.py --models` with both folders' cf_f*_s* dirs.
 - The daily task only pushes when `kaggle/job/*` or the synced data changed: when a run is finished, the
   next one must be written into job.yaml or nothing trains (this is why nothing ran on 1-2 Dec).
 - `kaggle_run.py` (30 Nov): the wait limit now counts from the first "running" (max 4 h in the queue);
   before, a 2 h 22 min queue made it give up on a job that then finished fine. Not yet tested on a real run.
+- 7 Dec (daily task): search 1 stopped after 1 s on Kaggle (stale dataset) and the timed-out wait logged it as
+  23.2 GPU h. Fixed: `gpu_hours` trusts the notebook's started/finished even after a timeout, else counts from the
+  first "running"; a waited-for job that hit a stale dataset is pushed again. That log row was corrected to 0.084 h
+  (backup `results/kaggle/gpu_hours_before_fix_2026-12-07.csv`). Search 1 pushed again 7 Dec ~10:10 UTC.
 - Vetting of candidates: odd/even, secondary eclipse, centroid shift, Gaia neighbours, duration vs
   stellar density, TRICERATOPS, eclipsing-binary catalogues, ExoFOP cross-match. Not built yet.
 - Prior work to stay clear of: ExoMiner++ (arXiv:2502.09790), ExoMiner++ 2.0 (arXiv:2601.14877),
@@ -155,6 +161,11 @@ confirmation needs follow-up by other teams.
   `docs/AUTO_DECISIONS.md`, writes `results/daily/<date>.md` and emails Adir a summary. Adir reviews and
   merges the PRs; his PR comments override its choices. Candidate lists stay in git-ignored
   `results/candidates/` (public repo). The PC must be on.
+  Since 6 Dec (Adir's choice) it works in its OWN git worktree `..\exoplanet-hunter-auto` (it was blocked
+  3-6 Dec by uncommitted chat work in this folder). There `data`, `results\kaggle`, `results\candidates` and
+  `kaggle\build` are junctions to this folder and `.env` is a hard link; it runs this folder's venv with
+  `PYTHONPATH=src` so its own code is imported. Chat sessions: don't check out an `auto/*` branch while the
+  worktree has it (the task detaches at the end of each run).
 - `kaggle_run.py` never pushes while a job is queued/running on Kaggle: it waits for that job and collects
   it (3 Dec). A job that never left the queue (timeout or cancelled) is logged with 0 GPU hours.
 - Kaggle notebook is `transit-hunter-job-v2` (4 Dec): the old `transit-hunter-job` sat queued ~30 h with
