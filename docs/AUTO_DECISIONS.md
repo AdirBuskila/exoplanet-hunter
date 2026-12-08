@@ -62,3 +62,34 @@ Format: date, decision, alternatives, why (with numbers), what to review.
   The `job.yaml` is the same as the uncommitted one in Adir's folder (written in his 6 Dec chat session).
 - **To review:** check that the corrected row matches what Kaggle shows for that session (a few seconds).
   Be able to explain why queue time costs no GPU quota and why the notebook's own clock is the honest count.
+
+## 2026-12-08: search 1 pushed a third time (daily task)
+- **What happened:** the search job pushed on 7 Dec 10:01 UTC sat in Kaggle's queue; the watcher attached at
+  14:04 stopped logging at 16:40 UTC (the PC probably slept). This morning Kaggle no longer listed it as
+  queued or running and it left no output (no summary.json), so `kaggle_run.py` pushed it again at
+  07:09 UTC. Nothing changed in the job (same models, fold_sha256, 5 h limit). Queued again at the time of writing.
+- **Alternatives:** a fresh notebook slug (as on 4 Dec). Not yet: this notebook ran run 7/7b fine on 5-6 Dec,
+  and the job disappeared rather than hanging, which looks like Kaggle dropping a long-queued job.
+- **To review:** if the search still has not run by 9 Dec, switch to a new notebook slug.
+
+## 2026-12-08: first vetting checks built while the search waits (daily task)
+- **Decision:** build the vetting checks that need only our light curves and TIC star values
+  (`src/transit_hunter/vetting.py`, `scripts/11_vet_events.py`): a second, local detrend (quadratic around
+  the event) with a local SNR; a trapezoid fit (V shape = grazing eclipsing binary); implied companion
+  radius (> 22 Earth radii = a star); minimum period from duration and stellar density (Kepler's third law;
+  > 10 years = too long for this star, likely a blend or systematic); flux step across the dip and
+  lopsidedness inside it (systematics, flares); depth agreement between events of the same star (duos).
+- **Alternatives:** wait for the search output (the GPU queue made that uncertain); start with centroid /
+  Gaia / TRICERATOPS checks (they need new downloads: target pixel files, Gaia queries).
+- **Why:** these checks are needed on every event anyway, they are cheap, and they can be measured now on
+  injected planets. Measured on 2000 fake planets in real clean light curves (SNR >= 7): **92.8% pass all
+  checks** (76.6% at SNR 7-10, 98-99.5% above 15). Main cost: `vanishes_local_detrend` 5.9% at low SNR.
+- **Decision 2 (red noise):** the step and asymmetry checks use error bars inflated by the red-noise factor
+  beta (Pont et al. 2006), measured per light curve. With white-noise errors they wrongly flagged 6.3% of
+  the planets; with beta 0.8% (median beta 1.34).
+- **Thresholds are Claude's starting values** (`VetThresholds`): radius 22 R_earth, minimum period 3650 d,
+  V shape 0.9 (only at local SNR >= 10), step/asymmetry 0.5 x depth and 3 sigma, duo depth 3 sigma,
+  local SNR 5. Flags never delete events; `vetted.csv` keeps everything.
+- **To review:** Adir should be able to explain each check in one sentence (what false positive it
+  catches), the formula P_min = (pi * 4.2075 * T * rho^(1/3) / (1+k))^3 (b = 0, circular; Earth check:
+  13 h -> 365 d), and why red noise makes error bars bigger. Decide whether local SNR 5 is too strict.
