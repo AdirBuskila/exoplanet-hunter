@@ -104,7 +104,17 @@ confirmation needs follow-up by other teams.
   taken yesterday's failed summary as the new job's result and pushed a third time). Merged with the daily task's
   PR into master the same day.
 - Vetting of candidates: odd/even, secondary eclipse, centroid shift, Gaia neighbours, duration vs
-  stellar density, TRICERATOPS, eclipsing-binary catalogues, ExoFOP cross-match. Not built yet.
+  stellar density, TRICERATOPS, eclipsing-binary catalogues, ExoFOP cross-match.
+  8 Dec (daily task): first part built, `src/transit_hunter/vetting.py` + `scripts/11_vet_events.py`: local
+  quadratic detrend + local SNR, trapezoid V-shape, implied radius (> 22 R_earth), minimum period from duration
+  and TIC density (> 3650 d), flux step / asymmetry (errors x red-noise beta), duo depth agreement. Flags only,
+  thresholds in `VetThresholds` (Claude's values, to review). `--events <events.csv>` writes private
+  `vetted.csv`; `--injection-test N` measured 92.8% of 2000 injected planets passing (76.6% at SNR 7-10),
+  `results/vetting_injection_2026-12-08.md`. Still to build: secondary eclipse / odd-even at duo periods,
+  centroid (needs target pixel files), Gaia neighbours, EB catalogues, ExoFOP, TRICERATOPS; and a positive
+  control on known EBs (how many does each check catch).
+- 8 Dec: search 1 vanished from Kaggle's queue without output after ~21 h; re-pushed 07:09 UTC unchanged.
+  If it does not run by 9 Dec, move to a fresh notebook slug.
 - Prior work to stay clear of: ExoMiner++ (arXiv:2502.09790), ExoMiner++ 2.0 (arXiv:2601.14877),
   Salinas et al. transformer without phase folding (arXiv:2502.07542), Planet Hunters TESS
   (arXiv:2011.13944). Our niche must be narrower: a stellar population and/or the newest sectors.
