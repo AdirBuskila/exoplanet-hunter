@@ -123,7 +123,6 @@ def test_depth_consistency_and_duos():
 
 
 def test_vet_events_script(tmp_path):
-
     from transit_hunter.config import PipelineConfig
     from transit_hunter.download import lc_path, save_npz_atomic
 
@@ -157,3 +156,35 @@ def test_red_noise_beta():
     # add correlated noise on ~3-hour scales: averages over 2 hours scatter much more than white noise says
     red = white + np.convolve(rng.normal(0, 1e-3, t.size), np.ones(18) / np.sqrt(18) * 0.5, mode="same")
     assert red_noise_beta(t, red, 10.0, 10.2, 12) > 1.5
+
+
+def test_known_objects_planet_passes_eb_is_flagged(tmp_path):
+    # AI-assisted (Claude), 9 Dec: the known-object control. A confirmed planet whose old ephemeris is 25 min off
+    # must be re-centred and pass; the deepest dip of a catalogued eclipsing binary must be flagged.
+    from transit_hunter.config import PipelineConfig
+    from transit_hunter.download import lc_path, save_npz_atomic
+
+    from conftest import load_script
+    mod = load_script("11_vet_events.py", "vet_script")
+    t = 3000.0 + np.arange(0, 20, 2 / 1440)
+    rng = np.random.default_rng(1)
+    pl = planet(t, t0=3010.0, rp=0.08, period=80.0, rho=10.0, b=0.2)
+    eb = 1 - 0.4 * np.clip(1 - np.abs(t - 3012.0) / 0.06, 0, None)      # 40% deep V-shaped eclipse
+    for tic, model in ((7, pl), (9, eb)):
+        f = (1 + rng.normal(0, 1e-3, t.size)) * model
+        save_npz_atomic(lc_path(tic, 101, out_dir=tmp_path), time=t, flux=f.astype(np.float32),
+                        flux_err=np.full(t.size, 1e-3, np.float32), tic=tic, sector=101, exptime=120.0)
+    t1, t2 = event_span(pl, t)
+    targets = pd.DataFrame(dict(tic=[7, 9], sector=[101, 101], radius=[0.4, 0.4], mass=[0.4, 0.4],
+                                is_eb=[False, True]))
+    toi = pd.DataFrame(dict(tic=[7], toi=[123.01], disposition=["CP"], epoch_btjd=[3010.0 - 25 / 1440 - 80.0 * 3],
+                            period=[80.0], duration_days=[t2 - t1], depth_ppm=[6400.0]))
+    out = mod.known_objects_test(PipelineConfig(max_nan_frac=0.25), tmp_path, targets, toi)
+    p_ev = out[out["group"] == "planet"]
+    assert len(p_ev) == 1 and p_ev["passed"].iloc[0], p_ev["flags"].tolist()
+    assert abs(p_ev["shift_min"].iloc[0] - 25) < 6                       # re-centred onto the real transit
+    e_ev = out[out["group"] == "eb"]
+    assert len(e_ev) == 1 and not e_ev["passed"].iloc[0]
+    assert "too_big_for_planet" in e_ev["flags"].iloc[0]
+    md = mod.known_objects_report(out, "2026-12-09")
+    assert "| planet | 1 | 1 | 100% |" in md and "123.01" not in md   # no TOI or TIC numbers in public output
