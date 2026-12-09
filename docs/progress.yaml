@@ -10,16 +10,16 @@ stages:
     detail: Finds ~91% of clear dips, beats both baselines
     status: done
   - title: Write the search program
-    detail: Scans whole light curves, 136 tests pass
+    detail: Scans whole light curves, 138 tests pass
     status: done
   - title: Train 15 copies of the detector
     detail: All 15 trained (91-94% of clear dips on unseen stars)
     status: done
   - title: Run the search on every star
-    detail: Queued on Kaggle again (3rd try, queue dropped it)
+    detail: Ran, hit a test bug; fixed, queued 4th try
     status: now
   - title: Check the dips it finds
-    detail: 6 of ~12 checks built; 93% of test planets pass
+    detail: 6 of ~12 checks; real planets pass 95-99%
     status: todo
   - title: Submit candidates, notebook, video
     detail: Course deadline 14 Feb 2027

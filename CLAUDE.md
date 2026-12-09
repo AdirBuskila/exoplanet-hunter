@@ -111,10 +111,19 @@ confirmation needs follow-up by other teams.
   thresholds in `VetThresholds` (Claude's values, to review). `--events <events.csv>` writes private
   `vetted.csv`; `--injection-test N` measured 92.8% of 2000 injected planets passing (76.6% at SNR 7-10),
   `results/vetting_injection_2026-12-08.md`. Still to build: secondary eclipse / odd-even at duo periods,
-  centroid (needs target pixel files), Gaia neighbours, EB catalogues, ExoFOP, TRICERATOPS; and a positive
-  control on known EBs (how many does each check catch).
+  centroid (needs target pixel files), Gaia neighbours, EB catalogues, ExoFOP, TRICERATOPS.
+  9 Dec (daily task): `--known-objects` control on real signals (`results/vetting_known_2026-12-09.md`):
+  confirmed-planet transits with local SNR >= 5 pass 95-99%; the checks catch only 24 of 48 eclipsing-binary
+  dips (the missed ones look like giant planets: probably blends -> centroid / Gaia neighbours matter most).
+  The duo depth check now uses red-noise errors; as duos (consecutive transits of one planet) 2.0% of 392
+  pairs are wrongly flagged.
 - 8 Dec: search 1 vanished from Kaggle's queue without output after ~21 h; re-pushed 07:09 UTC unchanged.
-  If it does not run by 9 Dec, move to a fresh notebook slug.
+- 9 Dec (daily task): that push DID run (8 Dec 16:43 UTC, after its watcher had stopped) but stopped in the test
+  health check: tests importing `scripts/*.py` fail on Kaggle (the dataset ships only tests + package). Tests now
+  load scripts through `conftest.load_script`, which skips when the script is absent. `kaggle_run.py` now collects
+  a job that finished after a `queue_timeout` row instead of pushing over it. Notebook slug kept (it ran).
+  Dataset re-synced, search pushed a 4th time 9 Dec (watcher log `results/kaggle/kaggle_run_2026-12-09.log`).
+  Then: `10_search_report.py`, `11_vet_events.py --events`.
 - Prior work to stay clear of: ExoMiner++ (arXiv:2502.09790), ExoMiner++ 2.0 (arXiv:2601.14877),
   Salinas et al. transformer without phase folding (arXiv:2502.07542), Planet Hunters TESS
   (arXiv:2011.13944). Our niche must be narrower: a stellar population and/or the newest sectors.

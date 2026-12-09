@@ -38,7 +38,7 @@ Thresholds: `VetThresholds(max_radius_earth=22.0, max_min_period_d=3650.0, v_sha
   without folding many transits together; the search could not report them either. `not_vettable` (5%) are
   transits at the edge of a data gap.
 - **Duo depth check fixed.** The first run of this control flagged 7% of planet transits as `depth_mismatch`
-  (and 71 of 177 transits with local SNR >= 10). Two reasons: (1) it compared every pair of a star's events,
+  (and 71 of 181 transits with local SNR >= 10). Two reasons: (1) it compared every pair of a star's events,
   so a star with 2 planets of different sizes, or a planet with 30 transits (435 pairs), always found a pair
   > 3 sigma apart; (2) the errors ignored red noise. Now the control compares consecutive transits of the same
   planet, like a duo, with red-noise errors: **8 of 392 pairs (2.0%)** are wrongly called inconsistent
