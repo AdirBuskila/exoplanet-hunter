@@ -62,3 +62,74 @@ Format: date, decision, alternatives, why (with numbers), what to review.
   The `job.yaml` is the same as the uncommitted one in Adir's folder (written in his 6 Dec chat session).
 - **To review:** check that the corrected row matches what Kaggle shows for that session (a few seconds).
   Be able to explain why queue time costs no GPU quota and why the notebook's own clock is the honest count.
+
+## 2026-12-08: search 1 pushed a third time (daily task)
+- **What happened:** the search job pushed on 7 Dec 10:01 UTC sat in Kaggle's queue; the watcher attached at
+  14:04 stopped logging at 16:40 UTC (the PC probably slept). This morning Kaggle no longer listed it as
+  queued or running and it left no output (no summary.json), so `kaggle_run.py` pushed it again at
+  07:09 UTC. Nothing changed in the job (same models, fold_sha256, 5 h limit). Queued again at the time of writing.
+- **Alternatives:** a fresh notebook slug (as on 4 Dec). Not yet: this notebook ran run 7/7b fine on 5-6 Dec,
+  and the job disappeared rather than hanging, which looks like Kaggle dropping a long-queued job.
+- **To review:** if the search still has not run by 9 Dec, switch to a new notebook slug.
+
+## 2026-12-08: first vetting checks built while the search waits (daily task)
+- **Decision:** build the vetting checks that need only our light curves and TIC star values
+  (`src/transit_hunter/vetting.py`, `scripts/11_vet_events.py`): a second, local detrend (quadratic around
+  the event) with a local SNR; a trapezoid fit (V shape = grazing eclipsing binary); implied companion
+  radius (> 22 Earth radii = a star); minimum period from duration and stellar density (Kepler's third law;
+  > 10 years = too long for this star, likely a blend or systematic); flux step across the dip and
+  lopsidedness inside it (systematics, flares); depth agreement between events of the same star (duos).
+- **Alternatives:** wait for the search output (the GPU queue made that uncertain); start with centroid /
+  Gaia / TRICERATOPS checks (they need new downloads: target pixel files, Gaia queries).
+- **Why:** these checks are needed on every event anyway, they are cheap, and they can be measured now on
+  injected planets. Measured on 2000 fake planets in real clean light curves (SNR >= 7): **92.8% pass all
+  checks** (76.6% at SNR 7-10, 98-99.5% above 15). Main cost: `vanishes_local_detrend` 5.9% at low SNR.
+- **Decision 2 (red noise):** the step and asymmetry checks use error bars inflated by the red-noise factor
+  beta (Pont et al. 2006), measured per light curve. With white-noise errors they wrongly flagged 6.3% of
+  the planets; with beta 0.8% (median beta 1.34).
+- **Thresholds are Claude's starting values** (`VetThresholds`): radius 22 R_earth, minimum period 3650 d,
+  V shape 0.9 (only at local SNR >= 10), step/asymmetry 0.5 x depth and 3 sigma, duo depth 3 sigma,
+  local SNR 5. Flags never delete events; `vetted.csv` keeps everything.
+- **To review:** Adir should be able to explain each check in one sentence (what false positive it
+  catches), the formula P_min = (pi * 4.2075 * T * rho^(1/3) / (1+k))^3 (b = 0, circular; Earth check:
+  13 h -> 365 d), and why red noise makes error bars bigger. Decide whether local SNR 5 is too strict.
+
+## 2026-12-09: search 1 ran but stopped in the health check; fixed and pushed a 4th time (daily task)
+- **What happened:** Kaggle finally ran the 3rd push on 8 Dec at 16:43 UTC (9.5 h after the push), after the
+  second watcher had stopped (PC asleep). The notebook stopped after 2 minutes: its test health check failed
+  (2 of 115). `test_search_report.py` imports `scripts/10_search_report.py`, and the Kaggle dataset carries only
+  the tests and the package, not `scripts/`. Reproduced locally by running the tests from a folder without
+  `scripts/`. 0.09 GPU h used.
+- **Decision 1:** tests that load a script use a new helper `conftest.load_script`, which SKIPS the test when the
+  script is not there (4 files: search report, progress image, kaggle_run, vetting script). Checked: all tests
+  pass in the repo (138) and, run from a copy without `scripts/`, 128 pass and 9 skip.
+- **Alternative:** ship `scripts/` in the dataset. Rejected: the health check is meant to test the installed
+  package on Kaggle's Python (3.13 there, 3.12 here), not our local scripts.
+- **Decision 2:** `kaggle_run.py` now collects a job we gave up on in the queue if its summary.json says it has
+  finished, instead of pushing a new one. Today Kaggle said "complete" for that run, and the old code would have
+  pushed again, replacing the finished run's outputs. (This morning I collected it by hand with the script's
+  own collect function; the new code does the same.) 1 test.
+- **Decision 3:** the notebook slug was NOT switched (planned yesterday if the job had not run): it did run, so
+  the notebook is fine; the queue is just slow. Dataset re-synced (same 15 models, same fold table) and the
+  search pushed again (5 h limit; budget 10.3 of 25 h before the push).
+- **To review:** nothing to decide; know why a health check that fails on missing files is better than one that
+  silently tests less.
+
+## 2026-12-09: vetting control on known objects; duo depth check per planet with red-noise errors (daily task)
+- **Decision:** measure the vetting checks on REAL signals in our own light curves (`11_vet_events.py
+  --known-objects`, `results/vetting_known_2026-12-09.md`): transits of confirmed/known planets (52 stars,
+  1260 transits), the deepest >= 7 sigma dip of catalogued eclipsing binaries (27 stars, 48 dips), FP/FA TOIs
+  and open TOIs. Only aggregates are committed (public repo).
+- **Results:** real planet transits that are visible on their own (local SNR >= 5) pass all single-event checks
+  95-99% in every SNR bin. The checks catch **half** (24 of 48) of the eclipsing-binary dips; the ones they miss
+  look like giant planets (median depth 4%, U-shaped, ~10 Earth radii): probably diluted eclipses (blends).
+- **Decision 2:** the duo depth check now uses red-noise (beta) errors, like the step/asymmetry checks. The first
+  run flagged 7% of planet transits as `depth_mismatch` because it compared ALL pairs of a star's events (two
+  planets of one star, or one planet's 30 transits = 435 pairs, always contain a > 3 sigma pair). Compared as
+  duos (consecutive transits of one planet): 8 of 392 pairs (2.0%) wrongly flagged (2.3% with white noise).
+- **Alternatives:** build the next checks first (secondary eclipse / odd-even, centroid, Gaia). Chose to measure
+  first: the EB result shows which of them matter most (blends -> centroid and Gaia neighbours).
+- **TOI times:** ephemerides from earlier years are off by a median 7 min (90th percentile 33 min) by sectors
+  99-108; each predicted transit is re-centred on the deepest box within one transit duration.
+- **To review:** the difference between a positive control (EBs: should be caught) and a negative control
+  (planets: should pass), and why single-event shape checks cannot catch a diluted eclipse.
