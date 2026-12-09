@@ -123,16 +123,12 @@ def test_depth_consistency_and_duos():
 
 
 def test_vet_events_script(tmp_path):
-    import importlib.util
-    from pathlib import Path
 
     from transit_hunter.config import PipelineConfig
     from transit_hunter.download import lc_path, save_npz_atomic
 
-    root = Path(__file__).resolve().parents[1]
-    spec = importlib.util.spec_from_file_location("vet_script", root / "scripts" / "11_vet_events.py")
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
+    from conftest import load_script   # AI-assisted (Claude), 9 Dec: skips where scripts/ is not shipped
+    mod = load_script("11_vet_events.py", "vet_script")
 
     t = 3000.0 + np.arange(0, 20, 2 / 1440)   # 2-min data, as stored
     rng = np.random.default_rng(0)

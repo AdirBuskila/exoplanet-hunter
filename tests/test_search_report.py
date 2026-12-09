@@ -1,14 +1,10 @@
 # AI-assisted (Claude): tests for the search report (tuning split, recovery, false alarms, TOI recovery, privacy).
-import importlib.util
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
 import pytest
 
 from transit_hunter.search import EventRules, false_alarm_curve, recovered, toi_recovery, tune_rules, tuning_mask
-
-ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_tuning_mask():
@@ -62,10 +58,8 @@ def test_toi_recovery_single_and_periodic():
 
 
 def load_report_script():
-    spec = importlib.util.spec_from_file_location("search_report", ROOT / "scripts" / "10_search_report.py")
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
+    from conftest import load_script   # AI-assisted (Claude), 9 Dec: skips where scripts/ is not shipped
+    return load_script("10_search_report.py", "search_report")
 
 
 def test_report_end_to_end_keeps_new_tics_private(tmp_path, make_lc_file):

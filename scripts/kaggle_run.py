@@ -90,6 +90,16 @@ def main():
         if not stale_dataset(summary):
             return 0 if status == "complete" else 1
         print("The job we waited for found a stale dataset version; pushing it again", flush=True)
+    elif (summary_since := finished_after_queue_timeout(api, kernel, log, now)) is not None:
+        # AI-assisted (Claude), 9 Dec: search 1 sat queued past MAX_QUEUE_H, its second watcher died with the PC
+        # asleep, and the job then ran (8 Dec 16:43 UTC). Kaggle said "complete", so the old code would have
+        # pushed again and the new version would have replaced the finished run's outputs. Collect it instead.
+        print(f"The job we gave up on in the queue (pushed after {summary_since:%Y-%m-%d %H:%M} UTC) has run "
+              f"since; collecting it instead of pushing", flush=True)
+        status, summary = wait_and_collect(api, kernel, limit_h, fp, summary_since, seen_active=True)
+        if not stale_dataset(summary):
+            return 0 if status == "complete" else 1
+        print("That job found a stale dataset version; pushing it again", flush=True)
 
     # AI-assisted (Claude), 7 Dec: the search job was pushed 6 min after an upload and Kaggle attached the
     # previous dataset version (no models). Wait until the dataset is processed before pushing.
@@ -121,6 +131,15 @@ def wait_dataset_ready(api, dataset):
             return False
         print(f"  dataset {dataset}: {st}; waiting", flush=True)
         time.sleep(60)
+
+
+def finished_after_queue_timeout(api, kernel, log, now):
+    """AI-assisted (Claude), 9 Dec: push time of the last logged job if we gave up on it while it was still queued
+    and its summary.json now says it has finished (it ran after we stopped watching); else None."""
+    if log.empty or log.iloc[-1]["status"] != "queue_timeout":
+        return None
+    since = attached_job_since(log, now)
+    return since if _peek_summary(api, kernel, since) is not None else None
 
 
 def _peek_summary(api, kernel, start):
