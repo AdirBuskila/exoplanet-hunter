@@ -1,6 +1,24 @@
 # AI-assisted (Claude): shared offline test helpers (synthetic TESS-like light curves on disk).
+import importlib.util
+from pathlib import Path
+
 import numpy as np
 import pytest
+
+REPO = Path(__file__).resolve().parents[1]
+
+
+def load_script(name, module_name=None):
+    """AI-assisted (Claude), 9 Dec: import scripts/<name> as a module, or SKIP the test when the script is not
+    there. The Kaggle health check gets only the tests and the installed package (no scripts/), and on 8 Dec the
+    search job stopped because test_search_report could not find scripts/10_search_report.py."""
+    path = REPO / "scripts" / name
+    if not path.exists():
+        pytest.skip(f"scripts/{name} is not shipped here (e.g. the Kaggle health check)")
+    spec = importlib.util.spec_from_file_location(module_name or path.stem, path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
 
 CAD2 = 2.0 / 1440.0
 

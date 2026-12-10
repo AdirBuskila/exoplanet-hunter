@@ -12,6 +12,10 @@
 # GPU time unknown before the first run (guess 2-3 h); the limit leaves room. Budget this week: 10.2 of 25 h used.
 # Search 1 failed on 6 Dec after 1 s (Kaggle attached the previous dataset version); pushed again 7 Dec by the
 # daily task, unchanged.
+# 8 Dec: the third push finally ran (16:43 UTC, after 9.5 h in the queue) but stopped after 2 min in the health
+# check: 2 tests import scripts/10_search_report.py, which the dataset does not carry. 9 Dec (daily task): tests
+# that need scripts/ now skip when it is absent; dataset re-synced (same 15 models, same fold table); pushed again.
+# Budget this week before the push: 10.3 of 25 h.
 job: search
 time_limit_h: 5
 fold_sha256: 9df074d19c1ab4cc824a5a5eb85aa51e28039f015603d3703a24087b85011e9b

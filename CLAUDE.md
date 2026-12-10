@@ -104,7 +104,33 @@ confirmation needs follow-up by other teams.
   taken yesterday's failed summary as the new job's result and pushed a third time). Merged with the daily task's
   PR into master the same day.
 - Vetting of candidates: odd/even, secondary eclipse, centroid shift, Gaia neighbours, duration vs
-  stellar density, TRICERATOPS, eclipsing-binary catalogues, ExoFOP cross-match. Not built yet.
+  stellar density, TRICERATOPS, eclipsing-binary catalogues, ExoFOP cross-match.
+  8 Dec (daily task): first part built, `src/transit_hunter/vetting.py` + `scripts/11_vet_events.py`: local
+  quadratic detrend + local SNR, trapezoid V-shape, implied radius (> 22 R_earth), minimum period from duration
+  and TIC density (> 3650 d), flux step / asymmetry (errors x red-noise beta), duo depth agreement. Flags only,
+  thresholds in `VetThresholds` (Claude's values, to review). `--events <events.csv>` writes private
+  `vetted.csv`; `--injection-test N` measured 92.8% of 2000 injected planets passing (76.6% at SNR 7-10),
+  `results/vetting_injection_2026-12-08.md`. Still to build: secondary eclipse / odd-even at duo periods,
+  centroid (needs target pixel files), Gaia neighbours, EB catalogues, ExoFOP, TRICERATOPS.
+  9 Dec (daily task): `--known-objects` control on real signals (`results/vetting_known_2026-12-09.md`):
+  confirmed-planet transits with local SNR >= 5 pass 95-99%; the checks catch only 24 of 48 eclipsing-binary
+  dips (the missed ones look like giant planets: probably blends -> centroid / Gaia neighbours matter most).
+  The duo depth check now uses red-noise errors; as duos (consecutive transits of one planet) 2.0% of 392
+  pairs are wrongly flagged.
+- 8 Dec: search 1 vanished from Kaggle's queue without output after ~21 h; re-pushed 07:09 UTC unchanged.
+- 9 Dec (daily task): that push DID run (8 Dec 16:43 UTC, after its watcher had stopped) but stopped in the test
+  health check: tests importing `scripts/*.py` fail on Kaggle (the dataset ships only tests + package). Tests now
+  load scripts through `conftest.load_script`, which skips when the script is absent. `kaggle_run.py` now collects
+  a job that finished after a `queue_timeout` row instead of pushing over it. Notebook slug kept (it ran).
+  Dataset re-synced, search pushed a 4th time 9 Dec (watcher log `results/kaggle/kaggle_run_2026-12-09.log`).
+  Then: `10_search_report.py`, `11_vet_events.py --events`.
+- 9-10 Dec: search 1 COMPLETE (31 GPU min, all 17,284 light curves, 86% of data searched; outputs
+  `results/kaggle/2026-12-09/outputs/search`, report `results/search_2026-12-09.md`, private events in
+  `results/candidates/search_2026-12-09/`). Injection completeness (clean, SNR >= 7) 0.90-0.98. Problem: flipped
+  light curves give 3,230 events at score >= 0.9 vs 174 real, so no cut reaches 0.01 noise events/light curve
+  (not flares, not variability; likely the models never saw flipped data). Known TOIs: 50-60% recovered for
+  P > 3 d, 3-13% for P < 3 d (short transits are out of scope by design). OPEN for Adir: which noise model
+  (flipped = conservative / other null / train with flipped negatives) and the vetting cut.
 - Prior work to stay clear of: ExoMiner++ (arXiv:2502.09790), ExoMiner++ 2.0 (arXiv:2601.14877),
   Salinas et al. transformer without phase folding (arXiv:2502.07542), Planet Hunters TESS
   (arXiv:2011.13944). Our niche must be narrower: a stellar population and/or the newest sectors.
