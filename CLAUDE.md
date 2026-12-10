@@ -124,6 +124,13 @@ confirmation needs follow-up by other teams.
   a job that finished after a `queue_timeout` row instead of pushing over it. Notebook slug kept (it ran).
   Dataset re-synced, search pushed a 4th time 9 Dec (watcher log `results/kaggle/kaggle_run_2026-12-09.log`).
   Then: `10_search_report.py`, `11_vet_events.py --events`.
+- 9-10 Dec: search 1 COMPLETE (31 GPU min, all 17,284 light curves, 86% of data searched; outputs
+  `results/kaggle/2026-12-09/outputs/search`, report `results/search_2026-12-09.md`, private events in
+  `results/candidates/search_2026-12-09/`). Injection completeness (clean, SNR >= 7) 0.90-0.98. Problem: flipped
+  light curves give 3,230 events at score >= 0.9 vs 174 real, so no cut reaches 0.01 noise events/light curve
+  (not flares, not variability; likely the models never saw flipped data). Known TOIs: 50-60% recovered for
+  P > 3 d, 3-13% for P < 3 d (short transits are out of scope by design). OPEN for Adir: which noise model
+  (flipped = conservative / other null / train with flipped negatives) and the vetting cut.
 - Prior work to stay clear of: ExoMiner++ (arXiv:2502.09790), ExoMiner++ 2.0 (arXiv:2601.14877),
   Salinas et al. transformer without phase folding (arXiv:2502.07542), Planet Hunters TESS
   (arXiv:2011.13944). Our niche must be narrower: a stellar population and/or the newest sectors.

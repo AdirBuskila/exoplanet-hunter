@@ -133,3 +133,18 @@ Format: date, decision, alternatives, why (with numbers), what to review.
   99-108; each predicted transit is re-centred on the deepest box within one transit duration.
 - **To review:** the difference between a positive control (EBs: should be caught) and a negative control
   (planets: should pass), and why single-event shape checks cannot catch a diluted eclipse.
+
+## 2026-12-10: search 1 collected and analysed (daily task)
+- **Done:** `10_search_report.py` on the finished search (public aggregates `results/search_2026-12-09.md`,
+  private events in `results/candidates/search_2026-12-09/`). Event rules tuned on the tuning stars: step
+  probability > 0.5, gaps < 1 h merged, events >= 45 min.
+- **Finding 1:** the flipped (inverted) light curves give 18x more score >= 0.9 events than the real ones, so
+  no score gives <= 0.01 noise events per light curve. Checked and ruled out: flipped flares (median 1.8 sigma
+  upward excursion inside the events) and star variability (same flux range with and without events).
+  Most likely: the models never saw flipped data. **Not decided:** which noise model to use; this is Adir's
+  call (options in the report's Notes). No GPU job queued for it.
+- **Finding 2:** known-TOI recovery is 50-60% for P > 3 d and 3-13% for P < 3 d. Expected: short transits
+  (< 1-2 h) are outside what the detector was trained on (3-15 h) and events < 45 min are dropped.
+- **Alternatives:** run `11_vet_events.py --events` on all 17,494 events now. Not done: with the noise level
+  unknown, vetting thousands of mostly-noise events says little; the noise model comes first.
+- **To review:** why flipping is a fair noise test for a box search but may not be for a learned detector.

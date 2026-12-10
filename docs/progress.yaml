@@ -16,11 +16,11 @@ stages:
     detail: All 15 trained (91-94% of clear dips on unseen stars)
     status: done
   - title: Run the search on every star
-    detail: Ran, hit a test bug; fixed, queued 4th try
-    status: now
+    detail: All 17,284 light curves done in 31 GPU minutes
+    status: done
   - title: Check the dips it finds
-    detail: 6 of ~12 checks; real planets pass 95-99%
-    status: todo
+    detail: Noise level too high; Adir picks the noise test
+    status: now
   - title: Submit candidates, notebook, video
     detail: Course deadline 14 Feb 2027
     status: todo
