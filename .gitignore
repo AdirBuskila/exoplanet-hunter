@@ -26,3 +26,6 @@ results/candidates/
 # Proposal with the student ID: kept out of the public repo
 proposal*.docx
 proposal*.pdf
+
+# the scheduled task's one-run-at-a-time lock (in its worktree)
+.auto_run.lock

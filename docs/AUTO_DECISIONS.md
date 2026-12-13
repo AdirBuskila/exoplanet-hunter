@@ -194,3 +194,19 @@ Format: date, decision, alternatives, why (with numbers), what to review.
   models (0.912), the size of the seed-to-seed spread.
 - **Also done:** PRs 2-6 merged into master by Claude at Adir's request.
 - **To review:** be able to say why (c) is the fairest of the three and what the PASS rule protects against.
+
+## 2026-12-13 (chat): faster, more autonomous scheduled task (Adir: "do all, full autonomy ... speed things up")
+- **Decision:** the task runs every 4 hours instead of once a day, merges its own PRs after tests pass, decides open
+  questions itself (logged with "to review"), emails once a day plus when Kaggle results arrive.
+- **Why every 4 h:** the slow part is the wait between steps, not GPU time: a finished Kaggle job used to sit up to
+  24 h before anyone collected it and queued the next one. Six runs a day cut that to at most 4 h.
+- **Colab:** not used. Free Colab needs an open browser tab and a person at the keyboard, and has no supported way
+  to start a notebook from a script; a second Kaggle account would break Kaggle's terms. Speed comes from fewer
+  idle hours, running small evaluations on the local 16-thread CPU, and doing CPU work while the GPU job runs.
+- **Safety added (tested, 3 tests):** a heartbeat lock so only one Kaggle watcher runs at a time (two would log the
+  same job's GPU hours twice), and a "pushed job" marker so a job that finishes while no watcher runs is collected
+  instead of being pushed over (that would replace its outputs). A one-run-at-a-time lock in the worktree.
+- **Kept:** course-facing writing in Adir's voice only as marked drafts (course integrity rule); no external
+  submissions; candidate IDs never in the public repo; 25 GPU-h weekly cap.
+- **To review:** Adir no longer reviews PRs before they land; he should skim the daily email and this log, and can
+  revert any merge. Be able to explain why the waiting, not the GPU, set the pace.

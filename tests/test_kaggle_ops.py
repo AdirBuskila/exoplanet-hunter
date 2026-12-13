@@ -258,3 +258,43 @@ def test_job_that_ran_after_a_queue_timeout_is_collected_not_pushed_again(monkey
     assert mod.finished_after_queue_timeout(_StuckQueueApi(old), "u/k", log, now) is None
     done = _log([["2026-12-08T07:08:50+00:00", "2026-12-09T09:15:00+00:00", 0.1, "job_error", "f"]])
     assert mod.finished_after_queue_timeout(_StuckQueueApi(summ), "u/k", done, now) is None
+
+
+# AI-assisted (Claude), 13 Dec: heartbeat lock so two watchers never collect (and log) the same Kaggle job.
+def test_watcher_lock(tmp_path):
+    import os, time
+    from transit_hunter.kaggle_ops import hold_lock, lock_held
+    lock = tmp_path / "watcher.lock"
+    assert not lock_held(lock)
+    release = hold_lock(lock, every_s=0.05)
+    assert lock_held(lock)
+    old = time.time() - 3600
+    os.utime(lock, (old, old))
+    time.sleep(0.2)                       # the heartbeat refreshes it
+    assert lock_held(lock, stale_s=60)
+    release()
+    assert not lock.exists() and not lock_held(lock)
+
+
+def test_stale_lock_does_not_block(tmp_path):
+    import os, time
+    from transit_hunter.kaggle_ops import lock_held
+    lock = tmp_path / "watcher.lock"
+    lock.write_text("pid 1\n")
+    old = time.time() - 20 * 60          # a watcher that died 20 min ago (PC asleep)
+    os.utime(lock, (old, old))
+    assert not lock_held(lock)
+
+
+def test_push_marker_roundtrip(tmp_path):
+    from datetime import datetime, timezone
+    from transit_hunter.kaggle_ops import clear_push_marker, read_push_marker, write_push_marker
+    m = tmp_path / "pushed_job.json"
+    assert read_push_marker(m) is None
+    t = datetime(2026, 12, 13, 10, 50, tzinfo=timezone.utc)
+    write_push_marker(t, "abc123", m)
+    assert read_push_marker(m) == {"push_utc": t, "fp": "abc123"}
+    clear_push_marker(m)
+    assert read_push_marker(m) is None
+    m.write_text("not json")
+    assert read_push_marker(m) is None

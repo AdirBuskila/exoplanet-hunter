@@ -23,7 +23,8 @@ import pandas as pd
 import yaml
 
 from transit_hunter.kaggle_ops import (KAGGLE_DIR, KAGGLE_RESULTS, append_log, attached_job_since, decide,
-                                       fingerprint, gpu_hours,
+                                       fingerprint, gpu_hours, hold_lock, lock_held,
+                                       read_push_marker, write_push_marker, clear_push_marker,
                                        finished_summary, fresh_summary, load_kaggle_env, py_to_ipynb, read_log,
                                        run_status, stale_dataset)
 
@@ -61,7 +62,18 @@ def main():
     if not ok:
         print(f"Skipped: {why}")
         return 0
+    # AI-assisted (Claude), 13 Dec: one watcher at a time (the task runs several times a day; kaggle_ops.lock_held)
+    if lock_held():
+        print("Skipped: another kaggle_run.py is already watching Kaggle (watcher.lock is fresh)")
+        return 0
+    release = hold_lock()
+    try:
+        return _run(job, limit_h, fp, log, now)
+    finally:
+        release()
 
+
+def _run(job, limit_h, fp, log, now):
     user = load_kaggle_env()
     from kaggle.api.kaggle_api_extended import KaggleApi   # after load_kaggle_env: kaggle logs in on import
     api = KaggleApi()
@@ -75,21 +87,31 @@ def main():
         current = str(getattr(raw, "name", raw)).lower().replace("kernelworkerstatus.", "")
     except Exception:   # first push ever, or a transient API error: nothing known to be running
         current = "unknown"
+    marker = read_push_marker()   # AI-assisted (Claude), 13 Dec: a pushed job not yet collected (kaggle_ops)
     if current in ("queued", "running"):
         # 3 Dec: run 6b sat in Kaggle's queue past MAX_QUEUE_H; the old code then skipped every later
         # call, so nobody would ever fetch its outputs. Now: wait for that job and collect it.
         # AI-assisted (Claude), 7 Dec: its push time was the last logged start, but rows are logged when a run is
         # collected, so a job pushed after that (the daily task re-pushed search 1) looked like the old run and
         # its old summary.json would count as the new one's. Now: kaggle_ops.attached_job_since.
-        push_time = attached_job_since(log, now)
+        push_time = marker["push_utc"] if marker else attached_job_since(log, now)
         print(f"A job is already {current} on Kaggle (pushed after {push_time:%Y-%m-%d %H:%M} UTC); "
               f"waiting for it instead of pushing", flush=True)
-        status, summary = wait_and_collect(api, kernel, limit_h, fp, push_time, seen_active=True)
+        status, summary = wait_and_collect(api, kernel, limit_h, marker["fp"] if marker else fp, push_time,
+                                           seen_active=True)
         # AI-assisted (Claude), 7 Dec: the job we waited for can also stop on a stale dataset (search 1 did,
         # 6 Dec); before, nothing retried it. Now it is pushed again like a fresh job (with its retries).
         if not stale_dataset(summary):
             return 0 if status == "complete" else 1
         print("The job we waited for found a stale dataset version; pushing it again", flush=True)
+    elif marker and _peek_summary(api, kernel, marker["push_utc"]) is not None:
+        # AI-assisted (Claude), 13 Dec: a job we pushed finished while no watcher was running: collect it first.
+        print(f"The job pushed {marker['push_utc']:%Y-%m-%d %H:%M} UTC finished while nobody was watching; "
+              f"collecting it instead of pushing", flush=True)
+        status, summary = wait_and_collect(api, kernel, limit_h, marker["fp"], marker["push_utc"], seen_active=True)
+        if not stale_dataset(summary):
+            return 0 if status == "complete" else 1
+        print("That job found a stale dataset version; pushing it again", flush=True)
     elif (summary_since := finished_after_queue_timeout(api, kernel, log, now)) is not None:
         # AI-assisted (Claude), 9 Dec: search 1 sat queued past MAX_QUEUE_H, its second watcher died with the PC
         # asleep, and the job then ran (8 Dec 16:43 UTC). Kaggle said "complete", so the old code would have
@@ -175,6 +197,7 @@ def push_and_wait(api, kernel, job, limit_h, fp):
     print(f"Pushing {kernel} (job: {job.get('job')}, time limit {limit_h:g} h) ...", flush=True)
     start = datetime.now(timezone.utc)
     api.kernels_push(str(KERNEL_DIR))
+    write_push_marker(start, fp)   # AI-assisted (Claude), 13 Dec: remembered until collected
     time.sleep(30)
     return wait_and_collect(api, kernel, limit_h, fp, start)
 
@@ -244,6 +267,8 @@ def wait_and_collect(api, kernel, limit_h, fp, start, seen_active=False):
     status = run_status(status, summary)
     append_log(dict(start_utc=start.isoformat(), end_utc=end.isoformat(), hours=round(hours, 3),
                     status=status, fingerprint=fp))
+    if status not in ("queue_timeout",):   # a job still queued may run later: keep the marker for it
+        clear_push_marker()
     print(f"Finished with status {status!r}: {wall_h * 60:.0f} min wall time (queue included), "
           f"{hours * 60:.0f} min of GPU counted. Outputs in {out_dir}")
     print(json.dumps(summary, indent=1) if summary else "No summary.json in the outputs.")

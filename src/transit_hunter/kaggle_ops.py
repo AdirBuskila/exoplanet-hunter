@@ -220,3 +220,76 @@ def check_sync_models(job: dict, model_dirs) -> None:
     if job.get("job") == "search" and not list(model_dirs):
         raise SystemExit("job.yaml says job: search: run kaggle_sync_data.py with --models <cf run folders>, "
                          "otherwise the new dataset version has no models")
+
+
+# AI-assisted (Claude), 13 Dec: the scheduled task now runs several times a day, so a second kaggle_run.py could
+# start while the first still waits for a job; both would collect it and log its GPU hours twice. A heartbeat lock:
+# the running watcher touches the file every minute; a file older than LOCK_STALE_S counts as dead (a crashed
+# watcher, or the PC asleep), so it never blocks for good. A heartbeat, not a process id, because checking a pid
+# on Windows with os.kill(pid, 0) would terminate that process.
+WATCHER_LOCK = KAGGLE_RESULTS / "watcher.lock"
+LOCK_STALE_S = 15 * 60
+
+
+def lock_held(path: Path = WATCHER_LOCK, now: float | None = None, stale_s: float = LOCK_STALE_S) -> bool:
+    """True when another watcher touched the lock less than stale_s seconds ago."""
+    import time
+    if not path.exists():
+        return False
+    return ((time.time() if now is None else now) - path.stat().st_mtime) < stale_s
+
+
+def hold_lock(path: Path = WATCHER_LOCK, every_s: float = 60.0):
+    """Create the lock and keep touching it from a daemon thread. Returns release(), which stops and removes it."""
+    import threading
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(f"pid {os.getpid()} since {datetime.now(timezone.utc).isoformat()}\n")
+    stop = threading.Event()
+
+    def beat():
+        while not stop.wait(every_s):
+            try:
+                path.touch()
+            except OSError:
+                pass
+
+    threading.Thread(target=beat, daemon=True).start()
+
+    def release():
+        stop.set()
+        try:
+            path.unlink()
+        except OSError:
+            pass
+    return release
+
+
+# AI-assisted (Claude), 13 Dec: a pushed job is remembered on disk until it is collected. Rows of gpu_hours.csv are
+# written only when a run is collected, so a watcher that dies mid-wait (session ended, PC asleep) left no trace;
+# if that job then finished, the next run saw "complete", found nothing to collect and pushed over it. With the
+# marker, the next run collects that job first (with the fingerprint it was pushed with, so a newer job.yaml is
+# not mistaken for one that already ran).
+PUSH_MARKER = KAGGLE_RESULTS / "pushed_job.json"
+
+
+def write_push_marker(push_utc: datetime, fp: str, path: Path = PUSH_MARKER) -> None:
+    import json
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"push_utc": push_utc.isoformat(), "fp": fp}))
+
+
+def read_push_marker(path: Path = PUSH_MARKER) -> dict | None:
+    """{'push_utc': datetime, 'fp': str} of the last pushed job not yet collected, else None."""
+    import json
+    try:
+        d = json.loads(path.read_text())
+        return {"push_utc": datetime.fromisoformat(d["push_utc"]), "fp": str(d["fp"])}
+    except (OSError, ValueError, KeyError):
+        return None
+
+
+def clear_push_marker(path: Path = PUSH_MARKER) -> None:
+    try:
+        path.unlink()
+    except OSError:
+        pass

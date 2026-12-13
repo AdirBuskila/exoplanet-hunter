@@ -209,6 +209,16 @@ confirmation needs follow-up by other teams.
   `scripts/kaggle_sync_data.py`; job = `kaggle/job/job.yaml` + `job_notebook.py`, run by
   `scripts/kaggle_run.py`. Kaggle says "complete" even when the notebook failed: `summary.json`
   decides. Queue time is not GPU time.
+- 13 Dec (chat, Adir: "full autonomy, more autonomous, speed things up"): the scheduled task now runs SIX times a
+  day (01:30, 05:30, 09:30, 13:30, 17:30, 21:30 local), merges its own PRs when tests pass, decides "Adir's call"
+  items itself (logged, "to review"), emails once a day (first run after 09:00) plus when Kaggle results arrive,
+  and writes course text in Adir's voice only as _DRAFT files. Prompt kept in `docs/scheduled_task_prompt.md`
+  (copy of the task's SKILL.md). Safety for overlapping runs: `W\.auto_run.lock` (one run at a time, 3 h),
+  `results/kaggle/watcher.lock` (one kaggle_run.py at a time; heartbeat every minute, stale after 15 min;
+  `kaggle_ops.lock_held/hold_lock`), and `results/kaggle/pushed_job.json` (a pushed job is remembered until
+  collected, so a job that finished while no watcher ran is collected, not pushed over; it is logged with the
+  fingerprint it was pushed with). Colab is not used: it cannot run unattended; a second Kaggle account breaks
+  Kaggle's rules. The older description of the task below is superseded where it differs.
 - Claude Code scheduled task `kaggle-daily-gpu` (rewritten 2 Dec, prompt in
   `~/.claude/scheduled-tasks/kaggle-daily-gpu/SKILL.md`): daily 09:00, FULL AUTONOMY (Adir's choice).
   Runs/collects the Kaggle job, then picks the most valuable next step, does it on branch `auto/<date>`
