@@ -151,6 +151,10 @@ confirmation needs follow-up by other teams.
   * Flipped rate stays > 2% -> option (b): keep the current models and search 1; noise ceiling = every real event
     counted as noise (0.012 events/light curve at score >= 0.9, clean stars); vet events at score >= 0.9.
   In every case vetting (`11_vet_events.py --events`) runs on the events above the cut.
+- 13 Dec 21:30 (daily task): vetting gained `secondary_dip` (other dip >= 10 sigma with a different depth, same
+  detrend for both; 1.1% of injected planets flagged, 4/48 EB dips caught) and `duo_aliases` -> `duo_no_period` +
+  `duo_*` columns (periods P = gap/n >= 1 d that survive all sectors; predicted epochs stacked, timing window grows
+  with orbits; true period lost for 1.3% of 392 known-planet pairs). Run 8 was running on Kaggle (started ~20:50).
 - Prior work to stay clear of: ExoMiner++ (arXiv:2502.09790), ExoMiner++ 2.0 (arXiv:2601.14877),
   Salinas et al. transformer without phase folding (arXiv:2502.07542), Planet Hunters TESS
   (arXiv:2011.13944). Our niche must be narrower: a stellar population and/or the newest sectors.
