@@ -22,3 +22,7 @@ dist/
 
 # planet-candidate lists stay private until Adir decides to publish (repo is public)
 results/candidates/
+
+# Proposal with the student ID: kept out of the public repo
+proposal.docx
+proposal.pdf

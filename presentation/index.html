@@ -28,6 +28,9 @@
   .seg.d { background: rgba(125,255,176,.75); }
   .mini { font-size: 22px; color: var(--dim); line-height: 1.4; }
   .stat.m { color: var(--mdwarf); }
+  /* AI-assisted (Claude), 13 Dec: WebGL layers (webgl.js). The starfield sits behind every slide. */
+  .gl-starfield { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; }
+  .reveal { z-index: 1; }
 </style>
 </head>
 <body>
@@ -582,6 +585,7 @@
 </script>
 <script src="vendor/reveal/reveal.js"></script>
 <script src="vendor/reveal/notes/notes.js"></script>
+<script src="webgl.js"></script>
 <script>
   const shot = new URLSearchParams(location.search).has("shot"); // screenshot mode: all fragments shown
   Reveal.initialize({
@@ -604,6 +608,10 @@
     const period = 15000, lead = 1800, cross = 3600;   // ms: quiet, one transit, then a long quiet stretch
     const noise = Array.from({ length: 400 }, () => (Math.random() + Math.random() + Math.random() - 1.5) * 0.004);
     const pts = [];
+    // AI-assisted (Claude), 13 Dec: the star, its glow and the planet are drawn by WebGL when available
+    // (webgl.js); this 2D canvas then draws only the light curve on top.
+    const glStar = window.DeckGL ? DeckGL.star(cv, { cx, cy, R, seed: id === "hero2" ? 4.0 : 0.0 }) : null;
+    const slide = cv.closest("section");
     function flux(px, py) {
       const d = Math.hypot(px - cx, py - cy) / R, p = rp / R;
       if (d >= 1 + p) return 1;
@@ -619,6 +627,9 @@
     function draw(ms) {
       const ph = (ms % period) / period, s = Math.min(Math.max(((ms % period) - lead) / cross, 0), 1);
       g.clearRect(0, 0, cv.width, cv.height);
+      const px = cx - R - rp * 2 + s * (2 * R + rp * 4), py = cy + b * R;
+      if (glStar) glStar(ms, s > 0 && s < 1 ? [px, py, rp] : null);
+      else {
       // glow + limb-darkened disc
       const glow = g.createRadialGradient(cx, cy, R * 0.8, cx, cy, R * 2.1);
       glow.addColorStop(0, "rgba(255,120,60,0.28)"); glow.addColorStop(1, "rgba(255,120,60,0)");
@@ -630,8 +641,8 @@
       }
       g.fillStyle = disc; g.beginPath(); g.arc(cx, cy, R, 0, 2 * Math.PI); g.fill();
       // planet
-      const px = cx - R - rp * 2 + s * (2 * R + rp * 4), py = cy + b * R;
       if (s > 0 && s < 1) { g.fillStyle = "#05070b"; g.beginPath(); g.arc(px, py, rp, 0, 2 * Math.PI); g.fill(); }
+      }
       // light curve: time runs across the whole period; the transit sits in the first part
       const n = Math.floor(ph * 400);
       g.strokeStyle = "rgba(143,166,196,0.25)"; g.lineWidth = 1;
@@ -650,11 +661,14 @@
     }
     if (still) { draw(period * 0.999); return; }
     const t0 = performance.now();
-    (function loop(now) { draw(now - t0); requestAnimationFrame(loop); })(t0);
+    draw(0);
+    // only animate while this slide is on screen (two hero slides would otherwise both run all the time)
+    (function loop(now) { if (slide.classList.contains("present")) draw(now - t0); requestAnimationFrame(loop); })(t0);
   }
   const print = /print-pdf/.test(location.search);
   hero("hero1", 1450, 340, 230, print);
   hero("hero2", 1500, 330, 220, print);
+  if (window.DeckGL && !print) DeckGL.starfield();
 </script>
 </body>
 </html>
