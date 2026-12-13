@@ -177,3 +177,20 @@ Format: date, decision, alternatives, why (with numbers), what to review.
 - **To review:** why a learned detector need not be symmetric while a box search is; what "paired comparison"
   buys here; whether to pick (a) flipped as a conservative bound, (b) the real-event bound, or (c) retrain all
   15 with flipped negatives, once run 8 is back.
+
+## 2026-12-13 (chat): noise-test choice, delegated by Adir ("do all, pick the best choices")
+- **Decision:** option (c), retrain with flipped negatives, IF run 8 shows it works; otherwise option (b). The rule:
+  PASS = mean flipped-window pass rate at the 1%-of-upright threshold <= 2% (now 9.8% on fold 0) AND mean held-out
+  findable recall at 1% FPR >= 0.90 (now 0.912). PASS -> train the other 12 cf_inv models (~8 GPU h in two jobs),
+  re-sync with the models, search 2, cut at <= 0.01 flipped noise events per light curve. Recall drop only -> one
+  more trial at p_neg_invert 0.1. No drop in the flipped rate -> option (b): current models, noise ceiling from
+  counting every real event as noise (0.012 per light curve at score >= 0.9), vet events at score >= 0.9.
+- **Why (c) first:** it is the only option that gives a noise estimate that is both independent of the real events
+  and fair to a learned detector; (a) throws away most faint candidates because the bound is ~10-30x too high;
+  (b) is honest but a ceiling only (it counts real planets as noise), so it cannot show we are below 1 false alarm
+  per 100 light curves at lower scores. Cost of (c), ~10 GPU h, fits in one week's 25 h budget.
+- **Why these thresholds:** 2% leaves room for the residual noise of 3,000 windows (the 1% level itself has a
+  standard error of ~0.2%) while still being a 5x improvement; 0.90 keeps recall within ~1 point of the current
+  models (0.912), the size of the seed-to-seed spread.
+- **Also done:** PRs 2-6 merged into master by Claude at Adir's request.
+- **To review:** be able to say why (c) is the fairest of the three and what the PASS rule protects against.

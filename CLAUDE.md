@@ -139,6 +139,18 @@ confirmation needs follow-up by other teams.
   `cf_inv_f0_s{0,1,2}` = cf_f0_s* + p_neg_invert 0.25, a paired trial of option (c). Compare with
   `12_inverted_window_fpr.py` on both sets (cf_f0 now: 9.8% / 5.2%) and findable R@1% (cf_f0: 0.912). Noise-test choice
   is still Adir's. NOTE: the dataset no longer holds the 15 cf models; a new search needs `kaggle_sync_data.py --models`.
+- 13 Dec (chat, Adir: "do all, pick the best choices"): PRs 2-6 merged into master. Noise test DECIDED as a rule on
+  run 8's result (daily task applies it when run 8 is collected; compare `12_inverted_window_fpr.py` on cf_inv_f0_s* vs
+  cf_f0_s*, same 3,000 windows, and findable R@1% from metrics.json):
+  * PASS = mean flipped pass rate at the 1% threshold <= 2% (cf_f0: 9.8%) AND mean held-out findable R@1% >= 0.90
+    (cf_f0: 0.912) -> option (c): train the other 12 `cf_inv_f{1-4}_s{0,1,2}` (same settings, p_neg_invert 0.25) in
+    two jobs of 6 (each ~4 GPU h, time limit 5 h; ordered seed then fold), then `kaggle_sync_data.py --models` with
+    all 15 cf_inv dirs, search 2 (job: search, same fold_sha256 if the configs lack it), then the report; the cut =
+    lowest score with <= 0.01 flipped noise events per light curve.
+  * Flipped rate drops but recall < 0.90 -> one more 3-model trial at p_neg_invert 0.1, same rule.
+  * Flipped rate stays > 2% -> option (b): keep the current models and search 1; noise ceiling = every real event
+    counted as noise (0.012 events/light curve at score >= 0.9, clean stars); vet events at score >= 0.9.
+  In every case vetting (`11_vet_events.py --events`) runs on the events above the cut.
 - Prior work to stay clear of: ExoMiner++ (arXiv:2502.09790), ExoMiner++ 2.0 (arXiv:2601.14877),
   Salinas et al. transformer without phase folding (arXiv:2502.07542), Planet Hunters TESS
   (arXiv:2011.13944). Our niche must be narrower: a stellar population and/or the newest sectors.
@@ -185,7 +197,7 @@ confirmation needs follow-up by other teams.
 1. Review the architecture choices Claude made (design doc) and change any he disagrees with.
    Decide what to do with the physics head given the ablation (detach it, two-stage training, or more
    seeds first).
-2. Whole-sector search (sliding windows + merging per-step curves) and vetting: not designed yet.
+2. Noise test for the search: decided 13 Dec as a rule on run 8 (see the 13 Dec chat entry above).
 
 ## Environment
 - Windows 10, no GPU (16-thread CPU). GPU = Kaggle (T4), about 30 GPU-hours/week; we cap ourselves
