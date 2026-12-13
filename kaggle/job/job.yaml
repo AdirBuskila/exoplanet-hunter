@@ -6,52 +6,53 @@
 # cf_inv_f0_s{0,1,2} of flipped negatives (p_neg_invert 0.25): flipped false alarms 9.8% -> 2.3% (rule: <= 2%),
 # recall kept (0.907 vs 0.912); Adir chose (c) anyway, 13 Dec (results/flipped_noise_2026-12-13.md).
 #
-# Run 9a (13 Dec, Adir chose option (c) on run 8): the first 6 of the 12 remaining
-# cf_inv models (order: seed, then fold): cf_inv_f{1-4}_s0, cf_inv_f{1,2}_s1. Same settings as run 8.
-# Run 9b (next): cf_inv_f{3,4}_s1, cf_inv_f{1-4}_s2. Then kaggle_sync_data.py --models with all 15 cf_inv dirs, search 2.
+# Run 9a (13 Dec, Adir chose option (c) on run 8): cf_inv_f{1-4}_s0, cf_inv_f{1,2}_s1 (pushed 13 Dec 21:13 UTC).
+# Run 9b (written 14 Dec 01:30 while 9a runs, so the next daily run pushes it as soon as 9a is collected): the last
+# 6 cf_inv models, cf_inv_f{3,4}_s1 and cf_inv_f{1-4}_s2. Same settings as runs 8 and 9a (p_neg_invert 0.25).
+# Then: kaggle_sync_data.py --models with all 15 cf_inv dirs (runs 8, 9a, 9b), search 2.
 # Expected GPU: run 8 took 2.1 h for 3 models (0.67 h each incl. evaluation) -> 6 x 0.67 = ~4.0 h; time limit 5 h.
 job: train
 time_limit_h: 5
 runs:
-  - name: cf_inv_f1_s0
-    model_kw: {detach_locator: true}
-    pipeline: {max_nan_frac: 0.25, p_neg_invert: 0.25}
-    crossfit_fold: 1
-    epochs: 30
-    time_budget_h: 0.6
-    seed: 0
-  - name: cf_inv_f2_s0
-    model_kw: {detach_locator: true}
-    pipeline: {max_nan_frac: 0.25, p_neg_invert: 0.25}
-    crossfit_fold: 2
-    epochs: 30
-    time_budget_h: 0.6
-    seed: 0
-  - name: cf_inv_f3_s0
+  - name: cf_inv_f3_s1
     model_kw: {detach_locator: true}
     pipeline: {max_nan_frac: 0.25, p_neg_invert: 0.25}
     crossfit_fold: 3
     epochs: 30
     time_budget_h: 0.6
-    seed: 0
-  - name: cf_inv_f4_s0
+    seed: 1
+  - name: cf_inv_f4_s1
     model_kw: {detach_locator: true}
     pipeline: {max_nan_frac: 0.25, p_neg_invert: 0.25}
     crossfit_fold: 4
     epochs: 30
     time_budget_h: 0.6
-    seed: 0
-  - name: cf_inv_f1_s1
+    seed: 1
+  - name: cf_inv_f1_s2
     model_kw: {detach_locator: true}
     pipeline: {max_nan_frac: 0.25, p_neg_invert: 0.25}
     crossfit_fold: 1
     epochs: 30
     time_budget_h: 0.6
-    seed: 1
-  - name: cf_inv_f2_s1
+    seed: 2
+  - name: cf_inv_f2_s2
     model_kw: {detach_locator: true}
     pipeline: {max_nan_frac: 0.25, p_neg_invert: 0.25}
     crossfit_fold: 2
     epochs: 30
     time_budget_h: 0.6
-    seed: 1
+    seed: 2
+  - name: cf_inv_f3_s2
+    model_kw: {detach_locator: true}
+    pipeline: {max_nan_frac: 0.25, p_neg_invert: 0.25}
+    crossfit_fold: 3
+    epochs: 30
+    time_budget_h: 0.6
+    seed: 2
+  - name: cf_inv_f4_s2
+    model_kw: {detach_locator: true}
+    pipeline: {max_nan_frac: 0.25, p_neg_invert: 0.25}
+    crossfit_fold: 4
+    epochs: 30
+    time_budget_h: 0.6
+    seed: 2
