@@ -53,3 +53,7 @@ The Kaggle-side metric (17,364 flipped test windows) agrees: 2.1% (1.5-2.5%).
 ideal 1%. Against the rule set beforehand (pass = flipped <= 2% AND recall >= 0.90) this is a narrow FAIL on the
 first part (2.3% > 2%), so the rule as written says option (b). Because the miss is small and the gain large,
 the choice is put back to Adir (13 Dec) instead of applying the rule automatically.
+
+**Decision (Adir, 13 Dec ~23:00, asked in chat):** option (c) anyway: a 4x reduction at no real recall cost, and the
+remaining ~2x excess only makes the flipped-noise false-alarm estimate pessimistic (safe). Next: train the other 12
+`cf_inv` models (runs 9a + 9b, ~4 GPU h each), then search 2 with the 15 cf_inv models.

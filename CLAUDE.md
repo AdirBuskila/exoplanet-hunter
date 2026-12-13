@@ -160,6 +160,10 @@ confirmation needs follow-up by other teams.
   automatically; Adir is asked: (c) train the 12 other cf_inv models anyway, or (b) as the rule says. Until he answers,
   the daily task does not start either branch (`results/flipped_noise_2026-12-13.md`). Also fixed: TrainConfig.from_dict
   refused saved config.json files (fold_sha256); it now skips record-only keys.
+  ANSWERED ~23:00: Adir chose (c). Run 9a queued (cf_inv_f{1-4}_s0, cf_inv_f{1,2}_s1, ~4 GPU h); next 9b =
+  cf_inv_f{3,4}_s1 + cf_inv_f{1-4}_s2 (same settings), then `kaggle_sync_data.py --models` with all 15 cf_inv dirs
+  (run 8's are in results/kaggle/2026-12-13/outputs), search 2 (cf_inv configs carry fold_sha256), report,
+  cut = lowest score with <= 0.01 flipped noise events per light curve.
 - Prior work to stay clear of: ExoMiner++ (arXiv:2502.09790), ExoMiner++ 2.0 (arXiv:2601.14877),
   Salinas et al. transformer without phase folding (arXiv:2502.07542), Planet Hunters TESS
   (arXiv:2011.13944). Our niche must be narrower: a stellar population and/or the newest sectors.

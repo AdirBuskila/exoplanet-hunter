@@ -233,3 +233,18 @@ Format: date, decision, alternatives, why (with numbers), what to review.
 - **To review:** be able to explain why a significant second dip of a DIFFERENT depth suggests an eclipsing binary,
   why stacking epochs is more robust than "any epoch", and why timing errors grow with the number of orbits. The
   duo check mainly narrows the possible periods (useful for follow-up observers); it rarely rejects.
+
+## 2026-12-13 (chat, ~23:00): run 8 result and the noise-test choice
+- **Result:** flipped negatives (p_neg_invert 0.25) cut flipped false alarms from 9.8% to 2.3% at the 1% threshold
+  (5.2% -> 0.8% at 0.1%), every seed better; findable recall 0.912 -> 0.907. Numbers in
+  `results/flipped_noise_2026-12-13.md`.
+- **Rule outcome:** borderline FAIL on the flipped rate (2.3% > 2%), recall PASS. Literally the rule gives option (b).
+- **Decision (Adir, asked in chat):** option (c) anyway. Claude recommended it: a 4x fix without a recall cost, and
+  the remaining ~2x excess makes the flipped noise test pessimistic (safe), not wrong. Alternatives offered: (b) as
+  the rule says; one more trial at p_neg_invert 0.5 (~2 GPU h, a day later).
+- **Next:** run 9a (6 models, ~4 GPU h) queued now, then 9b (6 models), sync with the 15 cf_inv models, search 2,
+  cut = lowest score with <= 0.01 flipped noise events per light curve.
+- **Also:** run 8 was measured in parallel by a chat session (commit 82a06b3: same numbers, the `from_dict` fix for
+  the `fold_sha256` record, `results/inverted_window_fpr_run8_2026-12-13.csv`), which left this choice to Adir.
+- **To review:** why a remaining 2x excess is acceptable (it only makes our false-alarm estimate too high), and that
+  the 2% line was set before the data, so crossing it was a conscious choice.
