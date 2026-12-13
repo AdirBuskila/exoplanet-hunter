@@ -185,6 +185,15 @@ def _load_kaggle_run(monkeypatch, tmp_path):
     monkeypatch.setattr(mod, "KAGGLE_RESULTS", tmp_path / "kaggle")
     monkeypatch.setattr(mod, "append_log", lambda row: rows.append(row))
     monkeypatch.setattr(mod.time, "sleep", lambda s: None)
+    # AI-assisted (Claude), 13 Dec: the pushed-job marker lives in results/kaggle; without this the test cleared
+    # the REAL marker of a job queued on Kaggle (found the same day). Keep it in tmp_path.
+    marker = tmp_path / "pushed_job.json"
+    from transit_hunter import kaggle_ops as ko
+    monkeypatch.setattr(mod, "clear_push_marker", lambda: ko.clear_push_marker(marker))
+    monkeypatch.setattr(mod, "write_push_marker", lambda t, fp: ko.write_push_marker(t, fp, marker))
+    monkeypatch.setattr(mod, "read_push_marker", lambda: ko.read_push_marker(marker))
+    monkeypatch.setattr(mod, "hold_lock", lambda: (lambda: None))
+    monkeypatch.setattr(mod, "lock_held", lambda: False)
     rows = []
     return mod, rows
 
