@@ -79,3 +79,14 @@ def test_training_records_fold_table_hash(lc_files, tmp_path):
              crossfit_fold=0), lc_files[0].parent, cat, out, log=lambda *_: None)
     conf = json.loads((out / "config.json").read_text())
     assert conf["fold_sha256"] == file_sha256(cat / FOLD_CSV_NAME)
+
+
+# AI-assisted (Claude), 13 Dec: a saved config.json (with the fold-table record) reads back
+def test_from_dict_reads_saved_config_with_records():
+    from dataclasses import asdict
+
+    from transit_hunter.train import TrainConfig
+    tc = TrainConfig()
+    assert TrainConfig.from_dict(asdict(tc) | {"fold_sha256": "abc"}) == tc
+    with pytest.raises(ValueError):
+        TrainConfig.from_dict(asdict(tc) | {"not_a_setting": 1})

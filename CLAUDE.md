@@ -155,6 +155,11 @@ confirmation needs follow-up by other teams.
   detrend for both; 1.1% of injected planets flagged, 4/48 EB dips caught) and `duo_aliases` -> `duo_no_period` +
   `duo_*` columns (periods P = gap/n >= 1 d that survive all sectors; predicted epochs stacked, timing window grows
   with orbits; true period lost for 1.3% of 392 known-planet pairs). Run 8 was running on Kaggle (started ~20:50).
+- 13 Dec ~23:00 (chat): run 8 back (2.1 GPU h). Flipped false alarms 9.8% -> 2.3% at the 1% threshold (0.8% at
+  0.1%), findable R@1% 0.912 -> 0.907. Missed the rule's 2% line narrowly; Adir chose option (c) anyway. Run 9a
+  queued (cf_inv_f{1-4}_s0, cf_inv_f{1,2}_s1, ~4 GPU h); next 9b = cf_inv_f{3,4}_s1 + cf_inv_f{1-4}_s2 (same
+  settings), then `kaggle_sync_data.py --models` with all 15 cf_inv dirs (run 8 in results/kaggle/2026-12-13/outputs),
+  search 2 (job.yaml fold_sha256 not needed: cf_inv configs carry it), report, cut = <= 0.01 flipped events / LC.
 - Prior work to stay clear of: ExoMiner++ (arXiv:2502.09790), ExoMiner++ 2.0 (arXiv:2601.14877),
   Salinas et al. transformer without phase folding (arXiv:2502.07542), Planet Hunters TESS
   (arXiv:2011.13944). Our niche must be narrower: a stellar population and/or the newest sectors.

@@ -53,11 +53,17 @@ class TrainConfig:
 
     @classmethod
     def from_dict(cls, d: dict) -> "TrainConfig":
+        # AI-assisted (Claude), 13 Dec: config.json also holds records written BY training (fold_sha256), not
+        # settings; skip them so a saved config can be read back (scripts/12 crashed on run 8's models)
+        d = {k: v for k, v in d.items() if k not in RECORD_KEYS}
         names = {f.name for f in fields(cls)}
         unknown = set(d) - names
         if unknown:
             raise ValueError(f"unknown train settings: {sorted(unknown)}")
         return cls(**d)
+
+
+RECORD_KEYS = frozenset({"fold_sha256"})   # written into config.json by training, not settings
 
 
 def pipeline_config(tc: TrainConfig) -> PipelineConfig:
