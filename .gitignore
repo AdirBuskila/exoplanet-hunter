@@ -24,5 +24,5 @@ dist/
 results/candidates/
 
 # Proposal with the student ID: kept out of the public repo
-proposal.docx
-proposal.pdf
+proposal*.docx
+proposal*.pdf

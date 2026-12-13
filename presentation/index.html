@@ -660,6 +660,9 @@
       if (ph > 0.6) { g.fillStyle = "#ffcf7f"; g.fillText("…and no second dip", lc.x1 - 270, lc.y + 60); }
     }
     if (still) { draw(period * 0.999); return; }
+    // AI-assisted (Claude), 13 Dec: ?t=<ms> freezes the animation at that moment (README screenshots)
+    const freeze = new URLSearchParams(location.search).get("t");
+    if (freeze !== null) { draw(Number(freeze)); return; }
     const t0 = performance.now();
     draw(0);
     // only animate while this slide is on screen (two hero slides would otherwise both run all the time)

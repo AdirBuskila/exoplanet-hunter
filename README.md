@@ -1,5 +1,7 @@
 # Single-Transit Exoplanet Hunter
 
+![One dip, no repeat: a planet crossing a red M-dwarf star once, and the dip it leaves in the light curve](docs/img/deck/01-title.jpg)
+
 Deep Learning course final project (HIT 60311) — Adir Buskila.
 
 A neural network that searches TESS light curves for planets seen crossing their star only once.
@@ -7,6 +9,19 @@ Standard planet searches need repeating dips, so long-period planets are often m
 
 > **AI use.** The infrastructure code in this repository was written with Claude (Anthropic) and is
 > marked `# AI-assisted (Claude)` at the top of each file. See `docs/AI_USAGE.md`.
+
+## The idea in five slides
+From the proposal deck in [`presentation/`](presentation/): reveal.js with WebGL graphics. Run `presentation/present.cmd` to show it, or open [`presentation/deck.pdf`](presentation/deck.pdf).
+The numbers are from the proposal (25 Nov 2026); newer results are in [`results/`](results/).
+
+| | |
+|---|---|
+| ![Standard pipelines fold on the period; a planet with one dip has no period to fold](docs/img/deck/02-the-gap.jpg) | ![Real noise, fake planets: transits injected into real light curves](docs/img/deck/03-injection.jpg) |
+| **The gap.** Searches stack repeating dips; one dip has nothing to stack. | **Training data.** Synthetic transits in real TESS noise, sized to each star. |
+| ![A CNN sees the dip, a transformer sees the window, a physics decoder explains it](docs/img/deck/04-architecture.jpg) | ![The box filter finds the obvious ones; mid-strength dips are the gap](docs/img/deck/05-baseline.jpg) |
+| **The model.** CNN for the dip's shape, transformer for context, physics head for the fit. | **The bar to beat.** The classic box search finds 11% of dips at signal-to-noise 10-15. |
+| ![The most convincing fake single dip: a binary star](docs/img/deck/06-binary-stars.jpg) | |
+| **The main false positive.** Eclipsing binary stars, and how the screen catches them. | |
 
 ## Layout
 ```
