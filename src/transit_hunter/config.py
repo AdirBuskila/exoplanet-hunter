@@ -48,6 +48,10 @@ class PipelineConfig:
     p_flare: float = 0.3               # windows that get synthetic flares (labelled: no transit from them)
     p_spot: float = 0.3                # windows that get synthetic spot modulation
     p_flip: float = 0.5                # time reversal (skipped when a synthetic flare was added)
+    # AI-assisted (Claude), 13 Dec: fraction of the NON-injected training windows whose light curve is flipped
+    # upside down (as the search's false-alarm test does), labelled 'no transit'. 0 = off (all models up to
+    # run 7b); > 0 teaches the detector that flipped bumps/ramps are noise (option (c) of the 10 Dec noise test).
+    p_neg_invert: float = 0.0
 
     @property
     def cadence_days(self) -> float:

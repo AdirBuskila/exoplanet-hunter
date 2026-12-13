@@ -121,9 +121,11 @@ class InjectionDataset(Dataset):
     """
 
     def __init__(self, paths, cfg: PipelineConfig | None = None, toi_table=None, deterministic: bool = False,
-                 seed: int = 0, p_inject: float | None = None, star_table=None, augment: bool = False):
+                 seed: int = 0, p_inject: float | None = None, star_table=None, augment: bool = False,
+                 invert_all: bool = False):
         self.cfg = cfg or PipelineConfig()
         self.augment = augment          # synthetic flares/spots + time reversal (training only)
+        self.invert_all = invert_all    # AI-assisted (Claude), 13 Dec: every window flipped upside down (eval only)
         self.snr_floor = 0.0            # SNR curriculum: set by the training loop each epoch
         self.paths = [Path(p) for p in paths]
         self.deterministic = deterministic
@@ -237,6 +239,12 @@ class InjectionDataset(Dataset):
                     spots = random_spots(rng, t, noise)
                 if rng.random() < cfg.p_flare:
                     flares = random_flares(rng, t, noise)
+        # AI-assisted (Claude), 13 Dec: flipped light curves as labelled negatives (training) or as the eval set
+        # of the false-alarm test (invert_all). Flipped around the context's median, like search.invert does for
+        # a whole light curve. The draw happens only when p_neg_invert > 0, so older configs see the same windows.
+        if p is None and (self.invert_all or (self.augment and cfg.p_neg_invert > 0
+                                              and rng.random() < cfg.p_neg_invert)):
+            f = 2.0 * np.nanmedian(f) - f
 
         def measure(p):
             rel, x, sigma, mask = self._render(t, f, p, spots, flares, lo, hi)

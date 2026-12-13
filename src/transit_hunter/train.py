@@ -113,6 +113,20 @@ def eval_datasets(splits, cfg: PipelineConfig, star_table, toi):
     return val_ds, test_ds, flare_ds
 
 
+def inverted_dataset(splits, cfg: PipelineConfig, star_table, toi):
+    """AI-assisted (Claude), 13 Dec: test-split windows flipped upside down, no transits (the search's
+    false-alarm test, per window). A detector that treats noise symmetrically flags ~1% of them at the
+    1%-FPR threshold of upright noise windows."""
+    return InjectionDataset(splits["test"], cfg, seed=654, toi_table=toi, star_table=star_table,
+                            deterministic=True, p_inject=0.0, invert_all=True)
+
+
+def inverted_fpr(inv_logits: np.ndarray, test_logits: np.ndarray, test_y: np.ndarray) -> float:
+    """Fraction of flipped noise windows above the 1%-FPR threshold of the upright test noise windows."""
+    thr = np.quantile(test_logits[test_y < 0.5], 0.99)
+    return float((inv_logits > thr).mean())
+
+
 def val_subset(n: int, k: int, seed: int) -> np.ndarray:
     return np.random.default_rng(seed).choice(n, min(k, n), replace=False)
 
@@ -247,6 +261,8 @@ def run(config: dict, lc_dir=LC_DIR, catalog_dir=CATALOG_DIR, out_dir="results/t
     temp = fit_temperature(val_pred["logit"], val_pred["y"])
     test_pred = predict(model, DataLoader(test_ds, shuffle=False, **loader_kw), dev, tc.amp)
     flare_pred = predict(model, DataLoader(flare_ds, shuffle=False, **loader_kw), dev, tc.amp)
+    inv_ds = inverted_dataset(splits, cfg, star_table, toi)
+    inv_pred = predict(model, DataLoader(inv_ds, shuffle=False, **loader_kw), dev, tc.amp)
     thr = np.quantile(test_pred["logit"][test_pred["y"] < 0.5], 0.99)   # the 1%-FPR threshold on test
     metrics = dict(
         model=tc.model, n_params=n_params(model), best_epoch=best_epoch, epochs_run=len(history),
@@ -254,6 +270,8 @@ def run(config: dict, lc_dir=LC_DIR, catalog_dir=CATALOG_DIR, out_dir="results/t
         test_ece_before_temperature=ece(1 / (1 + np.exp(-test_pred["logit"])), test_pred["y"]),
         flare_windows_false_positive_rate=float((flare_pred["logit"] > thr).mean()),
         n_flare_windows=int(len(flare_pred["logit"])),
+        inverted_windows_false_positive_rate=inverted_fpr(inv_pred["logit"], test_pred["logit"], test_pred["y"]),
+        n_inverted_windows=int(len(inv_pred["logit"])),
         hours=(time.time() - t_start) / 3600,
     )
     (out / "metrics.json").write_text(json.dumps(metrics, indent=1, default=float))
@@ -264,7 +282,8 @@ def run(config: dict, lc_dir=LC_DIR, catalog_dir=CATALOG_DIR, out_dir="results/t
     t = metrics["test"]
     log(f"TEST  AUC {t['roc_auc']:.3f}  R@1% {t['recall_at_1pct_fpr']:.3f}  findable AUC {t['roc_auc_findable']:.3f} "
         f"R@1% {t['recall_at_1pct_fpr_findable']:.3f}  ECE {t['ece']:.3f} (T={temp:.2f})  "
-        f"flare-window FPR {metrics['flare_windows_false_positive_rate']:.3f}")
+        f"flare-window FPR {metrics['flare_windows_false_positive_rate']:.3f}  "
+        f"inverted-window FPR {metrics['inverted_windows_false_positive_rate']:.3f}")
     return metrics
 
 

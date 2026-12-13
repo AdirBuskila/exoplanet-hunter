@@ -178,12 +178,8 @@ def test_finished_summary_needs_this_run_and_a_finish_time():
 
 
 def _load_kaggle_run(monkeypatch, tmp_path):
-    import importlib.util
-    import pathlib
-    path = pathlib.Path(__file__).resolve().parents[1] / "scripts" / "kaggle_run.py"
-    spec = importlib.util.spec_from_file_location("kaggle_run_under_test", path)
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
+    from conftest import load_script   # AI-assisted (Claude), 9 Dec: skips where scripts/ is not shipped
+    mod = load_script("kaggle_run.py", "kaggle_run_under_test")
     monkeypatch.setattr(mod, "POLL_S", 0)
     monkeypatch.setattr(mod, "SUMMARY_CHECK_EVERY", 2)
     monkeypatch.setattr(mod, "KAGGLE_RESULTS", tmp_path / "kaggle")
@@ -244,3 +240,21 @@ def test_attached_job_is_newer_than_the_last_collected_run():
     assert attached_job_since(log, datetime(2026, 12, 7, 12, tzinfo=UTC)) == datetime(2026, 12, 6, 10, 46, 24, tzinfo=UTC)
     now = datetime(2026, 12, 7, 12, tzinfo=UTC)
     assert attached_job_since(_log([]), now) == now
+
+
+def test_job_that_ran_after_a_queue_timeout_is_collected_not_pushed_again(monkeypatch, tmp_path):
+    # AI-assisted (Claude), 9 Dec: search 1 was logged as queue_timeout (pushed 8 Dec 07:08), then ran at 16:43
+    # while nobody watched. Its finished summary must be found, so the next call collects instead of pushing.
+    mod, _ = _load_kaggle_run(monkeypatch, tmp_path)
+    log = _log([["2026-12-08T07:08:50+00:00", "2026-12-08T11:09:23+00:00", 0.0, "queue_timeout", "f"]])
+    summ = {"job": "search", "started": "2026-12-08 16:43:11 UTC", "finished": "2026-12-08 16:44:53 UTC"}
+    now = datetime(2026, 12, 9, 9, tzinfo=UTC)
+    assert mod.finished_after_queue_timeout(_StuckQueueApi(summ), "u/k", log, now) == \
+        datetime(2026, 12, 8, 7, 8, 50, tzinfo=UTC)
+    # not finished yet (no "finished"), an older run's summary, or a last row that is not a queue timeout: push
+    running = {k: v for k, v in summ.items() if k != "finished"}
+    assert mod.finished_after_queue_timeout(_StuckQueueApi(running), "u/k", log, now) is None
+    old = {**summ, "started": "2026-12-07 10:00:00 UTC"}
+    assert mod.finished_after_queue_timeout(_StuckQueueApi(old), "u/k", log, now) is None
+    done = _log([["2026-12-08T07:08:50+00:00", "2026-12-09T09:15:00+00:00", 0.1, "job_error", "f"]])
+    assert mod.finished_after_queue_timeout(_StuckQueueApi(summ), "u/k", done, now) is None

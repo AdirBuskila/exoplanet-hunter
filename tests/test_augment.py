@@ -62,3 +62,41 @@ def test_spots_and_flares_stay_physical_on_very_noisy_stars():
         s = random_spots(rng, t, noise=0.25)
         assert s.min() > 0.85 and s.max() < 1.15
         assert random_flares(rng, t, noise=0.25).max() <= 1.0 + 1e-9
+
+
+# AI-assisted (Claude), 13 Dec: flipped light curves as training negatives and as the per-window false-alarm test.
+def test_invert_all_turns_a_dip_into_a_bump(make_lc_file):
+    path = make_lc_file(11, depth=0.02)
+    cfg = PipelineConfig(p_inject=0.0)
+    up = [InjectionDataset([path], cfg, seed=1, deterministic=True).get_numpy(i) for i in range(3)]
+    inv = [InjectionDataset([path], cfg, seed=1, deterministic=True, invert_all=True).get_numpy(i) for i in range(3)]
+    for a, b in zip(up, inv):
+        assert b["y"] == 0 and b["mask"].sum() == 0
+        ok = np.isfinite(a["x"]) & np.isfinite(b["x"])
+        assert np.corrcoef(a["x"][ok], b["x"][ok])[0, 1] < -0.9
+    assert min(a["x"].min() for a in up) < -5 and max(b["x"].max() for b in inv) > 5   # the dip is now a bump
+
+
+def test_neg_invert_never_touches_injected_windows(lc_files):
+    base = PipelineConfig(p_inject=1.0, p_flare=0.0, p_spot=0.0)
+    a = InjectionDataset(lc_files, base, seed=8, augment=True).get_numpy(0)
+    b = InjectionDataset(lc_files, PipelineConfig(p_inject=1.0, p_flare=0.0, p_spot=0.0, p_neg_invert=1.0),
+                         seed=8, augment=True).get_numpy(0)
+    assert np.array_equal(a["x"], b["x"], equal_nan=True) and a["y"] == b["y"] == 1
+
+
+def test_neg_invert_matches_the_eval_flip(lc_files):
+    cfg = PipelineConfig(p_inject=0.0, p_flare=0.0, p_spot=0.0, p_flip=0.0, p_neg_invert=1.0)
+    for i in range(4):
+        a = InjectionDataset(lc_files, cfg, seed=9, deterministic=True, augment=True).get_numpy(i)
+        b = InjectionDataset(lc_files, cfg, seed=9, deterministic=True, invert_all=True).get_numpy(i)
+        assert np.allclose(a["x"], b["x"], equal_nan=True) and a["y"] == 0
+
+
+def test_inverted_fpr():
+    from transit_hunter.train import inverted_fpr
+    rng = np.random.default_rng(0)
+    test = rng.normal(size=10000)
+    y = np.zeros(10000)
+    assert abs(inverted_fpr(rng.normal(size=10000), test, y) - 0.01) < 0.004   # same noise -> ~1%
+    assert inverted_fpr(rng.normal(size=10000) + 3, test, y) > 0.4             # flipped noise looks like transits

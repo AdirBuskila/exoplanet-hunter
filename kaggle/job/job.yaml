@@ -1,17 +1,40 @@
 # What the daily Kaggle GPU run does. Changing this file makes the next daily run push a new job.
 # jobs: smoke (GPU check + tests + timing); train (runs: list, see src/transit_hunter/train.py TrainConfig);
 # search (whole-sector search, src/transit_hunter/search.py run_search).
-# Earlier runs (1-6b, 29 Nov - 4 Dec): results/model_results_2026-11-29.md.
-# Runs 7 + 7b (5-6 Dec): the 15 cross-fit models cf_f{fold}_s{seed}, results/kaggle/2026-12-06/run7{,b}/outputs.
-# Search 1 (6 Dec): slide the 15 models over every light curve (design:
-# docs/superpowers/specs/2026-12-05-sector-search-design.md). Three passes: real, inverted (flipped upside down
-# after cleaning; counts false alarms) and injected (one fake transit per light curve; measures recovery).
-# Each clean star is scored only by its own fold's 3 models; deep-dip / known stars by all 15.
-# The models come in the dataset (kaggle_sync_data.py --models ...). They predate the fold-table record in
-# config.json, so the fold table's sha256 is given here; the search refuses any other table.
-# GPU time unknown before the first run (guess 2-3 h); the limit leaves room. Budget this week: 10.2 of 25 h used.
-# Search 1 failed on 6 Dec after 1 s (Kaggle attached the previous dataset version); pushed again 7 Dec by the
-# daily task, unchanged.
-job: search
-time_limit_h: 5
-fold_sha256: 9df074d19c1ab4cc824a5a5eb85aa51e28039f015603d3703a24087b85011e9b
+# Earlier runs (1-6b, 29 Nov - 4 Dec): results/model_results_2026-11-29.md. Runs 7 + 7b (5-6 Dec): the 15 cross-fit
+# models cf_f{fold}_s{seed}. Search 1 (pushed 6-9 Dec, ran 9 Dec, 0.5 GPU h): results/search_2026-12-09.md.
+#
+# Run 8 (13 Dec, daily task): a SMALL trial of noise-test option (c), "flipped light curves as negatives".
+# Why: search 1 found 18x more confident events on flipped light curves than on real ones, so its false-alarm
+# test is useless as it stands. Per window (scripts/12_inverted_window_fpr.py, results/inverted_window_fpr_2026-12-13.csv)
+# the current models pass ~9% of flipped noise windows at the threshold that passes 1% of upright ones.
+# Question: does teaching the model that flipped windows are noise (p_neg_invert 0.25 = a quarter of the
+# non-injected training windows are flipped, ~12.5% of all windows) bring that back to ~1% WITHOUT losing
+# recall? Same settings as cf_f0_s{0,1,2} (fold 0 held out), only p_neg_invert differs, so the 3 vs 3 comparison
+# is paired by seed. metrics.json now also carries inverted_windows_false_positive_rate.
+# Expected GPU: 3 x ~0.65 h = ~2 h (0.6 h training budget each + data loading + evaluation). Not a decision for
+# the final models: Adir picks the noise test; this gives him the numbers for option (c).
+job: train
+time_limit_h: 3
+runs:
+  - name: cf_inv_f0_s0
+    model_kw: {detach_locator: true}
+    pipeline: {max_nan_frac: 0.25, p_neg_invert: 0.25}
+    crossfit_fold: 0
+    epochs: 30
+    time_budget_h: 0.6
+    seed: 0
+  - name: cf_inv_f0_s1
+    model_kw: {detach_locator: true}
+    pipeline: {max_nan_frac: 0.25, p_neg_invert: 0.25}
+    crossfit_fold: 0
+    epochs: 30
+    time_budget_h: 0.6
+    seed: 1
+  - name: cf_inv_f0_s2
+    model_kw: {detach_locator: true}
+    pipeline: {max_nan_frac: 0.25, p_neg_invert: 0.25}
+    crossfit_fold: 0
+    epochs: 30
+    time_budget_h: 0.6
+    seed: 2

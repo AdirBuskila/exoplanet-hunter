@@ -1,5 +1,4 @@
 # AI-assisted (Claude), 7 Dec: the daily progress image (scripts/progress_image.py).
-import importlib.util
 from pathlib import Path
 
 import pytest
@@ -8,10 +7,10 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def _mod():
-    spec = importlib.util.spec_from_file_location("progress_image", ROOT / "scripts" / "progress_image.py")
-    m = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(m)
-    return m
+    from conftest import load_script   # AI-assisted (Claude), 9 Dec: skips where scripts/ is not shipped
+    if not (ROOT / "docs" / "progress.yaml").exists():
+        pytest.skip("docs/progress.yaml is not shipped here")
+    return load_script("progress_image.py")
 
 
 def test_project_road_map_draws_a_png(tmp_path):
