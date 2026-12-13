@@ -164,6 +164,13 @@ confirmation needs follow-up by other teams.
   cf_inv_f{3,4}_s1 + cf_inv_f{1-4}_s2 (same settings), then `kaggle_sync_data.py --models` with all 15 cf_inv dirs
   (run 8's are in results/kaggle/2026-12-13/outputs), search 2 (cf_inv configs carry fold_sha256), report,
   cut = lowest score with <= 0.01 flipped noise events per light curve.
+- 14 Dec 01:30 (daily task): run 9a training on Kaggle (pushed 13 Dec 21:13 UTC); run 9b (cf_inv_f{3,4}_s1,
+  cf_inv_f{1-4}_s2) already written into job.yaml, pushed by the first run after 9a is collected. New vetting step:
+  nearby-star (blend) check, `neighbours.py` + `scripts/13_neighbour_check.py` (TIC neighbours via MAST, cache
+  `results/candidates/tic_neighbours.csv`; needed eclipse depth D = depth / flux ratio). Informational, NOT a flag: a
+  neighbour could make 95% of known-planet transits (shallow) vs 67% of EB dips; only 1 of the 18 EB dips missed by
+  the other checks could be a 2-px blend, so missed EBs are mostly on-target (`results/neighbours_known_2026-12-14.md`).
+  Still to build: odd/even for duos, centroid (target pixel files), ExoFOP cross-match, TRICERATOPS.
 - Prior work to stay clear of: ExoMiner++ (arXiv:2502.09790), ExoMiner++ 2.0 (arXiv:2601.14877),
   Salinas et al. transformer without phase folding (arXiv:2502.07542), Planet Hunters TESS
   (arXiv:2011.13944). Our niche must be narrower: a stellar population and/or the newest sectors.

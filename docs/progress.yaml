@@ -19,7 +19,7 @@ stages:
     detail: All 17,284 light curves done in 31 GPU minutes
     status: done
   - title: Check the dips it finds
-    detail: Flipped-noise fix works (4x); training 12 more models
+    detail: 6 of 12 new models training; blend check built
     status: now
   - title: Submit candidates, notebook, video
     detail: Course deadline 14 Feb 2027

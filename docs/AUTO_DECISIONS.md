@@ -248,3 +248,34 @@ Format: date, decision, alternatives, why (with numbers), what to review.
   the `fold_sha256` record, `results/inverted_window_fpr_run8_2026-12-13.csv`), which left this choice to Adir.
 - **To review:** why a remaining 2x excess is acceptable (it only makes our false-alarm estimate too high), and that
   the 2% line was set before the data, so crossing it was a conscious choice.
+
+## 2026-12-14 (daily task, run 01:30): queue run 9b while run 9a still trains
+- **Decision:** write run 9b (the last 6 cf_inv models: cf_inv_f{3,4}_s1, cf_inv_f{1-4}_s2, same settings) into
+  `kaggle/job/job.yaml` now, so the first run after run 9a is collected pushes it at once.
+- **Alternatives:** wait until 9a's results are in and check them first (costs up to 4 h of idle GPU).
+- **Why:** the 9b settings were fixed by Adir's choice of (c) on 13 Dec and do not depend on 9a's numbers; the
+  watcher never pushes over a running job, and the 9a watcher keeps the job it pushed in memory. GPU this week
+  after 9a + 9b: ~10 of 25 h.
+- **To review:** nothing to decide; if 9a shows a problem (e.g. recall < 0.90), 9b should be stopped before search 2.
+
+## 2026-12-14 (daily task, run 01:30): nearby-star (blend) check is information, not a rejection flag
+- **Built:** `src/transit_hunter/neighbours.py` + `scripts/13_neighbour_check.py`. For each event: TIC neighbours
+  (MAST, cached privately) within N TESS pixels; a neighbour could have made a dip of depth d only if it dimmed by
+  D = d / (its flux / target flux) <= 1 (SPOC light curves are already corrected for the neighbours' light, so the
+  measured depth is relative to the target alone). 5 tests.
+- **Control result** (`results/neighbours_known_2026-12-14.md`, same real events as the 13 Dec vetting control):
+  at 3 px and D <= 1, a neighbour COULD be the source for 95% of known-planet transits, 67% of eclipsing-binary dips
+  and 99% of TFOPWG false positives. Planets are shallow (median 0.32%) and EB dips deep (6%), so shallow dips can
+  almost always be blamed on some faint star.
+- **Decision:** do not add it as a rejection flag (it would throw away 95% of real planets); keep its columns
+  (`nb_n_possible`, `nb_best_needed_depth`, ...) for the candidate list: "no possible neighbour" = the dip is on the
+  target star; "possible" = needs the centroid test or follow-up imaging.
+- **Finding that changes the plan:** of the 18 EB dips that passed all our other checks, only 1 (6%) could come from a
+  neighbour within 2 px at D <= 0.5 (median needed eclipse depth 77%). So the 9 Dec guess "the missed EBs are
+  probably blends" is mostly wrong: they are mostly on the target star (grazing or similar-size companions). The
+  centroid test (pixel data) is still needed for real candidates but will not catch most of these; EB catalogues
+  (already used: `is_eb`) and odd/even + secondary checks matter more.
+- **Alternatives:** Gaia DR3 directly (TIC v8 is built on Gaia DR2 and already gives TESS magnitudes, so no colour
+  conversion is needed); a flag at a stricter setting (1 px, D <= 0.5) - still 30% of planets would be lost.
+- **To review:** be able to explain D = depth / flux ratio, why the test can only rule neighbours out, and why the
+  planet share is higher than the EB share (depth, not nature).
