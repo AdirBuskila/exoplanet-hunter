@@ -210,3 +210,26 @@ Format: date, decision, alternatives, why (with numbers), what to review.
   submissions; candidate IDs never in the public repo; 25 GPU-h weekly cap.
 - **To review:** Adir no longer reviews PRs before they land; he should skim the daily email and this log, and can
   revert any merge. Be able to explain why the waiting, not the GPU, set the pace.
+
+## 2026-12-13 (daily task, run 21:30): two more vetting checks while run 8 trains
+- **Decision:** build the next vetting step from the plan, the checks that need only light curves we already have:
+  (1) `secondary_dip`: the strongest OTHER dip of the event's length in the light curve; flagged when it is
+  >= 10 sigma (red-noise errors) and its depth differs from the event's by > 3 sigma (eclipsing binary: primary +
+  secondary eclipse). (2) `duo_aliases` / `duo_no_period`: for a star with two real dips a gap G apart, which periods
+  P = G/n (P >= 1 d) survive all our sectors of that star; flagged when none does.
+- **Alternatives:** centroid / Gaia neighbours (catch more blends, but need target pixel files or Gaia queries:
+  next); waiting for run 8 doing nothing (GPU-bound, ~2 h).
+- **Evidence and calibration (each fix found by a control, not assumed):**
+  * secondary_dip at 7 sigma wrongly flagged 7.5% of 2,000 injected planets (noise peaks; the maximum over a whole
+    light curve) and the event/second-dip depths came from two different detrends (biased). Fixed: both depths on
+    the same running-median detrend, threshold 10 sigma -> 1.1% of injected planets flagged, catches 4 of 48
+    eclipsing-binary dips. Modest gain, small cost.
+  * duo period test, first version ruled out the TRUE period for 82% of 392 consecutive-transit pairs of known
+    planets. Two causes found: timing (dip times uncertain by minutes -> predicted times off by hours after many
+    orbits; now a window that grows with the number of orbits, 10 min per dip) and one bad epoch deciding alone
+    (gap edges; now all predicted epochs are stacked, and the stack must be below half the depth AND 3 sigma
+    shallower). After the fixes: true period lost for 1.3% of pairs (0% for planets with median transit SNR >= 7).
+  * Final control numbers: `results/vetting_injection_2026-12-13.md`, `results/vetting_known_2026-12-13.md`.
+- **To review:** be able to explain why a significant second dip of a DIFFERENT depth suggests an eclipsing binary,
+  why stacking epochs is more robust than "any epoch", and why timing errors grow with the number of orbits. The
+  duo check mainly narrows the possible periods (useful for follow-up observers); it rarely rejects.

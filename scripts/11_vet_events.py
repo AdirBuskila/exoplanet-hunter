@@ -39,11 +39,11 @@ from transit_hunter.inject import star_density
 from transit_hunter.preprocess import detrend, normalize
 from transit_hunter.search import inject_full, window_starts
 from transit_hunter.targets import clean_paths, load_targets
-from transit_hunter.vetting import VetThresholds, duo_depth_flags, flags_for, vet_event
+from transit_hunter.vetting import VetThresholds, duo_aliases, duo_depth_flags, flags_for, vet_event
 
 SNR_BINS = (7, 10, 15, 25, 50, np.inf)
 FLAGS = ("vanishes_local_detrend", "too_big_for_planet", "too_long_for_star", "v_shaped", "flux_step",
-         "asymmetric", "not_vettable")
+         "asymmetric", "secondary_dip", "duo_no_period", "not_vettable")   # secondary_dip: AI-assisted (Claude), 13 Dec
 KNOWN_GROUPS = {"planet": ("CP", "KP"), "false_positive": ("FP", "FA"), "candidate": ("PC", "APC")}
 
 
@@ -81,16 +81,57 @@ def vet_events(events: pd.DataFrame, stars: pd.DataFrame, cfg: PipelineConfig, l
     out["duo_depth_sigma"] = np.nan
     if duo and real.any():
         out.loc[real, "duo_depth_sigma"] = duo_depth_flags(red_noise_errors(out[real]))
+    for c in DUO_COLS:   # AI-assisted (Claude), 13 Dec: periods the two dips of a duo still allow
+        out[c] = np.nan
+    if duo and real.any():
+        out.loc[real, list(DUO_COLS)] = duo_alias_table(out[real], cfg, lc_dir)
     flags = []
-    for r, s in zip(rows, out["duo_depth_sigma"]):
+    for r, s, nt, na in zip(rows, out["duo_depth_sigma"], out["duo_n_tested"], out["duo_n_allowed"]):
         f = flags_for({**dict(local_depth=np.nan, local_snr=np.nan, fit_depth=np.nan, fit_ok=False,
                               radius_earth=np.nan, min_period_d=np.nan, fit_shape=np.nan, step=np.nan,
-                              step_sigma=np.nan, asym=np.nan, asym_sigma=np.nan), **r}, th)
+                              step_sigma=np.nan, asym=np.nan, asym_sigma=np.nan, sec_snr=np.nan,
+                              sec_vs_event_sigma=np.nan), **r}, th)
         if np.isfinite(s) and s > th.depth_mismatch_sigma:
             f.append("depth_mismatch")
+        if np.isfinite(nt) and nt > 0 and na == 0:
+            f.append("duo_no_period")
         flags.append(";".join(f))
     out["flags"] = flags
     out["passed"] = out["flags"] == ""
+    return out
+
+
+DUO_COLS = ("duo_gap_d", "duo_n_tested", "duo_n_allowed", "duo_p_min_d", "duo_p_max_d")
+
+
+def star_segments(tic: int, cfg: PipelineConfig, lc_dir: Path = LC_DIR) -> list:
+    """AI-assisted (Claude), 13 Dec: every binned light curve (sector) we have of one star, as (time, flux)."""
+    return [load_binned(p, cfg) for p in sorted(Path(lc_dir).glob(f"TIC{int(tic)}_S*_SPOC.npz"))]
+
+
+def duo_alias_table(events: pd.DataFrame, cfg: PipelineConfig, lc_dir: Path = LC_DIR) -> pd.DataFrame:
+    """AI-assisted (Claude), 13 Dec: for each event of a star with 2+ real events, pair it with its nearest
+    other event in time and ask which periods P = gap / n the star's whole data still allow
+    (vetting.duo_aliases). Returns DUO_COLS aligned with events (NaN for single-event stars)."""
+    out = pd.DataFrame(np.nan, index=events.index, columns=list(DUO_COLS))
+    for tic, g in events.groupby("tic"):
+        if len(g) < 2:
+            continue
+        segs = star_segments(int(tic), cfg, lc_dir)
+        mid = 0.5 * (g["t_start"] + g["t_end"]).to_numpy(float)
+        for i, idx in enumerate(g.index):
+            gaps = np.abs(mid - mid[i])
+            gaps[i] = np.inf
+            j = int(np.argmin(gaps))
+            a, b = sorted((i, j), key=lambda k: mid[k])
+            ra, rb = g.iloc[a], g.iloc[b]
+            dur = 0.5 * ((ra.t_end - ra.t_start) + (rb.t_end - rb.t_start))
+            if mid[b] - mid[a] < 2 * dur:   # the same dip found twice, not a duo
+                continue
+            beta = float(np.nanmax([ra.get("beta", 1.0), rb.get("beta", 1.0), 1.0]))
+            res = duo_aliases(segs, mid[a], mid[b], dur, 0.5 * (ra.local_depth + rb.local_depth),
+                              0.5 * beta * float(np.hypot(ra.local_depth_err, rb.local_depth_err)), beta)
+            out.loc[idx] = [res["gap_d"], res["n_tested"], res["n_allowed"], res["p_min_allowed"], res["p_max_allowed"]]
     return out
 
 
@@ -289,7 +330,38 @@ def known_objects_test(cfg: PipelineConfig, lc_dir: Path = LC_DIR, targets: pd.D
     return pd.concat(parts, ignore_index=True) if parts else pd.DataFrame()
 
 
-def known_objects_report(df: pd.DataFrame, date: str) -> str:
+def alias_control(planets: pd.DataFrame, toi: pd.DataFrame, cfg: PipelineConfig, lc_dir: Path = LC_DIR,
+                  th: VetThresholds = VetThresholds()) -> pd.DataFrame:
+    """AI-assisted (Claude), 13 Dec: the duo period test on REAL planets. Consecutive transits of one known
+    planet (both local SNR >= 5) are treated as a duo; the true period (TOI table) must survive. Returns one row
+    per pair: toi, gap_d, n_true (gap / true period), true_kept, n_tested, n_allowed."""
+    per = toi.drop_duplicates("toi").set_index("toi")["period"]
+    ok = planets[planets["local_snr"].astype(float) >= th.min_local_snr]
+    rows, segs = [], {}
+    for toi_id, g in ok.groupby("toi"):
+        if toi_id not in per.index or not np.isfinite(per[toi_id]) or len(g) < 2:
+            continue
+        g = g.assign(mid=0.5 * (g["t_start"] + g["t_end"])).sort_values("mid")
+        tic = int(g["tic"].iloc[0])
+        if tic not in segs:
+            segs = {tic: star_segments(tic, cfg, lc_dir)}
+        for (_, a), (_, b) in zip(g.iloc[:-1].iterrows(), g.iloc[1:].iterrows()):
+            dur = 0.5 * ((a.t_end - a.t_start) + (b.t_end - b.t_start))
+            gap = b.mid - a.mid
+            if gap < 2 * dur:
+                continue
+            n_true = max(1, int(round(gap / per[toi_id])))
+            beta = float(np.nanmax([a.get("beta", 1.0), b.get("beta", 1.0), 1.0]))
+            res = duo_aliases(segs[tic], a.mid, b.mid, dur, 0.5 * (a.local_depth + b.local_depth),
+                              0.5 * beta * float(np.hypot(a.local_depth_err, b.local_depth_err)), beta,
+                              min_period=min(1.0, 0.9 * gap / n_true))
+            kept = any(np.isclose(pp, gap / n_true, rtol=1e-6) for pp in res["periods"])
+            rows.append(dict(toi=toi_id, gap_d=gap, n_true=n_true, true_kept=kept, n_tested=res["n_tested"],
+                             n_allowed=res["n_allowed"]))
+    return pd.DataFrame(rows, columns=["toi", "gap_d", "n_true", "true_kept", "n_tested", "n_allowed"])
+
+
+def known_objects_report(df: pd.DataFrame, date: str, aliases: pd.DataFrame | None = None) -> str:
     """AI-assisted (Claude), 9 Dec: aggregate table per group (no TIC numbers: the repo is public)."""
     flags = FLAGS + ("depth_mismatch",)
     order = [g for g in ("planet", "eb", "false_positive", "candidate") if g in set(df["group"])]
@@ -321,6 +393,18 @@ def known_objects_report(df: pd.DataFrame, date: str) -> str:
             lines += ["", f"Duo depth check on pairs of consecutive transits of the same planet (both local SNR >= 5, "
                       f"red-noise errors): {pairs['mismatch'].sum()} of {len(pairs)} pairs "
                       f"({pairs['mismatch'].mean():.1%}) wrongly called inconsistent; median {pairs['sigma'].median():.1f} sigma."]
+    if aliases is not None and len(aliases):   # AI-assisted (Claude), 13 Dec
+        lines += ["", f"Duo period test on the same pairs of consecutive transits ({len(aliases)} pairs, "
+                  f"{aliases['toi'].nunique()} planets, all our sectors of each star): the true period was wrongly "
+                  f"ruled out for {(~aliases['true_kept']).sum()} ({(~aliases['true_kept']).mean():.1%}); median "
+                  f"{aliases['n_allowed'].median():.0f} of {aliases['n_tested'].median():.0f} periods P = gap/n "
+                  f"(P >= 1 d) survive; {(aliases['n_allowed'] == 0).mean():.1%} of pairs keep none (`duo_no_period`)."]
+    eb = df[df["group"] == "eb"]
+    if len(eb) and "duo_n_tested" in eb:
+        d = eb[eb["duo_n_tested"] > 0]
+        lines += ["", f"Eclipsing binaries with 2+ real dips (deepest per sector, treated as a duo): {len(d)} dips; "
+                  f"`duo_no_period` on {d['flags'].str.contains('duo_no_period', regex=False).mean():.0%} of them."
+                  if len(d) else "", ]
     lines += ["", f"Thresholds: `{VetThresholds()}`.", ""]
     return "\n".join(lines)
 
@@ -359,11 +443,13 @@ def main(argv=None):
         if not args.date:
             sys.exit("--known-objects needs --date")
         df = known_objects_test(cfg, args.lc_dir)
+        toi = load_toi_table()   # AI-assisted (Claude), 13 Dec: duo period test on real planet pairs
+        aliases = alias_control(df[df["group"] == "planet"], toi, cfg, args.lc_dir)
         priv = RESULTS_DIR / "candidates" / f"vetting_known_{args.date}.csv"   # TIC numbers: keep private
         priv.parent.mkdir(parents=True, exist_ok=True)
         df.to_csv(priv, index=False)
         md = RESULTS_DIR / f"vetting_known_{args.date}.md"
-        md.write_text(known_objects_report(df, args.date), encoding="utf-8")
+        md.write_text(known_objects_report(df, args.date, aliases), encoding="utf-8")
         print(md.read_text(encoding="utf-8"))
     if not (args.events or args.injection_test or args.known_objects):
         ap.error("give --events, --injection-test and/or --known-objects")

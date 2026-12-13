@@ -188,3 +188,58 @@ def test_known_objects_planet_passes_eb_is_flagged(tmp_path):
     assert "too_big_for_planet" in e_ev["flags"].iloc[0]
     md = mod.known_objects_report(out, "2026-12-09")
     assert "| planet | 1 | 1 | 100% |" in md and "123.01" not in md   # no TOI or TIC numbers in public output
+
+
+# AI-assisted (Claude), 13 Dec: secondary-dip check
+def test_secondary_dip_flags_eclipsing_binary_not_planet():
+    from transit_hunter.vetting import secondary_dip
+
+    t, f = lc(seed=3)
+    m = planet(t)
+    t1, t2 = event_span(m, t)
+    # single planet transit: no second dip -> no flag
+    row = vet_event(t, f * m, t1, t2, r_star=0.4, m_star=0.4)
+    assert row["sec_snr"] < 7
+    assert "secondary_dip" not in flags_for(row)
+    # same planet seen twice (a duo): second dip of the SAME depth -> significant but consistent, no flag
+    m2 = m * planet(t, t0=1016.0)
+    row = vet_event(t, f * m2, t1, t2, r_star=0.4, m_star=0.4)
+    assert row["sec_snr"] > 7 and abs(row["sec_t"] - 1016.0) < 0.1
+    assert row["sec_vs_event_sigma"] < 3
+    assert "secondary_dip" not in flags_for(row)
+    # eclipsing binary: secondary eclipse 6 days later at a third of the depth -> flagged
+    sec = 1 - (1 - planet(t, t0=1016.0)) / 3
+    row = vet_event(t, f * m * sec, t1, t2, r_star=0.4, m_star=0.4)
+    assert row["sec_snr"] > 7 and abs(row["sec_t"] - 1016.0) < 0.1
+    assert "secondary_dip" in flags_for(row)
+    # too short a light curve -> NaN, never a flag
+    out = secondary_dip(t[:50], f[:50], t[10], t[40])
+    assert np.isnan(out["sec_snr"])
+
+
+# AI-assisted (Claude), 13 Dec: duo period aliases
+def test_duo_aliases():
+    from transit_hunter.vetting import duo_aliases
+
+    t, f = lc(seed=4, days=27.0)
+    m = planet(t, t0=1004.0, period=18.0) * planet(t, t0=1022.0, period=18.0)   # two dips 18 d apart
+    t1, t2 = event_span(planet(t, t0=1004.0), t)
+    dur = t2 - t1
+    depth = float(1 - m.min()) * 0.8
+    out = duo_aliases([(t, f * m)], 1004.0, 1022.0, dur, depth, depth / 30)
+    # every P = 18/n with n >= 2 predicts an extra dip inside the light curve (e.g. 1013 for n = 2), where the
+    # data show none: only P = 18 d (n = 1) survives
+    assert out["n_tested"] == 18          # P = 18/n >= 1 day
+    assert out["n_allowed"] == 1 and out["n1_allowed"]
+    assert out["p_max_allowed"] == pytest.approx(18.0)
+    # a real 6-day planet (dips at 1004, 1010, 1016, 1022): P = 6 d survives, P = 9 d (dip at 1013) and
+    # P = 3 d (dip at 1007) do not. P = 18 d also survives: missing dips rule periods out, extra dips don't.
+    m6 = planet(t, t0=1004.0, period=6.0)
+    a, b = event_span(np.where(np.abs(t - 1004.0) < 1, m6, 1.0), t)   # its own, shorter dip
+    d6 = float(1 - m6[(t >= a) & (t <= b)].mean())
+    out6 = duo_aliases([(t, f * m6)], 1004.0, 1022.0, b - a, d6, d6 / 30)
+    assert out6["p_min_allowed"] == pytest.approx(6.0)
+    assert out6["n_allowed"] == 2 and out6["n1_allowed"]
+    # no data around -> nothing can be ruled out
+    out0 = duo_aliases([], 1004.0, 1022.0, dur, depth, depth / 30)
+    assert out0["n_allowed"] == out0["n_tested"] == 18
