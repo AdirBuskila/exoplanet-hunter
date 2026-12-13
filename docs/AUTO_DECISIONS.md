@@ -148,3 +148,32 @@ Format: date, decision, alternatives, why (with numbers), what to review.
 - **Alternatives:** run `11_vet_events.py --events` on all 17,494 events now. Not done: with the noise level
   unknown, vetting thousands of mostly-noise events says little; the noise model comes first.
 - **To review:** why flipping is a fair noise test for a box search but may not be for a learned detector.
+
+## 2026-12-13: measured the flipped-noise problem per window; queued a small trial of option (c) (daily task)
+- **Context:** no reply from Adir on the noise test since 10 Dec; no daily runs on 11-12 Dec; GPU idle since 9 Dec
+  (0 of 25 h used this week, which started Sat 12 Dec).
+- **Decision 1:** measure, per window, how differently the models treat the same noise upright and flipped
+  (`scripts/12_inverted_window_fpr.py`, `results/flipped_noise_2026-12-13.md`). Result on all 15 cross-fit
+  models (3,000 held-out noise windows each): at the threshold that passes 1% of upright noise windows,
+  **10.7% (9.1-13.0%)** of the flipped ones pass; at 0.1%, **3.4% (0.8-6.6%)**. Every model shows it. So the
+  asymmetry is in the models themselves, not in the event rules: the flipped curves overstate the real
+  false-alarm rate ~10-30x and are not a usable noise estimate for this detector as trained.
+- **Decision 2:** build option (c) as an OFF-by-default switch, `PipelineConfig.p_neg_invert` (fraction of the
+  non-injected training windows flipped upside down and labelled "no transit"), and the matching test metric
+  `inverted_windows_false_positive_rate` in `train.py` metrics.json. With p_neg_invert = 0 nothing changes
+  (no extra random draw, so older configs see identical windows; tested). 4 tests.
+- **Decision 3:** queue run 8, a SMALL trial (~2 GPU h): `cf_inv_f0_s{0,1,2}` = `cf_f0_s{0,1,2}` with
+  p_neg_invert 0.25, same seeds and held-out fold, so it is a paired 3 vs 3 comparison of flipped-window pass
+  rate and held-out findable recall. Not a choice of the final noise test: that stays Adir's call; this gives
+  numbers for option (c) at 1/5 of its cost.
+- **Alternatives:** wait for Adir (GPU idle another day, and option (c) would then start from zero); retrain all
+  15 models with flipped negatives now (~10 GPU h, commits to option (c) without his choice); option (b)
+  (time-shifted or injected-variant curves: they still contain the real dips, so they bound noise from above
+  only by counting every real event as noise, which is the real-run count: 174 events / 14,437 light curves at
+  score >= 0.9, i.e. 0.012 per light curve; recorded here as that bound).
+- **A caveat to know:** if the final models are trained with flipped negatives, the flipped search is still a
+  fair noise test only if the flipped TEST stars were never seen flipped in training. Cross-fitting already
+  guarantees that (each star is scored only by models that never trained on it).
+- **To review:** why a learned detector need not be symmetric while a box search is; what "paired comparison"
+  buys here; whether to pick (a) flipped as a conservative bound, (b) the real-event bound, or (c) retrain all
+  15 with flipped negatives, once run 8 is back.

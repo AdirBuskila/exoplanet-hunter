@@ -131,6 +131,14 @@ confirmation needs follow-up by other teams.
   (not flares, not variability; likely the models never saw flipped data). Known TOIs: 50-60% recovered for
   P > 3 d, 3-13% for P < 3 d (short transits are out of scope by design). OPEN for Adir: which noise model
   (flipped = conservative / other null / train with flipped negatives) and the vetting cut.
+- 13 Dec (daily task): the flipped-noise excess is in the models: on held-out noise windows (same data upright vs
+  flipped, `scripts/12_inverted_window_fpr.py`, `results/flipped_noise_2026-12-13.md`) 10.7% (9.1-13.0%) of flipped
+  windows pass the 1%-of-upright threshold, 3.4% at 0.1%; all 15 models. New OFF-by-default switch
+  `PipelineConfig.p_neg_invert` (flipped non-injected training windows labelled negative) + metric
+  `inverted_windows_false_positive_rate` in train.py. Run 8 (job.yaml, ~2 GPU h, pushed 13 Dec, dataset re-synced):
+  `cf_inv_f0_s{0,1,2}` = cf_f0_s* + p_neg_invert 0.25, a paired trial of option (c). Compare with
+  `12_inverted_window_fpr.py` on both sets (cf_f0 now: 9.8% / 5.2%) and findable R@1% (cf_f0: 0.912). Noise-test choice
+  is still Adir's. NOTE: the dataset no longer holds the 15 cf models; a new search needs `kaggle_sync_data.py --models`.
 - Prior work to stay clear of: ExoMiner++ (arXiv:2502.09790), ExoMiner++ 2.0 (arXiv:2601.14877),
   Salinas et al. transformer without phase folding (arXiv:2502.07542), Planet Hunters TESS
   (arXiv:2011.13944). Our niche must be narrower: a stellar population and/or the newest sectors.
