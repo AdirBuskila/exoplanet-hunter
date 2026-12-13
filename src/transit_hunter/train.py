@@ -26,6 +26,9 @@ from .metrics import dice_score, ece, fit_temperature, param_errors, window_metr
 from .model import build_model, n_params
 
 
+RECORD_KEYS = {"fold_sha256"}   # written into config.json by train(), not a setting
+
+
 @dataclass
 class TrainConfig:
     model: str = "unet"                       # unet | astronet
@@ -54,6 +57,9 @@ class TrainConfig:
     @classmethod
     def from_dict(cls, d: dict) -> "TrainConfig":
         names = {f.name for f in fields(cls)}
+        # AI-assisted (Claude), 13 Dec: config.json also holds records written after training (fold_sha256);
+        # they are not settings, so drop them when a saved config is loaded back.
+        d = {k: v for k, v in d.items() if k not in RECORD_KEYS}
         unknown = set(d) - names
         if unknown:
             raise ValueError(f"unknown train settings: {sorted(unknown)}")

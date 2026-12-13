@@ -34,9 +34,22 @@ flipped curves overstate the real false-alarm rate by roughly this factor: as bu
 estimate for this detector. (Flipping is a fair noise test for a box search, which is symmetric by construction;
 a learned detector is only symmetric if it was trained to be.)
 
-## Run 8: does training with flipped negatives fix it? (pending)
+## Run 8: does training with flipped negatives fix it? (measured 13 Dec, evening)
 
-Trial on Kaggle (13 Dec, ~2 GPU h): `cf_inv_f0_s{0,1,2}` = `cf_f0_s{0,1,2}` (same seeds, same held-out fold 0)
+Trial on Kaggle (13 Dec, 2.1 GPU h): `cf_inv_f0_s{0,1,2}` = `cf_f0_s{0,1,2}` (same seeds, same held-out fold 0)
 with `p_neg_invert: 0.25`: a quarter of the training windows without a transit are flipped upside down and
-labelled "no transit". To compare: flipped-window pass rate (table above, fold 0: 9.8% / 5.2%) and held-out
-findable recall at 1% FPR (cf_f0: 0.912 mean). Filled in when the run is back.
+labelled "no transit". Same test as above (3,000 held-out noise windows per model, upright vs flipped). Numbers:
+`results/inverted_window_fpr_run8_2026-12-13.csv`.
+
+| fold 0, mean of 3 seeds | flipped passing at 1% threshold | at 0.1% threshold | held-out findable R@1% |
+|---|---|---|---|
+| before (`cf_f0_s*`) | 9.8% | 5.2% | 0.913 |
+| with flipped negatives (`cf_inv_f0_s*`) | **2.3%** (1.6-2.8%) | **0.8%** (0.7-1.0%) | 0.907 (0.905-0.908) |
+
+The Kaggle-side metric (17,364 flipped test windows) agrees: 2.1% (1.5-2.5%).
+
+**Meaning.** Training with flipped negatives removes most of the asymmetry (4x fewer flipped false alarms at 1%,
+6-7x fewer at 0.1%) for a recall cost of 0.006, within seed noise. It is not fully symmetric yet: 2.3% vs the
+ideal 1%. Against the rule set beforehand (pass = flipped <= 2% AND recall >= 0.90) this is a narrow FAIL on the
+first part (2.3% > 2%), so the rule as written says option (b). Because the miss is small and the gain large,
+the choice is put back to Adir (13 Dec) instead of applying the rule automatically.

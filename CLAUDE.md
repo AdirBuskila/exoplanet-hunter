@@ -155,6 +155,11 @@ confirmation needs follow-up by other teams.
   detrend for both; 1.1% of injected planets flagged, 4/48 EB dips caught) and `duo_aliases` -> `duo_no_period` +
   `duo_*` columns (periods P = gap/n >= 1 d that survive all sectors; predicted epochs stacked, timing window grows
   with orbits; true period lost for 1.3% of 392 known-planet pairs). Run 8 was running on Kaggle (started ~20:50).
+- 13 Dec evening (chat): run 8 COLLECTED (2.1 GPU h). cf_inv_f0_s*: flipped pass rate 2.3% at the 1% threshold
+  (cf_f0: 9.8%), 0.8% at 0.1% (5.2%); findable R@1% 0.907 (0.913). Narrow miss of the 2% rule -> NOT applied
+  automatically; Adir is asked: (c) train the 12 other cf_inv models anyway, or (b) as the rule says. Until he answers,
+  the daily task does not start either branch (`results/flipped_noise_2026-12-13.md`). Also fixed: TrainConfig.from_dict
+  refused saved config.json files (fold_sha256); it now skips record-only keys.
 - Prior work to stay clear of: ExoMiner++ (arXiv:2502.09790), ExoMiner++ 2.0 (arXiv:2601.14877),
   Salinas et al. transformer without phase folding (arXiv:2502.07542), Planet Hunters TESS
   (arXiv:2011.13944). Our niche must be narrower: a stellar population and/or the newest sectors.
