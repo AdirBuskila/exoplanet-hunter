@@ -22,5 +22,5 @@ stages:
     detail: Pixel checks + picture per dip; search 2 queued
     status: now
   - title: Submit candidates, notebook, video
-    detail: Course deadline 14 Feb 2027
+    detail: Notebook part 1 drafted; deadline 14 Feb
     status: todo

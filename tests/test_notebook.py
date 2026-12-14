@@ -1,0 +1,132 @@
+# AI-assisted (Claude), 14 Dec: offline tests of the course notebook and its helpers (transit_hunter.demo).
+import ast
+import json
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from conftest import REPO, fake_lc, load_script, write_lc
+from transit_hunter import demo
+from transit_hunter.config import PipelineConfig
+from transit_hunter.dataset import InjectionDataset
+
+
+def test_pick_demo_stars_stops_when_enough(monkeypatch):
+    calls = []
+
+    def targets_fn(sectors):
+        return pd.DataFrame({"tic": np.arange(1, 2001), "sector": sectors[0]})
+
+    def params_fn(tics):
+        calls.append(len(tics))
+        tics = np.asarray(tics)
+        cool = tics % 2 == 0                     # every second star is an M dwarf
+        return pd.DataFrame({"tic": tics, "teff": np.where(cool, 3300.0, 5800.0), "logg": 4.8,
+                             "radius": np.where(cool, 0.3, 1.0), "mass": 0.3, "tmag": 12.0})
+
+    df = demo.pick_demo_stars(108, 300, batch=500, targets_fn=targets_fn, params_fn=params_fn)
+    assert len(df) == 300 and (df["teff"] <= 3900).all()
+    assert set(df["sector"]) == {108}
+    assert calls == [500, 500]                   # 250 + 250 M dwarfs: stops after the second batch
+    assert df["tic"].is_unique
+
+
+def test_pick_demo_stars_runs_out_gracefully():
+    df = demo.pick_demo_stars(1, 50, batch=10,
+                              targets_fn=lambda s: pd.DataFrame({"tic": [1, 2, 3], "sector": 1}),
+                              params_fn=lambda t: pd.DataFrame({"tic": t, "teff": 3000.0, "logg": 5.0,
+                                                                "radius": 0.2, "mass": 0.2, "tmag": 10.0}))
+    assert len(df) == 3
+
+
+def test_download_demo_skips_existing_and_missing(tmp_path):
+    out = tmp_path / "lc"
+    out.mkdir()
+    rng = np.random.default_rng(0)
+    write_lc(out / "TIC1_S108_SPOC.npz", *fake_lc(rng), 1, 108)          # already there
+    fetched = []
+
+    def fetch_fn(url, tic):
+        fetched.append((url, tic))
+        return write_lc(out / f"TIC{tic}_S108_SPOC.npz", *fake_lc(rng), tic, 108)
+
+    stars = pd.DataFrame({"tic": [1, 2, 3], "sector": 108})
+    paths = demo.download_demo(stars, out, workers=2, urls_fn=lambda s: {(1, 108): "u1", (2, 108): "u2"},
+                               fetch_fn=fetch_fn)
+    assert fetched == [("u2", 2)]                 # 1 exists, 3 has no light curve on MAST
+    assert [p.name for p in paths] == ["TIC1_S108_SPOC.npz", "TIC2_S108_SPOC.npz"]
+
+
+def test_box_scores_and_summary_row(lc_files):
+    ds = InjectionDataset(lc_files, PipelineConfig(), deterministic=True, seed=3)
+    box = demo.box_scores(ds)
+    assert len(box["score"]) == len(ds) > 0
+    assert set(np.unique(box["y"])) <= {0.0, 1.0}
+    assert (box["snr"][box["y"] == 0] == 0).all()
+    row = demo.summary_row("Box", box["score"], box["y"], box["snr"])
+    assert row["method"] == "Box" and set(row) >= {"roc_auc", "recall_at_1pct_fpr_findable"}
+    assert len(demo.box_scores(ds, max_windows=2)["score"]) == 2
+
+
+def test_metrics_row_reads_test_split():
+    m = {"test": dict(roc_auc=0.6, recall_at_1pct_fpr=0.2, roc_auc_findable=0.98,
+                      recall_at_1pct_fpr_findable=0.9, ece=0.01)}
+    assert demo.metrics_row("U", m) == dict(method="U", roc_auc=0.6, recall_at_1pct_fpr=0.2,
+                                            roc_auc_findable=0.98, recall_at_1pct_fpr_findable=0.9)
+
+
+def test_full_scale_numbers_match_results_file():
+    text = (REPO / "results" / "model_results_2026-11-29.md").read_text(encoding="utf-8")
+    table = text[text.index("## Update 2 Dec 2026"):]
+    for row in demo.FULL_SCALE.itertuples():
+        if "Box" in row.method:
+            res = json.loads((REPO / "results" / "baseline_mdwarf.json").read_text())
+            assert round(res["recall_at_1pct_fpr"], 3) == row.all_recall_at_1pct
+        else:
+            assert f"{row.findable_recall_at_1pct:.3f}" in table and f"{row.all_recall_at_1pct:.3f}" in table
+
+
+def _notebook():
+    mod = load_script("19_build_notebook.py", "build_notebook")
+    return mod, mod.build()
+
+
+def test_notebook_cells_parse_and_names_exist():
+    mod, nb = _notebook()
+    assert nb["nbformat"] == 4 and len(nb["cells"]) >= 10
+    code = [("".join(c["source"])) for c in nb["cells"] if c["cell_type"] == "code"]
+    import transit_hunter
+    import importlib
+    for src in code:
+        tree = ast.parse(src)                     # every code cell is valid Python
+        for node in ast.walk(tree):
+            if isinstance(node, ast.ImportFrom) and node.module and node.module.startswith("transit_hunter"):
+                m = importlib.import_module(node.module)
+                for a in node.names:
+                    assert hasattr(m, a.name), f"{node.module}.{a.name} used by the notebook does not exist"
+            if (isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name)
+                    and node.value.id == "demo"):
+                assert hasattr(demo, node.attr), f"demo.{node.attr} used by the notebook does not exist"
+    assert transit_hunter
+
+
+def test_committed_notebook_is_up_to_date():
+    mod, nb = _notebook()
+    path = REPO / "notebooks" / "transit_hunter.ipynb"
+    if not path.exists():
+        pytest.skip("notebook not shipped here")
+    saved = json.loads(path.read_text(encoding="utf-8"))
+    assert [c["source"] for c in saved["cells"]] == [c["source"] for c in nb["cells"]], \
+        "run scripts/19_build_notebook.py after editing its cells"
+
+
+def test_notebook_training_configs_are_valid():
+    from transit_hunter.train import TrainConfig, pipeline_config
+    mod, nb = _notebook()
+    src = next("".join(c["source"]) for c in nb["cells"] if "from transit_hunter.train import run" in "".join(c["source"]))
+    assert "detach_locator=True" in src and "amp=False" in src
+    TrainConfig.from_dict(dict(model="unet", model_kw=dict(detach_locator=True), epochs=8, epoch_windows=4000,
+                               val_windows=1000, batch_size=64, num_workers=2, time_budget_h=0.4, seed=0,
+                               pipeline=dict(max_nan_frac=0.25)))
+    assert pipeline_config(TrainConfig(pipeline=dict(max_nan_frac=0.25))).max_nan_frac == 0.25
