@@ -13,7 +13,7 @@ It runs, on the events with score >= --min-score:
   2. the nearby-star (blend) check (scripts/13_neighbour_check.py, src/transit_hunter/neighbours.py; MAST, cached)
   3. the ExoFOP TOI + CTOI match   (scripts/14_exofop_crossmatch.py, src/transit_hunter/exofop.py; downloaded
                                     once per --date)
-and gives each event a tier (src/transit_hunter/candidates.py). The centroid test is not part of it yet.
+and gives each event a tier (src/transit_hunter/candidates.py). The centroid test (scripts/17_centroid_check.py) is not part of the tiers yet: it is being calibrated on known objects.
 
 Noise after vetting: the search also ran on every light curve flipped upside down (no real transits there, the
 same noise). Their events above the cut go through the same light-curve checks, on the flipped light curve. The

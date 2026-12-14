@@ -1,0 +1,298 @@
+# AI-assisted (Claude): centroid test on TESS pixel data (difference images), daily task 14 Dec 2026.
+"""Does the dip come from OUR star, or from another star in the same pixels?
+
+A TESS pixel is 21 arcsec wide, so the light curve of one star also holds light of its neighbours. If a faint
+neighbour is an eclipsing binary, our star's light curve shows a small "planet-like" dip. The light curve alone
+cannot tell (9 Dec: the light-curve checks catch only half of the known eclipsing-binary dips).
+
+The pixel data can. For every 2-minute star TESS also sends a small movie (the "target pixel file", about 11 x 11
+pixels, one image per 2 minutes). The test:
+
+  1. average the images just BEFORE and just AFTER the dip           -> out-of-transit image
+  2. average the images DURING the dip                               -> in-transit image
+  3. subtract: out - in                                              -> difference image
+
+The difference image shows only the light that went missing during the dip, so its bright spot sits on the star
+that dimmed. We measure where that spot is (its "centroid" = brightness-weighted mean position) and compare it
+with where our star is in the out-of-transit image.
+
+How sure is the position? We build many "control" difference images the same way at other times of the same
+sector, where nothing happened. They hold only noise (and the star's slow variability). Adding each of them to
+the real difference image and measuring the spot again shows how far noise alone moves it; that scatter is the
+error bar. The same control images tell how strong the spot is (cen_snr).
+
+Verdict (`cen_status`; thresholds in CentroidThresholds are Claude's first values, to be calibrated on known
+planets and known eclipsing binaries):
+  no_data     no pixel data, or the dip has no data on one side
+  weak        the spot is too faint to locate (cen_snr below the limit): the test says nothing
+  on_target   the spot is on our star (within the error)
+  off_target  the spot is clearly somewhere else: the dip belongs to another star
+
+Limits: two stars closer than about half a pixel (~10 arcsec) cannot be separated; the test needs a dip that is
+visible in single pixels, so shallow dips of faint stars end as "weak".
+"""
+from __future__ import annotations
+
+import os
+import re
+import shutil
+import time as _time
+import urllib.request
+from dataclasses import dataclass
+from pathlib import Path
+
+import numpy as np
+
+from .download import save_npz_atomic
+
+PIXEL_ARCSEC = 21.0
+TP_SCRIPT_URL = "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_{sector}_tp.sh"
+_TP_NAME_RE = re.compile(r"(https://\S+?(tess\d+-s(\d{4})-(\d{16})-\d{4}-s_tp\.fits))")
+
+
+@dataclass
+class CentroidThresholds:
+    min_snr: float = 5.0          # the difference-image spot must be this many sigma to be located at all
+    min_offset_sigma: float = 3.0  # off target = offset larger than this many error bars ...
+    min_offset_pix: float = 0.5    # ... AND larger than this (the method's own floor; about 10 arcsec)
+
+
+# ----------------------------------------------------------------------------------------------------------
+# Pixel data: download and storage
+# ----------------------------------------------------------------------------------------------------------
+def parse_tp_script(text: str) -> dict[tuple[int, int], str]:
+    """{(tic, sector): url} from a MAST tesscurl_sector_N_tp.sh script (target pixel files)."""
+    return {(int(m.group(4)), int(m.group(3))): m.group(1) for m in _TP_NAME_RE.finditer(text)}
+
+
+def sector_tp_urls(sector: int, cache_dir: Path) -> dict[tuple[int, int], str]:
+    """All 2-minute target-pixel-file URLs of one sector (the script is cached in cache_dir)."""
+    cache = Path(cache_dir) / f"tesscurl_sector_{int(sector)}_tp.sh"
+    if not cache.exists():
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        req = urllib.request.Request(TP_SCRIPT_URL.format(sector=int(sector)), headers={"User-Agent": "python-urllib"})
+        with urllib.request.urlopen(req, timeout=300) as r:
+            cache.write_bytes(r.read())
+    return parse_tp_script(cache.read_text())
+
+
+def tpf_path(tic: int, sector: int, out_dir: Path) -> Path:
+    return Path(out_dir) / f"TIC{int(tic)}_S{int(sector):03d}_tpf.npz"
+
+
+def read_tpf(fits_path: Path) -> dict:
+    """The parts of a SPOC target pixel file that the centroid test needs.
+
+    time (BTJD), flux (n, ny, nx; background-subtracted, e-/s), target_xy = (column, row) of the star inside the
+    stamp, 0-based, from the file's sky coordinates (WCS) with the star's proper motion applied from 2000.0 to
+    the time of the sector (nearby M dwarfs move up to an arcsecond per year, a full pixel in 20 years; NaN if
+    the header lacks what is needed), aperture = the pixels SPOC summed for the light curve.
+    Images with a bad-quality flag or no finite pixel are dropped.
+    """
+    from astropy.io import fits
+    from astropy.wcs import WCS
+
+    with fits.open(fits_path, memmap=False) as hdul:
+        d, h0 = hdul[1].data, hdul[0].header
+        time = np.asarray(d["TIME"], dtype=np.float64)
+        flux = np.asarray(d["FLUX"], dtype=np.float32)
+        quality = np.asarray(d["QUALITY"])
+        aper = (np.asarray(hdul[2].data) & 2) > 0
+        target_xy = np.array([np.nan, np.nan])
+        try:
+            ra, dec = float(h0["RA_OBJ"]), float(h0["DEC_OBJ"])
+            pmra, pmdec = h0.get("PMRA"), h0.get("PMDEC")   # mas / yr
+            if pmra is not None and pmdec is not None and np.isfinite(time).any():
+                years = (np.nanmedian(time) + 2457000.0 - 2451545.0) / 365.25
+                dec_new = dec + float(pmdec) * years / 3.6e6
+                ra += float(pmra) * years / 3.6e6 / max(np.cos(np.deg2rad(dec)), 1e-6)
+                dec = dec_new
+            x, y = WCS(hdul[2].header).all_world2pix(ra, dec, 0)
+            target_xy = np.array([float(x), float(y)])
+        except Exception:
+            pass
+    ok = np.isfinite(time) & (quality == 0) & np.isfinite(flux).any(axis=(1, 2))
+    return dict(time=time[ok], flux=flux[ok], target_xy=target_xy, aperture=aper)
+
+
+def download_tpf(url: str, tic: int, sector: int, out_dir: Path, raw_dir: Path, tries: int = 3) -> Path | None:
+    """Download one target pixel file (~45 MB), keep what read_tpf returns as a compact .npz (~5 MB) and delete
+    the FITS. Returns the .npz path, or None when the download or the file fails."""
+    out = tpf_path(tic, sector, out_dir)
+    if out.exists():
+        return out
+    Path(out_dir).mkdir(parents=True, exist_ok=True)
+    Path(raw_dir).mkdir(parents=True, exist_ok=True)
+    fits_file = Path(raw_dir) / url.rsplit("/", 1)[-1].split(":")[-1].split("/")[-1]
+    tmp = fits_file.with_name(fits_file.name + ".part")
+    for k in range(tries):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "python-urllib"})
+            with urllib.request.urlopen(req, timeout=180) as r, open(tmp, "wb") as fh:
+                shutil.copyfileobj(r, fh)
+            os.replace(tmp, fits_file)
+            break
+        except Exception:
+            if k == tries - 1:
+                tmp.unlink(missing_ok=True)
+                return None
+            _time.sleep(5 * (k + 1))
+    try:
+        d = read_tpf(fits_file)
+        if d["time"].size < 100:
+            return None
+        save_npz_atomic(out, time=d["time"], flux=d["flux"], target_xy=d["target_xy"], aperture=d["aperture"],
+                        tic=int(tic), sector=int(sector))
+        return out
+    except Exception:
+        return None
+    finally:
+        try:
+            fits_file.unlink(missing_ok=True)
+        except OSError:
+            pass
+
+
+# ----------------------------------------------------------------------------------------------------------
+# The test itself (pure numpy; no downloads)
+# ----------------------------------------------------------------------------------------------------------
+def difference_image(time, flux, t_start: float, t_end: float, gap_frac: float = 0.25, min_frac: float = 0.5):
+    """(diff, out_image, n_in, n_out): diff = mean image outside the dip - mean image inside it.
+
+    "Outside" = one dip-length before and one after, each separated from the dip by gap_frac of its length (so
+    the ingress and egress, where the star is half dimmed, are in neither group). Both sides are needed: with
+    one side only, any slow drift of the star would look like missing light. Returns None when the dip or one
+    side has fewer than min_frac of the images it should have.
+    """
+    time = np.asarray(time)
+    dur = t_end - t_start
+    if not (np.isfinite(dur) and dur > 0) or time.size < 3:
+        return None
+    cad = float(np.median(np.diff(time)))
+    need = max(1, int(min_frac * dur / cad))
+    gap = gap_frac * dur
+    inside = (time >= t_start) & (time <= t_end)
+    before = (time >= t_start - gap - dur) & (time < t_start - gap)
+    after = (time > t_end + gap) & (time <= t_end + gap + dur)
+    if inside.sum() < need or before.sum() < need or after.sum() < need:
+        return None
+    # the two sides get equal weight, so a straight-line drift across the dip cancels exactly
+    out = 0.5 * (np.nanmean(flux[before], axis=0) + np.nanmean(flux[after], axis=0))
+    diff = out - np.nanmean(flux[inside], axis=0)
+    return diff, out, int(inside.sum()), int(before.sum() + after.sum())
+
+
+def peak_pixel(image, near=None, radius: int = 1) -> tuple[int, int]:
+    """(column, row) of the brightest pixel; with `near` = (x, y), only pixels within `radius` of it."""
+    img = np.where(np.isfinite(image), image, -np.inf)
+    if near is not None and np.all(np.isfinite(near)):
+        ny, nx = img.shape
+        cx = int(np.clip(round(float(near[0])), 0, nx - 1))
+        cy = int(np.clip(round(float(near[1])), 0, ny - 1))
+        y0, y1, x0, x1 = max(cy - radius, 0), min(cy + radius + 1, ny), max(cx - radius, 0), min(cx + radius + 1, nx)
+        sub = img[y0:y1, x0:x1]
+        iy, ix = np.unravel_index(int(np.argmax(sub)), sub.shape)
+        return x0 + int(ix), y0 + int(iy)
+    iy, ix = np.unravel_index(int(np.argmax(img)), img.shape)
+    return int(ix), int(iy)
+
+
+def box_sum(image, xy: tuple[int, int], half: int = 1) -> float:
+    x, y = xy
+    ny, nx = image.shape
+    return float(np.nansum(image[max(y - half, 0):min(y + half + 1, ny), max(x - half, 0):min(x + half + 1, nx)]))
+
+
+def centroid_xy(image, xy: tuple[int, int], half: int = 1) -> tuple[float, float]:
+    """Brightness-weighted mean position in the (2*half+1)^2 box around pixel xy; negative pixels count as 0.
+    (NaN, NaN) when the box holds no positive light."""
+    x, y = xy
+    ny, nx = image.shape
+    ys, xs = np.mgrid[max(y - half, 0):min(y + half + 1, ny), max(x - half, 0):min(x + half + 1, nx)]
+    w = np.nan_to_num(image[ys, xs], nan=0.0).clip(min=0.0)
+    s = w.sum()
+    if s <= 0:
+        return float("nan"), float("nan")
+    return float((w * xs).sum() / s), float((w * ys).sum() / s)
+
+
+def control_images(time, flux, t_start: float, t_end: float, n: int = 40, seed: int = 0, keep_out: float = 2.0):
+    """Difference images at up to n other times of the sector (same dip length), at least keep_out dip-lengths
+    away from the real dip. They show what noise and the star's own variability put into a difference image."""
+    time = np.asarray(time)
+    dur = t_end - t_start
+    span = 1.25 * dur   # the room a difference image needs on each side of the dip's start/end
+    lo, hi = time[0] + span, time[-1] - span - dur
+    if not hi > lo:
+        return np.empty((0,) + flux.shape[1:], dtype=np.float32)
+    rng = np.random.default_rng(seed)
+    out = []
+    for s in rng.uniform(lo, hi, size=6 * n):
+        if abs((s + dur / 2) - (t_start + dur / 2)) < (keep_out + 1.0) * dur + span:
+            continue
+        d = difference_image(time, flux, s, s + dur)
+        if d is not None and np.isfinite(d[0]).all():
+            out.append(d[0])
+            if len(out) == n:
+                break
+    return np.array(out, dtype=np.float32).reshape((len(out),) + flux.shape[1:])
+
+
+def _robust_std(x) -> float:
+    x = np.asarray(x, dtype=float)
+    x = x[np.isfinite(x)]
+    if x.size < 2:
+        return float("nan")
+    return float(1.4826 * np.median(np.abs(x - np.median(x))))
+
+
+def centroid_test(time, flux, t_start: float, t_end: float, target_xy=None, n_control: int = 40, seed: int = 0,
+                  th: CentroidThresholds = CentroidThresholds()) -> dict:
+    """The centroid test for one dip. time: (n,), flux: (n, ny, nx) images, target_xy: (column, row) of our star
+    (from read_tpf; None or NaN = take the brightest pixel of the out-of-transit image).
+
+    Returns cen_status (see the module docstring) and the numbers behind it:
+      cen_snr           strength of the difference-image spot (its 3x3 sum / the same sum in the control images)
+      cen_dx, cen_dy    spot position - star position, in pixels (column, row)
+      cen_offset_pix, cen_offset_arcsec, cen_sigma_pix (error bar), cen_offset_sigma (= offset / error bar)
+      cen_n_control     control images used
+    """
+    nan = float("nan")
+    res = dict(cen_status="no_data", cen_snr=nan, cen_dx=nan, cen_dy=nan, cen_offset_pix=nan,
+               cen_offset_arcsec=nan, cen_sigma_pix=nan, cen_offset_sigma=nan, cen_n_control=0)
+    time, flux = np.asarray(time), np.asarray(flux)
+    d = difference_image(time, flux, t_start, t_end) if flux.ndim == 3 else None
+    if d is None:
+        return res
+    diff, out, _, _ = d
+    ctrl = control_images(time, flux, t_start, t_end, n_control, seed)
+    res["cen_n_control"] = int(len(ctrl))
+    if len(ctrl) < 10:
+        return res
+
+    # where is our star? the brightest out-of-transit pixel next to its catalogue position
+    star_pix = peak_pixel(out, near=target_xy, radius=1)
+    sx, sy = centroid_xy(out, star_pix)
+    # where did light go missing? the brightest pixel of the difference image, anywhere in the stamp
+    spot_pix = peak_pixel(diff)
+    noise = _robust_std([box_sum(c, spot_pix) for c in ctrl])
+    res["cen_snr"] = box_sum(diff, spot_pix) / noise if noise > 0 else nan
+    if not (np.isfinite(res["cen_snr"]) and res["cen_snr"] >= th.min_snr and np.isfinite(sx)):
+        res["cen_status"] = "weak"
+        return res
+
+    cx, cy = centroid_xy(diff, spot_pix)
+    # error bar: the same measurement with each control (noise) image added to the real difference image
+    trial = []
+    for c in ctrl:
+        img = diff + c
+        trial.append(centroid_xy(img, peak_pixel(img, near=spot_pix, radius=1)))
+    trial = np.array(trial, dtype=float)
+    sigma = float(np.hypot(_robust_std(trial[:, 0]), _robust_std(trial[:, 1])))
+    sigma = max(sigma, 0.02)   # floor: a 3x3 centroid is never better than a few hundredths of a pixel
+    off = float(np.hypot(cx - sx, cy - sy))
+    res.update(cen_dx=cx - sx, cen_dy=cy - sy, cen_offset_pix=off, cen_offset_arcsec=off * PIXEL_ARCSEC,
+               cen_sigma_pix=sigma, cen_offset_sigma=off / sigma)
+    res["cen_status"] = ("off_target" if off / sigma > th.min_offset_sigma and off > th.min_offset_pix
+                         else "on_target")
+    return res
