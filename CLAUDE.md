@@ -170,7 +170,8 @@ confirmation needs follow-up by other teams.
   `results/candidates/tic_neighbours.csv`; needed eclipse depth D = depth / flux ratio). Informational, NOT a flag: a
   neighbour could make 95% of known-planet transits (shallow) vs 67% of EB dips; only 1 of the 18 EB dips missed by
   the other checks could be a 2-px blend, so missed EBs are mostly on-target (`results/neighbours_known_2026-12-14.md`).
-  Still to build: odd/even for duos, centroid (target pixel files), ExoFOP cross-match, TRICERATOPS.
+  Still to build: odd/even for duos, centroid (target pixel files), TRICERATOPS (ExoFOP match and the joined
+  candidate table: done 14 Dec).
 - 14 Dec (daily task): 01:30 nearby-star blend check (`neighbours.py`, `scripts/13_neighbour_check.py`): information
   only, it cannot reject shallow dips; the EB dips that pass our checks are mostly NOT blends. 05:30: run 9a COLLECTED
   (3.9 GPU h, `results/kaggle/2026-12-14/outputs/`, 6 cf_inv models): flipped pass rate 2.3% at the 1% threshold (old
@@ -183,6 +184,20 @@ confirmation needs follow-up by other teams.
   masks depend on it); status per event incl. `toi_similar` (same depth/duration within x2 as the star's TOI but off
   the predicted time = drifted ephemeris, treated as known). Search 1, score >= 0.9: 637 events, 115 known, 519 on
   stars with no TOI/CTOI. Vetting still to build: centroid (target pixel files), TRICERATOPS.
+- 14 Dec 09:30 (daily task): `scripts/15_candidate_table.py --events <events.csv> --min-score <cut> --date <d>
+  --symmetry results/candidates/dip_bump_symmetry_2026-12-14.csv` = the whole vetting chain in one command (checks
+  of 11, neighbours of 13, ExoFOP of 14) -> private `vetted.csv`, `candidates.csv` (tier + cautions per event),
+  `candidate_stars.csv`, `vetted_flipped.csv`; committed counts `results/candidates_<search>_<date>.md`. Tiers in
+  `candidates.py`: known -> eclipsing_binary -> failed_vetting -> candidate_on_known_star -> candidate. It also vets
+  the flipped-run events on the flipped light curves (`vet_events(flipped=True)`) = noise AFTER vetting.
+  Search 1 at score >= 0.9: 182 real events pass, but so do 1,827 of 3,897 flipped ones (clean stars: 1,590 vs 111),
+  so search 1's list is NOT a candidate list (decided; wait for search 2). Model-free check
+  (`scripts/16_dip_bump_symmetry.py`, `results/dip_bump_symmetry_2026-12-14.md`): the light curves have 1.4-1.5x more
+  upward bumps than dips at box SNR >= 10-15, and "clean" stars were screened for dips only (0 with a dip >= 15,
+  1,550 with a bump >= 15 = 26% of the flipped clean events). Old models are still the main cause (13x at equal
+  box strength). The noise table has a like-with-like row "clean, no strong bump"; use it for search 2.
+  Run 9b (pushed 03:31 UTC) was still in Kaggle's queue at 09:50 local (6.3 h; run 8 waited ~8 h and ran). If it is
+  still queued after ~12 h, suspect the notebook slug (see Environment).
 - Prior work to stay clear of: ExoMiner++ (arXiv:2502.09790), ExoMiner++ 2.0 (arXiv:2601.14877),
   Salinas et al. transformer without phase folding (arXiv:2502.07542), Planet Hunters TESS
   (arXiv:2011.13944). Our niche must be narrower: a stellar population and/or the newest sectors.

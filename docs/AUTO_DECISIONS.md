@@ -310,3 +310,50 @@ Format: date, decision, alternatives, why (with numbers), what to review.
   TOI (would lose a second, longer-period planet in a known system, the most interesting case).
 - **To review:** the factor 2 is Claude's value; be able to explain why old ephemerides drift (period error x number
   of orbits) and why "not on ExoFOP as of 14 Dec 2026" needs both lists.
+
+## 2026-12-14 (daily task, run 09:30): one candidate table; tiers are tested in a fixed order
+- **Built:** `src/transit_hunter/candidates.py` + `scripts/15_candidate_table.py` (7 tests). One command runs the
+  light-curve checks, the nearby-star check and the ExoFOP match on the events above a score cut and gives each
+  event a tier: `known` (on or similar to a TOI/CTOI) -> `eclipsing_binary` (star in the EB catalogue) ->
+  `failed_vetting` (any flag) -> `candidate_on_known_star` -> `candidate`. The first that applies wins. `cautions`
+  (near a data gap, a neighbour could be the source, deep-dip star) inform but do not reject.
+- **Result on search 1, score >= 0.9** (`results/candidates_search_2026-12-09_2026-12-14.md`): 637 events ->
+  115 known, 87 on EB stars, 253 failed vetting, 182 pass (181 + 1 on a star with a known object), on 151 stars.
+- **Alternatives:** a numeric "planet probability" per event (no calibration data for it yet); rejecting on cautions
+  (near_gap alone would drop a third of the passing events; the blend caution 97%).
+- **To review:** the order of the tiers and that an event that was never vetted can not be a candidate.
+
+## 2026-12-14 (daily task, run 09:30): search 1's passing events are NOT a candidate list; noise is measured after vetting
+- **New measurement:** the flipped-run events (no real transits in them) go through the same light-curve checks on
+  the flipped light curve (`vet_events(..., flipped=True)`). Search 1, score >= 0.9: 3,897 flipped events, 1,827
+  (47%) pass every check, against 182 real events that pass. On clean stars 1,590 flipped vs 111 real: noise is
+  ~14x the candidates. The checks do not tell flipped noise from dips (local SNR median 9.8 vs 9.0).
+- **Decision:** do not look at, rank or report search 1's 182 passing events as candidates. The candidate list
+  waits for search 2 (the 15 flipped-negatives models). Every candidate table now carries this noise table, and the
+  list is only called a candidate list for a star group where flipped survivors are well below the real ones.
+- **Alternatives:** raise the cut on search 1 until the ratio drops (at score >= 0.995 it is still 194 vs 9 on clean
+  stars); option (b) of 13 Dec (count every real event as noise) - both give no usable list.
+- **To review:** Adir's cut rule for search 2 (lowest score with <= 0.01 flipped events per light curve) is kept
+  as it is and is counted BEFORE vetting; the after-vetting ratio is reported next to it. If the two disagree, that
+  is his call.
+
+## 2026-12-14 (daily task, run 09:30): the data are lopsided too; "clean" is compared like with like
+- **Measurement (no neural network):** `scripts/16_dip_bump_symmetry.py`, the box search on every light curve for
+  its strongest dip AND strongest upward bump (`results/dip_bump_symmetry_2026-12-14.md`). All 17,284 light curves:
+  bumps outnumber dips 1.39x at box SNR >= 10 (8,147 vs 5,872) and 1.50x at >= 15 (2,788 vs 1,864); the bump is the
+  stronger of the two in 59%. Transits and eclipses can only add dips, so the excess of bumps is real upward
+  structure (flare leftovers after the upward-only 5-sigma clip, or instrument effects; not identified here).
+- **Second effect, by construction:** "clean" stars were picked as stars with no dip above SNR 15. So 0 clean light
+  curves have a strong dip but 1,550 (10.7%) have a bump that strong; flipped, those are strong dips the real clean
+  set cannot contain. They carry 850 of search 1's 3,230 flipped clean events (26%).
+- **What it changes:** the 13 Dec conclusion "the excess is in the models" stays the main cause for the OLD models
+  (at equal box strength 7-10 they fire on 0.15 flipped events per light curve vs 0.012 real, 13x), but ~a quarter
+  of the flipped excess is the star selection. After the flipped-negatives training shrinks the model part ~4.5x,
+  the selection part will matter more.
+- **Decision:** the noise table gets a row "clean, no strong bump" (clean light curves whose strongest bump is also
+  below 15; `15_candidate_table.py --symmetry`), the only like-with-like comparison; search 2's report will use it
+  next to the plain clean row. Search 1: 2,380 flipped / 150 real events there (ratio still 12.6 after vetting).
+- **Alternatives:** flip before cleaning (changes Adir's 5 Dec choice and what the models were trained on); clip
+  symmetric outliers (would clip deep transits).
+- **To review:** be able to explain why a dip-only screen biases a flipped test, and that the cause of the extra
+  bumps is not yet identified.

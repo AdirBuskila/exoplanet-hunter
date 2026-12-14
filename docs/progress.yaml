@@ -10,7 +10,7 @@ stages:
     detail: Finds ~91% of clear dips, beats both baselines
     status: done
   - title: Write the search program
-    detail: Scans whole light curves, 161 tests pass
+    detail: Scans whole light curves, 168 tests pass
     status: done
   - title: Train 15 copies of the detector
     detail: All 15 trained (91-94% of clear dips on unseen stars)
@@ -19,7 +19,7 @@ stages:
     detail: All 17,284 light curves done in 31 GPU minutes
     status: done
   - title: Check the dips it finds
-    detail: 9 of 15 new models done; ExoFOP check built
+    detail: 9 of 15 new models; all checks join in one table
     status: now
   - title: Submit candidates, notebook, video
     detail: Course deadline 14 Feb 2027
