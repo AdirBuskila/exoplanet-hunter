@@ -37,7 +37,7 @@ from transit_hunter.dataset import load_binned, tic_of
 from transit_hunter.download import lc_path
 from transit_hunter.inject import star_density
 from transit_hunter.preprocess import detrend, normalize
-from transit_hunter.search import inject_full, window_starts
+from transit_hunter.search import inject_full, invert, window_starts
 from transit_hunter.targets import clean_paths, load_targets
 from transit_hunter.vetting import VetThresholds, duo_aliases, duo_depth_flags, flags_for, vet_event
 
@@ -52,10 +52,13 @@ def star_table(targets: pd.DataFrame) -> pd.DataFrame:
 
 
 def vet_events(events: pd.DataFrame, stars: pd.DataFrame, cfg: PipelineConfig, lc_dir: Path = LC_DIR,
-               th: VetThresholds = VetThresholds(), duo: bool = True) -> pd.DataFrame:
+               th: VetThresholds = VetThresholds(), duo: bool = True, flipped: bool = False) -> pd.DataFrame:
     """Vet every event (needs tic, sector, t_start, t_end). Adds the vetting numbers, `flags` (';'-joined),
     `duo_depth_sigma` and `passed` (no flag at all). duo=False skips the depth comparison between events of
-    the same star (AI-assisted (Claude), 9 Dec: the known-planet control compares transit pairs itself)."""
+    the same star (AI-assisted (Claude), 9 Dec: the known-planet control compares transit pairs itself).
+    flipped=True (AI-assisted (Claude), 14 Dec): the events come from the search's upside-down run, so every
+    light curve is flipped the same way (search.invert, after cleaning) before it is checked. Events of flipped
+    light curves contain no real transits: how many of them pass is the noise level AFTER vetting."""
     rows, cache = [], {}
     for e in events.itertuples():
         key = (int(e.tic), int(e.sector))
@@ -63,6 +66,8 @@ def vet_events(events: pd.DataFrame, stars: pd.DataFrame, cfg: PipelineConfig, l
             p = lc_path(*key, out_dir=lc_dir)
             cache.clear()
             cache[key] = load_binned(p, cfg) if p.exists() else None
+            if flipped and cache[key] is not None:
+                cache[key] = (cache[key][0], invert(cache[key][1]))
         r_star = m_star = np.nan
         if int(e.tic) in stars.index:
             r_star, m_star = stars.loc[int(e.tic), ["radius", "mass"]]
@@ -84,7 +89,7 @@ def vet_events(events: pd.DataFrame, stars: pd.DataFrame, cfg: PipelineConfig, l
     for c in DUO_COLS:   # AI-assisted (Claude), 13 Dec: periods the two dips of a duo still allow
         out[c] = np.nan
     if duo and real.any():
-        out.loc[real, list(DUO_COLS)] = duo_alias_table(out[real], cfg, lc_dir)
+        out.loc[real, list(DUO_COLS)] = duo_alias_table(out[real], cfg, lc_dir, flipped)
     flags = []
     for r, s, nt, na in zip(rows, out["duo_depth_sigma"], out["duo_n_tested"], out["duo_n_allowed"]):
         f = flags_for({**dict(local_depth=np.nan, local_snr=np.nan, fit_depth=np.nan, fit_ok=False,
@@ -104,12 +109,15 @@ def vet_events(events: pd.DataFrame, stars: pd.DataFrame, cfg: PipelineConfig, l
 DUO_COLS = ("duo_gap_d", "duo_n_tested", "duo_n_allowed", "duo_p_min_d", "duo_p_max_d")
 
 
-def star_segments(tic: int, cfg: PipelineConfig, lc_dir: Path = LC_DIR) -> list:
-    """AI-assisted (Claude), 13 Dec: every binned light curve (sector) we have of one star, as (time, flux)."""
-    return [load_binned(p, cfg) for p in sorted(Path(lc_dir).glob(f"TIC{int(tic)}_S*_SPOC.npz"))]
+def star_segments(tic: int, cfg: PipelineConfig, lc_dir: Path = LC_DIR, flipped: bool = False) -> list:
+    """AI-assisted (Claude), 13 Dec: every binned light curve (sector) we have of one star, as (time, flux).
+    flipped (14 Dec): upside down, as in the search's false-alarm run."""
+    segs = [load_binned(p, cfg) for p in sorted(Path(lc_dir).glob(f"TIC{int(tic)}_S*_SPOC.npz"))]
+    return [(t, invert(f)) for t, f in segs] if flipped else segs
 
 
-def duo_alias_table(events: pd.DataFrame, cfg: PipelineConfig, lc_dir: Path = LC_DIR) -> pd.DataFrame:
+def duo_alias_table(events: pd.DataFrame, cfg: PipelineConfig, lc_dir: Path = LC_DIR,
+                    flipped: bool = False) -> pd.DataFrame:
     """AI-assisted (Claude), 13 Dec: for each event of a star with 2+ real events, pair it with its nearest
     other event in time and ask which periods P = gap / n the star's whole data still allow
     (vetting.duo_aliases). Returns DUO_COLS aligned with events (NaN for single-event stars)."""
@@ -117,7 +125,7 @@ def duo_alias_table(events: pd.DataFrame, cfg: PipelineConfig, lc_dir: Path = LC
     for tic, g in events.groupby("tic"):
         if len(g) < 2:
             continue
-        segs = star_segments(int(tic), cfg, lc_dir)
+        segs = star_segments(int(tic), cfg, lc_dir, flipped)
         mid = 0.5 * (g["t_start"] + g["t_end"]).to_numpy(float)
         for i, idx in enumerate(g.index):
             gaps = np.abs(mid - mid[i])

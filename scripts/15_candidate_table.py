@@ -1,0 +1,185 @@
+# AI-assisted (Claude): one command from search events to the vetted candidate table, 14 Dec 2026.
+"""Usage:
+    python scripts/15_candidate_table.py --events results/candidates/search_<date>/events.csv --min-score 0.9
+        [--date <YYYY-MM-DD>] [--max-nan-frac 0.25]
+        -> <same folder>/vetted.csv        (PRIVATE: every event above the cut with all check columns)
+           <same folder>/candidates.csv    (PRIVATE: the same rows + tier and cautions, candidates first)
+           <same folder>/candidate_stars.csv (PRIVATE: one row per star)
+           <same folder>/vetted_flipped.csv (PRIVATE: the flipped-run events above the cut, vetted)
+           results/candidates_<search folder>_<date>.md (committed: counts only, no star names)
+
+It runs, on the events with score >= --min-score:
+  1. the light-curve checks        (scripts/11_vet_events.py, src/transit_hunter/vetting.py)
+  2. the nearby-star (blend) check (scripts/13_neighbour_check.py, src/transit_hunter/neighbours.py; MAST, cached)
+  3. the ExoFOP TOI + CTOI match   (scripts/14_exofop_crossmatch.py, src/transit_hunter/exofop.py; downloaded
+                                    once per --date)
+and gives each event a tier (src/transit_hunter/candidates.py). The centroid test is not part of it yet.
+
+Noise after vetting: the search also ran on every light curve flipped upside down (no real transits there, the
+same noise). Their events above the cut go through the same light-curve checks, on the flipped light curve. The
+ones that pass are what pure noise leaves in a candidate list; compare per group of stars (clean = no known
+object and no deep dip) with the number of real candidates.
+"""
+import argparse
+import importlib.util
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from transit_hunter.candidates import CANDIDATE_TIERS, CAUTIONS, add_tiers, star_table, summary
+from transit_hunter.config import LC_DIR, RESULTS_DIR, PipelineConfig
+from transit_hunter.exofop import crossmatch, fetch_tables, load_ephemerides
+from transit_hunter.neighbours import fetch_neighbours
+from transit_hunter.targets import load_targets
+
+HERE = Path(__file__).resolve().parent
+STRONG_SNR = 15.0   # the deep-dip screen's limit (targets.DEEP_DIP_SNR), applied to bumps too
+
+
+def _script(name: str):
+    spec = importlib.util.spec_from_file_location(Path(name).stem, HERE / name)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _md(df: pd.DataFrame) -> list[str]:
+    lines = ["| " + " | ".join(df.columns) + " |", "|" + "---|" * len(df.columns)]
+    return lines + ["| " + " | ".join(str(v) for v in r) + " |" for r in df.itertuples(index=False)]
+
+
+def noise_table(table: pd.DataFrame, flipped: pd.DataFrame) -> pd.DataFrame:
+    """Per star group: real events, real candidates, flipped events and flipped events that pass the checks."""
+    rows = []
+    groups = ["clean", "all15", "all"]
+    if "bump_snr" in table and "bump_snr" in flipped:   # --symmetry: clean light curves with no strong bump either
+        groups.insert(1, "clean, no strong bump")
+    for g in groups:
+        r = table if g == "all" else table[table["group"] == g.split(",")[0]]
+        f = flipped if g == "all" else flipped[flipped["group"] == g.split(",")[0]]
+        if "," in g:
+            r, f = r[r["bump_snr"] < STRONG_SNR], f[f["bump_snr"] < STRONG_SNR]
+        n_pass = int(f["passed"].sum())
+        n_cand = int(r["tier"].isin(CANDIDATE_TIERS).sum())
+        rows.append({"stars": g, "real events": len(r), "real candidates": n_cand, "flipped events": len(f),
+                     "flipped passing the checks": n_pass,
+                     "pass rate": f"{n_pass / len(f):.1%}" if len(f) else "-",
+                     "noise / candidates": f"{n_pass / n_cand:.2f}" if n_cand else "-"})
+    return pd.DataFrame(rows)
+
+
+def report(table: pd.DataFrame, date: str, min_score: float, search: str, n_lc: int | None = None,
+           n_flipped: int | None = None, flipped: pd.DataFrame | None = None) -> str:
+    """Counts only: this file is committed to the public repo, so no star numbers and no per-event rows."""
+    lines = [f"# Candidate table of {search} - {date}", "",
+             "AI-assisted (Claude), daily task. Script: `scripts/15_candidate_table.py`; tiers in",
+             "`src/transit_hunter/candidates.py`. The per-event table is private (git-ignored).", "",
+             f"Events with score >= {min_score:g}: {len(table)} on {table['tic'].nunique()} stars.", ""]
+    lines += _md(summary(table))
+    lines += ["", "Tiers are tested top to bottom and the first that applies wins. 'candidate' means the dip passed",
+              "the automatic checks, NOT that it is a planet: the centroid test and a look by eye come next.", ""]
+    failed = table[table["tier"] == "failed_vetting"]
+    if len(failed):
+        counts = failed["flags"].fillna("not_vetted").str.split(";").explode().value_counts()
+        lines += ["Why events failed (an event can have several flags):", ""]
+        lines += _md(pd.DataFrame({"flag": counts.index, "events": counts.to_numpy()})) + [""]
+    cand = table[table["tier"].isin(CANDIDATE_TIERS)]
+    if len(cand):
+        c = cand["cautions"].fillna("")
+        rows = [dict(caution=k, events=int(c.str.split(";").apply(lambda x, k=k: k in x).sum())) for k in CAUTIONS]
+        rows.append(dict(caution="(none)", events=int((c == "").sum())))
+        lines += [f"Cautions on the {len(cand)} candidate events (information, not a rejection):", ""]
+        lines += _md(pd.DataFrame(rows)) + [""]
+        if "duo" in cand:
+            lines += [f"Candidate events that are part of a pair on the same star ('duo'): "
+                      f"{int(cand['duo'].astype(bool).sum())}; single: {int((~cand['duo'].astype(bool)).sum())}.", ""]
+        if "local_snr" in cand:
+            q = cand["local_snr"].quantile([0.1, 0.5, 0.9])
+            lines += [f"Local SNR of the candidate events: median {q[0.5]:.1f} (10%-90%: {q[0.1]:.1f}-{q[0.9]:.1f}).", ""]
+    if n_lc and n_flipped is not None:
+        lines += [f"Noise yardstick: the flipped (upside-down) light curves give {n_flipped} events at this cut = "
+                  f"{n_flipped / n_lc:.3f} per light curve ({n_lc} light curves), BEFORE any vetting. The candidate "
+                  f"events are {len(cand) / n_lc:.3f} per light curve after vetting.", ""]
+    if flipped is not None and len(flipped) and "group" in table and "group" in flipped:
+        lines += ["## Noise after vetting", "",
+                  "The flipped events went through the same light-curve checks (on the flipped light curve). They",
+                  "cannot be planets, so the ones that pass show how much noise the checks let through. 'clean' =",
+                  "stars with no known object and no deep dip; 'all15' = the other stars.", ""]
+        if "bump_snr" in table and "bump_snr" in flipped:
+            lines += ["'clean, no strong bump' = clean light curves whose strongest upward bump is also below box SNR",
+                      f"{STRONG_SNR:g} (`scripts/16_dip_bump_symmetry.py`). Clean stars were picked for having no strong DIP,",
+                      "so only this row compares like with like: flipped, a strong bump is a strong dip that the real",
+                      "clean light curves cannot contain.", ""]
+        lines += _md(noise_table(table, flipped))
+        lines += ["", "'noise / candidates' near or above 1 means the candidates of that group are no more numerous",
+                  "than what noise alone gives at this cut: the group as a whole is not a detection, and single",
+                  "events need more evidence (a stricter cut, the centroid test, a second transit).", ""]
+        counts = flipped.loc[~flipped["passed"], "flags"].fillna("").str.split(";").explode().value_counts()
+        lines += ["Flags on the flipped events that failed:", ""]
+        lines += _md(pd.DataFrame({"flag": counts.index, "events": counts.to_numpy()})) + [""]
+    return "\n".join(lines)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--events", type=Path, required=True)
+    ap.add_argument("--min-score", type=float, default=0.9)
+    ap.add_argument("--date", default=pd.Timestamp.now().strftime("%Y-%m-%d"))
+    ap.add_argument("--lc-dir", type=Path, default=LC_DIR)
+    ap.add_argument("--max-nan-frac", type=float, default=0.25)   # the cross-fit models' search setting
+    ap.add_argument("--no-flipped", action="store_true", help="skip vetting the flipped-run events")
+    ap.add_argument("--symmetry", type=Path, help="per-light-curve table of scripts/16_dip_bump_symmetry.py "
+                    "(adds the 'clean, no strong bump' row to the noise table)")
+    args = ap.parse_args(argv)
+    folder = args.events.parent
+    vet, nbs = _script("11_vet_events.py"), _script("13_neighbour_check.py")
+
+    ev = pd.read_csv(args.events)
+    ev = ev[ev["score"] >= args.min_score].reset_index(drop=True)
+    print(f"{len(ev)} events with score >= {args.min_score:g}; light-curve checks ...", flush=True)
+    out = vet.vet_events(ev, vet.star_table(load_targets()), PipelineConfig(max_nan_frac=args.max_nan_frac),
+                         args.lc_dir)
+    out.to_csv(folder / "vetted.csv", index=False)
+
+    print("nearby stars ...", flush=True)
+    # the depth after the local detrend where it exists (what the checks trust), else the search's own depth
+    out["blend_depth"] = np.where(np.isfinite(out["local_depth"]) & (out["local_depth"] > 0), out["local_depth"],
+                                  out["depth"])
+    out = nbs.add_settings(out, fetch_neighbours(out["tic"].unique(), nbs.CACHE), "blend_depth")
+
+    print("ExoFOP ...", flush=True)
+    toi_path, ctoi_path = fetch_tables(args.date)
+    out = crossmatch(out, load_ephemerides(toi_path, "toi"), load_ephemerides(ctoi_path, "ctoi"))
+
+    table = add_tiers(out)
+    table.to_csv(folder / "candidates.csv", index=False)
+    star_table(table).to_csv(folder / "candidate_stars.csv", index=False)
+    n_lc = n_flip = flipped = None
+    if (folder / "inverted_events.csv").exists():
+        inv = pd.read_csv(folder / "inverted_events.csv")
+        inv = inv[inv["score"] >= args.min_score].reset_index(drop=True)
+        n_flip = len(inv)
+        if not args.no_flipped:
+            print(f"light-curve checks on {n_flip} flipped events ...", flush=True)
+            flipped = vet.vet_events(inv, vet.star_table(load_targets()),
+                                     PipelineConfig(max_nan_frac=args.max_nan_frac), args.lc_dir, flipped=True)
+            flipped.to_csv(folder / "vetted_flipped.csv", index=False)
+            if args.symmetry:
+                sym = pd.read_csv(args.symmetry)[["tic", "sector", "dip_snr", "bump_snr"]]
+                sym = sym.rename(columns={"dip_snr": "lc_dip_snr"})
+                table, flipped = table.merge(sym, on=["tic", "sector"], how="left"), flipped.merge(
+                    sym, on=["tic", "sector"], how="left")
+                table.to_csv(folder / "candidates.csv", index=False)
+        n_lc = int(pd.read_csv(args.events)["lc_id"].nunique()) if "lc_id" in ev else None
+        if (folder / "stars.csv").exists():   # every searched light curve, also those with no event
+            s = pd.read_csv(folder / "stars.csv")
+            n_lc = int(s["sectors"].astype(str).str.split(r"[;, ]+").str.len().sum())
+    md = RESULTS_DIR / f"candidates_{folder.name}_{args.date}.md"
+    md.write_text(report(table, args.date, args.min_score, folder.name, n_lc, n_flip, flipped), encoding="utf-8")
+    print(md.read_text(encoding="utf-8"))
+    print(f"private tables in {folder}: vetted.csv, candidates.csv, candidate_stars.csv")
+
+
+if __name__ == "__main__":
+    main()

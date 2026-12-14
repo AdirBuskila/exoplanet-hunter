@@ -145,6 +145,9 @@ def test_vet_events_script(tmp_path):
     assert out["flags"].iloc[1] == "vanishes_local_detrend"    # ... and is not compared with this noise event
     assert np.isnan(out["duo_depth_sigma"].iloc[0])
     assert out["flags"].iloc[2] == "not_vettable"              # no light curve for TIC 8
+    # AI-assisted (Claude), 14 Dec: on the flipped light curve the transit is a bump, so nothing is left to pass
+    flip = mod.vet_events(ev.iloc[:1], stars, PipelineConfig(max_nan_frac=0.25), tmp_path, flipped=True)
+    assert not flip["passed"].iloc[0] and "vanishes_local_detrend" in flip["flags"].iloc[0]
 
 
 def test_red_noise_beta():
