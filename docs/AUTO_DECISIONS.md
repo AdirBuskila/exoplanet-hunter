@@ -431,3 +431,24 @@ Format: date, decision, alternatives, why (with numbers), what to review.
 - **To review:** the 45 off-target dips were not looked at one by one; a few plots by eye would confirm the
   "edge of the stamp" pattern. Whether an on-target dip with `centroid_other_source` should count as a candidate
   is open (now: yes, marked).
+
+## 2026-12-14 (daily task, run 17:30): a picture per dip from the pixel data; the off-target rule stays
+- **Built:** `src/transit_hunter/vetting_sheet.py` + `scripts/18_vetting_sheets.py` (5 tests). One PNG per dip:
+  the light curve summed over SPOC's aperture (in-dip and comparison stretches shaded), the star field with our
+  star's catalogue position, the difference image with the spot the centroid test measured, and the difference
+  image divided pixel by pixel by its scatter in 40 control images. Private output (candidate stars).
+- **Looked at search 1's dry-run dips** (77 measured; sheets in `results/candidates/search_2026-12-09/sheets_*`):
+  of the 45 off target, 17 have the spot within 1 pixel of the stamp edge, median offset 2.8 pixels. By eye
+  (5 sheets): a whole-stamp brightness change plus a spot at the corner (background / scattered light), a bright
+  star at the stamp edge with a + / - pattern (it moved), and compact spots 1.1-1.3 pixel beside the star.
+  9 dips on 5 stars are in that borderline 1.0-1.4 pixel range; one star has 3 dips all ~1.3 pixel in the same
+  direction (a neighbour, or a small error in that star's reference position; the sheet cannot tell). The
+  on-target example looked right (spot on the +).
+- **Decision:** keep the rule (off target = > 3 error bars and > 1 pixel; calibrated so no known planet is lost).
+  For search 2, draw sheets for every candidate and for every off-target dip under 1.5 pixels, and look at them
+  before the list is final.
+- **Alternatives:** a "near target" tier for 1.0-1.5 pixels (more rules from 9 dips of a noise-dominated list);
+  automatic pattern flags (edge / dipole / background) - tried a quick version, the "dipole" flag also fired on
+  13 of 32 on-target dips, so it is not reliable without more work.
+- **To review:** be able to read a sheet (what each panel shows, what a neighbour looks like); whether the 1-pixel
+  limit is too strict for stars like the one with 3 dips at 1.3 pixel.
