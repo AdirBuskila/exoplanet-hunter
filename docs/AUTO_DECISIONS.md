@@ -357,3 +357,77 @@ Format: date, decision, alternatives, why (with numbers), what to review.
   symmetric outliers (would clip deep transits).
 - **To review:** be able to explain why a dip-only screen biases a flipped test, and that the cause of the extra
   bumps is not yet identified.
+
+## 2026-12-14 (daily task, run 13:30): run 9b is fine; search 2 pushed with all 15 flipped-negatives models
+- **Result** (`results/flipped_noise_2026-12-13.md`, "Run 9b"): the last 6 models repeat the earlier 9. All 15
+  `cf_inv` models against the 15 old ones, same fold and seed, same 3,000 held-out noise windows each: flipped
+  windows passing the 1% threshold 10.7% -> 2.1% (1.3-2.9%), at 0.1% 3.4% -> 0.40%; held-out findable R@1%
+  0.925 -> 0.916 (14 of 15 pairs lower, paired t-test p = 0.005).
+- **Decision:** follow Adir's 13 Dec choice (c) to the end: search 2 = the same whole-sector search with the 15
+  `cf_inv` models (`kaggle/job/job.yaml`, pushed 14:29 local after syncing the models). All 15 are used, including
+  `cf_inv_f1_s0` (0.894, the only one below 0.90): the search averages the three models of a fold, and dropping one
+  would make that fold different from the others.
+- **Alternatives:** retrain `cf_inv_f1_s0` with another seed (0.65 GPU h; no evidence that it would help the
+  3-model average); a lower p_neg_invert to win back recall (the 13 Dec rule asks for that only when recall falls
+  below 0.90 on average; it is 0.916).
+- **To review:** be able to say what was traded: 5x fewer flipped false alarms for about 1 clear transit in 100.
+
+## 2026-12-14 (daily task, run 13:30): centroid test on pixel data; the star's catalogue position is the reference
+- **Built:** `src/transit_hunter/centroid.py` + `scripts/17_centroid_check.py` (15 tests). For a dip it averages the
+  pixel images before/after and during the dip and subtracts them (difference image); the bright spot left over is
+  where light went missing. Its position is compared with our star's. The error bar comes from 40 "control"
+  difference images made at other times of the same sector (noise only), each added to the real one. Pixel files
+  come from MAST by direct URL (45 MB each, stored as 6 MB .npz in `data/processed/tpf`, FITS deleted).
+- **First version was wrong, found on known planets:** I took "our star" = the brightest pixel next to the catalogue
+  position. 14 of 220 transits of confirmed planets came out off target (6.4%). The images showed why: our M dwarfs
+  are faint and often sit on the wing of a brighter neighbour, so the brightest pixel is the neighbour, while the
+  difference spot sat exactly on the catalogue position. **Decision:** the reference is the catalogue position
+  (sky coordinates in the file header, moved by the star's proper motion from 2000 to the sector date, converted to
+  pixels with the file's sky map). Check: over 410 measured dips the mean offset is +0.00 / -0.05 pixel.
+- **Thresholds (from the 220 planet transits on 32 stars, `results/centroid_known_2026-12-14.md`):** measured only
+  if the spot is >= 5 sigma; off target = offset > 3 error bars AND > 1.0 pixel (21 arcsec); every error bar gets a
+  floor of 0.15 pixel in quadrature (the noise-only bar put 30% of the planets beyond 3 sigma: a 3x3-pixel centroid
+  is itself only good to ~0.2 pixel). Result: 0 of 220 planet transits off target (largest offset 1.01 pixel at
+  2.4 sigma), 0 of 65 false-positive TOI dips, 0 of 20 eclipsing-binary dips, 0 of 105 candidate-TOI dips.
+- **What it can and cannot do:** only 16% of the known-object dips are strong enough in single pixels to be measured
+  (410 of 2,553). No measurable dip in our sample is known to come from a neighbour, so sensitivity is shown two
+  ways: synthetic movies (tests) and real dips with the reference moved sideways: a source 1.25 pixel away would be
+  called off target in 93% of measured dips, 1.5 pixel 98%, 1.0 pixel 51%. The 20 measurable EB dips are all on
+  target: those binaries are the M dwarf itself (or closer than a pixel), as the 14 Dec neighbour check suggested.
+- **Alternatives:** fit the instrument's point-spread function instead of a 3x3 centroid (better than 0.1 pixel, much
+  more code; the standard in the SPOC pipeline); a 0.5-pixel threshold (calls 2.7% of real planets off target);
+  the SPOC data-validation centroids (exist only for dips SPOC itself found, i.e. not for single transits).
+- **To review:** be able to explain a difference image and why "brightest pixel" failed; the 1-pixel threshold is
+  chosen so that no known planet is lost, with the planets themselves as the calibration set (no held-out set).
+
+## 2026-12-14 (daily task, run 13:30): an off-target dip fails vetting; an unmeasurable one is only a caution
+- **Decision:** `15_candidate_table.py --centroid` runs the pixel test on the events that passed every other check
+  (not on all: each needs a 45 MB download). `off_target` adds the flag `centroid_off_target` -> tier
+  `failed_vetting`. `weak` / `no_data` add the caution `centroid_unmeasured` and reject nothing
+  (`candidates.add_centroid`, 1 test).
+- **Why:** a dip whose missing light is a full pixel away from our star is not a planet of our star, whatever its
+  shape. But "could not be measured" will be the usual answer for shallow dips (84% of known-object dips), and
+  rejecting those would empty the list for a reason that says nothing about the dip.
+- **Alternatives:** keep it informational like the neighbour check (that one cannot exclude anything; this one can);
+  require on_target to be a candidate (drops most shallow events).
+- **To review:** agree that "centroid_unmeasured" candidates stay in the list, marked.
+
+## 2026-12-14 (daily task, run 13:30): centroid dry run on search 1; a stronger spot elsewhere does not reject a dip on our star
+- **Dry run** (search 1's 182 events that pass every other check; not a candidate list, see 09:30): 77 could be
+  measured (82 too weak, 23 without data on one side of the dip, all next to gaps). Of the 77, **45 are off
+  target** (median 2.8 pixels away, many at the very edge of the pixel stamp or on a brighter star) and 32 on
+  target. So more than half of the measurable "passing" dips of search 1 are not dips of our star: instrument
+  effects or other stars. This agrees with the 09:30 result that search 1's list is mostly noise, and it is the
+  first check that removes a large part of it. 160 more pixel files downloaded (2.6 GB kept in total).
+- **Safeguard added after looking at these:** the test takes the strongest spot of the difference image. If our
+  star dims while something stronger happens elsewhere in the stamp, the verdict would be "off target" and a real
+  transit would be lost. Now: if our star's own pixel is a separate peak (brighter than its 8 neighbours), >= 5
+  sigma by itself and within 1 pixel of the catalogue position, the verdict is on_target and the other spot's
+  distance is kept (`cen_other_spot_pix`, caution `centroid_other_source`). A neighbour 1-3 pixels away does not
+  pass (its light makes no separate peak on our star; tested). Effect: 5 of the 50 off-target dips of the dry run
+  became on target with the caution; nothing changed on the known objects (0 of 410).
+- **Alternatives:** judge only our star's own pixels (then a neighbour's wing counts as "on target" and the test
+  loses the near neighbours, its main purpose); leave it (risk of dropping a real planet during an instrument event).
+- **To review:** the 45 off-target dips were not looked at one by one; a few plots by eye would confirm the
+  "edge of the stamp" pattern. Whether an on-target dip with `centroid_other_source` should count as a candidate
+  is open (now: yes, marked).

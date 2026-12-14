@@ -76,3 +76,28 @@ The Kaggle-side metric (about 18,000 flipped test windows per model) agrees: 2.2
 threshold and about 10x fewer at 0.1%, for a recall cost of 0.008 (8 of 9 pairs lower, the largest -0.020 for
 `cf_inv_f1_s0`, the only model below 0.90 at 0.894). Nothing here argues for stopping: run 9b (the last 6 models) was
 pushed 14 Dec 05:31 local.
+
+## Run 9b: the last six models; all 15 flipped-negatives models (measured 14 Dec, 13:30)
+
+Run 9b (Kaggle, 3.9 GPU h) trained `cf_inv_f{3,4}_s1` and `cf_inv_f{1-4}_s2`. Same test (3,000 held-out noise
+windows per model, `results/inverted_window_fpr_run9b_2026-12-14.csv`), each model compared with the old model of
+the same fold and seed.
+
+| | flipped passing at 1% threshold | at 0.1% threshold | held-out findable R@1% |
+|---|---|---|---|
+| old models, same 6 fold/seed pairs (`cf_f*`) | 11.1% (9.1-13.0%) | 3.4% | 0.931 (0.913-0.942) |
+| run 9b (`cf_inv_f*`) | **1.9%** (1.3-2.4%) | **0.34%** (0.2-0.6%) | 0.920 (0.901-0.935) |
+| all 15 old models (`cf_f*`) | 10.7% (9.1-13.0%) | 3.4% (0.8-6.6%) | 0.925 (0.911-0.942) |
+| **all 15 new models (`cf_inv_f*`)** | **2.1%** (1.3-2.9%) | **0.40%** (0.0-1.0%) | **0.916** (0.894-0.935) |
+
+The Kaggle-side metric (about 18,000 flipped test windows per model) agrees: 2.1% (1.5-2.7%) over the 15 models.
+
+**Meaning.** With all 15 models in: training with flipped light curves as negatives cuts the flipped false alarms
+5.0x at the 1% threshold and 8.5x at the 0.1% threshold. The price is 0.009 of recall on clear transits (0.925 ->
+0.916; 14 of 15 pairs lower; paired t-test p = 0.005, Wilcoxon p = 0.0002), so the cost is real but small: about one
+clear transit in a hundred. One model (`cf_inv_f1_s0`, 0.894) is below 0.90; the search averages three models per
+fold, so it is kept. A flipped window still passes about twice as often as an upright one (2.1% vs 1% by
+construction), which makes the flipped-noise estimate of search 2 somewhat pessimistic, on the safe side; part of
+that remainder is the data, not the models (more bumps than dips, `results/dip_bump_symmetry_2026-12-14.md`).
+
+Search 2 (the whole-sector search with these 15 models) was pushed to Kaggle on 14 Dec.

@@ -22,6 +22,14 @@ look by eye come after. `cautions` lists things that do not reject an event but 
                   for shallow dips; needs the centroid test)
   blend_unknown   no neighbour list for the star
   deep_dip_star   the star has a dip with SNR > 15 somewhere (these stars were kept out of training)
+  centroid_unmeasured  the centroid test (centroid.py) was run but the dip is too faint in the pixel images, or
+                  there are no pixel data: nothing says the dip is on our star
+  centroid_other_source  the dip is on our star, but something stronger changed elsewhere in the pixel stamp at
+                  the same time (often an instrument effect: look at the event before trusting it)
+
+The centroid test (AI-assisted, Claude, 14 Dec) is the one check on pixel data. It is run only on events that
+passed everything else (each needs a 45 MB download). `add_centroid` writes its verdict into the table: a dip whose
+missing light sits on another star gets the flag `centroid_off_target` and so falls to `failed_vetting`.
 """
 from __future__ import annotations
 
@@ -31,7 +39,9 @@ from transit_hunter.exofop import KNOWN_STATUSES
 
 TIERS = ["known", "eclipsing_binary", "failed_vetting", "candidate_on_known_star", "candidate"]
 CANDIDATE_TIERS = TIERS[3:]
-CAUTIONS = ["near_gap", "blend_possible", "blend_unknown", "deep_dip_star"]
+CAUTIONS = ["near_gap", "blend_possible", "blend_unknown", "deep_dip_star", "centroid_unmeasured",
+            "centroid_other_source"]
+CENTROID_FLAG = "centroid_off_target"
 
 
 def _true(row, col: str) -> bool:
@@ -67,6 +77,24 @@ def cautions_of(row) -> list[str]:
         out.append("blend_possible")
     if _true(row, "deep_dip"):
         out.append("deep_dip_star")
+    if row.get("cen_status", None) in ("weak", "no_data"):
+        out.append("centroid_unmeasured")
+    if pd.notna(row.get("cen_other_spot_pix", float("nan"))):
+        out.append("centroid_other_source")
+    return out
+
+
+def add_centroid(events: pd.DataFrame, centroid: pd.DataFrame) -> pd.DataFrame:
+    """events + the cen_* columns of `centroid` (same index; rows that were not tested stay empty), and the flag
+    `centroid_off_target` appended to `flags` where the verdict is off_target. Call add_tiers afterwards."""
+    cols = [c for c in centroid.columns if c.startswith("cen_")]
+    out = events.drop(columns=[c for c in cols if c in events.columns]).join(centroid[cols])
+    off = out["cen_status"] == "off_target"
+    flags = out["flags"].fillna("") if "flags" in out else pd.Series("", index=out.index)
+    out["flags"] = [f"{f};{CENTROID_FLAG}".strip(";") if o and CENTROID_FLAG not in f.split(";") else f
+                    for f, o in zip(flags, off)]
+    if "passed" in out:
+        out["passed"] = out["passed"].astype(bool) & ~off
     return out
 
 

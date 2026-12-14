@@ -10,49 +10,13 @@
 # Run 9b (written 14 Dec 01:30 while 9a runs, so the next daily run pushes it as soon as 9a is collected): the last
 # 6 cf_inv models, cf_inv_f{3,4}_s1 and cf_inv_f{1-4}_s2. Same settings as runs 8 and 9a (p_neg_invert 0.25).
 # Then: kaggle_sync_data.py --models with all 15 cf_inv dirs (runs 8, 9a, 9b), search 2.
-# Expected GPU: run 8 took 2.1 h for 3 models (0.67 h each incl. evaluation) -> 6 x 0.67 = ~4.0 h; time limit 5 h.
-job: train
+# Runs 9a + 9b finished 14 Dec (3.9 GPU h each); all 15 cf_inv models exist (results/kaggle/2026-12-13 and -14).
+#
+# Search 2 (written 14 Dec 13:30): the whole-sector search again, now with the 15 cf_inv models (trained with
+# flipped light curves as negatives). Why: search 1's models fired 13x more on flipped light curves than on real
+# ones, so no score cut gave a usable candidate list. Same search code and settings as search 1 (max_nan_frac is
+# read from the models' config.json; all 15 configs carry the fold table's sha256, repeated here as a guard).
+# Needs: kaggle_sync_data.py --models with the 15 cf_inv dirs. Expected GPU: search 1 took 31 min; time limit 5 h.
+job: search
 time_limit_h: 5
-runs:
-  - name: cf_inv_f3_s1
-    model_kw: {detach_locator: true}
-    pipeline: {max_nan_frac: 0.25, p_neg_invert: 0.25}
-    crossfit_fold: 3
-    epochs: 30
-    time_budget_h: 0.6
-    seed: 1
-  - name: cf_inv_f4_s1
-    model_kw: {detach_locator: true}
-    pipeline: {max_nan_frac: 0.25, p_neg_invert: 0.25}
-    crossfit_fold: 4
-    epochs: 30
-    time_budget_h: 0.6
-    seed: 1
-  - name: cf_inv_f1_s2
-    model_kw: {detach_locator: true}
-    pipeline: {max_nan_frac: 0.25, p_neg_invert: 0.25}
-    crossfit_fold: 1
-    epochs: 30
-    time_budget_h: 0.6
-    seed: 2
-  - name: cf_inv_f2_s2
-    model_kw: {detach_locator: true}
-    pipeline: {max_nan_frac: 0.25, p_neg_invert: 0.25}
-    crossfit_fold: 2
-    epochs: 30
-    time_budget_h: 0.6
-    seed: 2
-  - name: cf_inv_f3_s2
-    model_kw: {detach_locator: true}
-    pipeline: {max_nan_frac: 0.25, p_neg_invert: 0.25}
-    crossfit_fold: 3
-    epochs: 30
-    time_budget_h: 0.6
-    seed: 2
-  - name: cf_inv_f4_s2
-    model_kw: {detach_locator: true}
-    pipeline: {max_nan_frac: 0.25, p_neg_invert: 0.25}
-    crossfit_fold: 4
-    epochs: 30
-    time_budget_h: 0.6
-    seed: 2
+fold_sha256: 9df074d19c1ab4cc824a5a5eb85aa51e28039f015603d3703a24087b85011e9b

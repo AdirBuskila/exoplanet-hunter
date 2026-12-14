@@ -170,8 +170,8 @@ confirmation needs follow-up by other teams.
   `results/candidates/tic_neighbours.csv`; needed eclipse depth D = depth / flux ratio). Informational, NOT a flag: a
   neighbour could make 95% of known-planet transits (shallow) vs 67% of EB dips; only 1 of the 18 EB dips missed by
   the other checks could be a 2-px blend, so missed EBs are mostly on-target (`results/neighbours_known_2026-12-14.md`).
-  Still to build: odd/even for duos, centroid (target pixel files), TRICERATOPS (ExoFOP match and the joined
-  candidate table: done 14 Dec).
+  Still to build: odd/even for duos, TRICERATOPS (ExoFOP match, the joined candidate table and the centroid
+  test: done 14 Dec).
 - 14 Dec (daily task): 01:30 nearby-star blend check (`neighbours.py`, `scripts/13_neighbour_check.py`): information
   only, it cannot reject shallow dips; the EB dips that pass our checks are mostly NOT blends. 05:30: run 9a COLLECTED
   (3.9 GPU h, `results/kaggle/2026-12-14/outputs/`, 6 cf_inv models): flipped pass rate 2.3% at the 1% threshold (old
@@ -183,7 +183,7 @@ confirmation needs follow-up by other teams.
   today's TOI + CTOI tables (dated copies in data/catalogs; never overwrite `exofop_toi.csv`, the trained models'
   masks depend on it); status per event incl. `toi_similar` (same depth/duration within x2 as the star's TOI but off
   the predicted time = drifted ephemeris, treated as known). Search 1, score >= 0.9: 637 events, 115 known, 519 on
-  stars with no TOI/CTOI. Vetting still to build: centroid (target pixel files), TRICERATOPS.
+  stars with no TOI/CTOI. Vetting still to build: TRICERATOPS (centroid: done 14 Dec 13:30).
 - 14 Dec 09:30 (daily task): `scripts/15_candidate_table.py --events <events.csv> --min-score <cut> --date <d>
   --symmetry results/candidates/dip_bump_symmetry_2026-12-14.csv` = the whole vetting chain in one command (checks
   of 11, neighbours of 13, ExoFOP of 14) -> private `vetted.csv`, `candidates.csv` (tier + cautions per event),
@@ -198,6 +198,27 @@ confirmation needs follow-up by other teams.
   box strength). The noise table has a like-with-like row "clean, no strong bump"; use it for search 2.
   Run 9b (pushed 03:31 UTC) was still in Kaggle's queue at 09:50 local (6.3 h; run 8 waited ~8 h and ran). If it is
   still queued after ~12 h, suspect the notebook slug (see Environment).
+- 14 Dec 13:30 (daily task): run 9b COLLECTED (3.9 GPU h): all 15 `cf_inv` models exist (run 8's in
+  `results/kaggle/2026-12-13/outputs`, the other 12 in `results/kaggle/2026-12-14/outputs`). All 15 vs the old 15:
+  flipped windows passing the 1% threshold 10.7% -> 2.1%, at 0.1% 3.4% -> 0.40%; held-out findable R@1% 0.925 ->
+  0.916 (`results/flipped_noise_2026-12-13.md`). SEARCH 2 pushed 14:29 local (job.yaml: search, fold_sha256; dataset
+  synced with the 15 cf_inv models). When it is collected: `scripts/10_search_report.py --outputs
+  results/kaggle/<date>/outputs/search --date <date> --runs "results/kaggle/2026-12-1[34]/outputs/cf_inv_f*_s*"`,
+  the cut = lowest score with <= 0.01 flipped events per light curve (Adir's rule), then
+  `scripts/15_candidate_table.py --events .../events.csv --min-score <cut> --date <d> --symmetry
+  results/candidates/dip_bump_symmetry_2026-12-14.csv --centroid`.
+  Centroid test built: `src/transit_hunter/centroid.py` + `scripts/17_centroid_check.py` (difference image of the
+  target pixel file; pixel files from MAST by URL -> `data/processed/tpf/*.npz`, ~6 MB each, 1.5 GB so far). The
+  star's position = catalogue position + proper motion through the file's WCS (NOT the brightest pixel: that called
+  6% of confirmed-planet transits off target). Thresholds (`CentroidThresholds`): spot >= 5 sigma to be measured;
+  off target = > 3 error bars AND > 1 pixel, error-bar floor 0.15 pixel. On known objects
+  (`results/centroid_known_2026-12-14.md`): 0 of 220 planet transits off target, only 16% of dips measurable, the 20
+  measurable EB dips are all on target (those binaries are the M dwarf itself). In the candidate table:
+  `--centroid` tests the events that pass everything else; off_target -> flag `centroid_off_target` ->
+  failed_vetting; weak/no_data -> caution `centroid_unmeasured`; on target but a stronger spot elsewhere in the
+  stamp -> on_target + caution `centroid_other_source`. Dry run on search 1's 182 passing events (private
+  `results/candidates/search_2026-12-09/centroid_dryrun.csv`): 77 measurable, 45 off target (many at the stamp
+  edge), 32 on target. Next for vetting: plots of a few off-target cases by eye, TRICERATOPS, odd/even for duos.
 - Prior work to stay clear of: ExoMiner++ (arXiv:2502.09790), ExoMiner++ 2.0 (arXiv:2601.14877),
   Salinas et al. transformer without phase folding (arXiv:2502.07542), Planet Hunters TESS
   (arXiv:2011.13944). Our niche must be narrower: a stellar population and/or the newest sectors.

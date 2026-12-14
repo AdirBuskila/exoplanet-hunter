@@ -107,3 +107,25 @@ def test_dip_bump_scores_are_symmetric():
     t = mod.count_table(df).set_index("box SNR >=")
     assert t.loc[7, "light curves with such a dip"] == 3 and t.loc[15, "with such a bump"] == 2
     assert t.loc[25, "bumps / dips"] == "1.00"
+
+
+def test_centroid_off_target_fails_and_unmeasured_is_a_caution():
+    """AI-assisted (Claude), 14 Dec: the pixel test joins the table through add_centroid."""
+    import pandas as pd
+    from transit_hunter.candidates import add_centroid, add_tiers
+    ev = pd.DataFrame(dict(tic=[1, 2, 3, 4], sector=99, score=[0.99, 0.98, 0.97, 0.96], flags=["", "", "", "v_shape"],
+                           passed=[True, True, True, False], nb_n_possible=0))
+    cen = pd.DataFrame(dict(cen_status=["on_target", "off_target", "weak"], cen_offset_pix=[0.1, 2.0, float("nan")]),
+                       index=[0, 1, 2])                    # row 3 failed before, so it was never tested
+    out = add_centroid(ev, cen)
+    assert out["flags"].tolist() == ["", "centroid_off_target", "", "v_shape"]
+    assert out["passed"].tolist() == [True, False, True, False]
+    t = add_tiers(out).set_index("tic")
+    assert t.loc[1, "tier"] == "candidate" and t.loc[1, "cautions"] == ""
+    assert t.loc[2, "tier"] == "failed_vetting"
+    assert t.loc[3, "tier"] == "candidate" and t.loc[3, "cautions"] == "centroid_unmeasured"
+    assert t.loc[4, "tier"] == "failed_vetting" and t.loc[4, "cautions"] == ""
+    assert add_centroid(out, cen)["flags"].tolist() == out["flags"].tolist()      # running it twice adds nothing
+    cen["cen_other_spot_pix"] = [4.0, float("nan"), float("nan")]
+    t = add_tiers(add_centroid(ev, cen)).set_index("tic")
+    assert t.loc[1, "tier"] == "candidate" and t.loc[1, "cautions"] == "centroid_other_source"
