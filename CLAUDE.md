@@ -171,6 +171,18 @@ confirmation needs follow-up by other teams.
   neighbour could make 95% of known-planet transits (shallow) vs 67% of EB dips; only 1 of the 18 EB dips missed by
   the other checks could be a 2-px blend, so missed EBs are mostly on-target (`results/neighbours_known_2026-12-14.md`).
   Still to build: odd/even for duos, centroid (target pixel files), ExoFOP cross-match, TRICERATOPS.
+- 14 Dec (daily task): 01:30 nearby-star blend check (`neighbours.py`, `scripts/13_neighbour_check.py`): information
+  only, it cannot reject shallow dips; the EB dips that pass our checks are mostly NOT blends. 05:30: run 9a COLLECTED
+  (3.9 GPU h, `results/kaggle/2026-12-14/outputs/`, 6 cf_inv models): flipped pass rate 2.3% at the 1% threshold (old
+  models, same fold/seed: 10.6%), 0.27% at 0.1% (2.6%), findable R@1% 0.917 (0.926); all 9 cf_inv so far: 2.3%, 0.914.
+  Run 9b (last 6) pushed 05:31 local. After it: `kaggle_sync_data.py --models` with all 15 cf_inv dirs (2026-12-13,
+  2026-12-14 and 9b's folder), `job: search` (search 2), `10_search_report.py`, then `11_vet_events.py --events`,
+  `13_neighbour_check.py --events`, `14_exofop_crossmatch.py --events`.
+  ExoFOP cross-match built (`exofop.py`, `scripts/14_exofop_crossmatch.py`, `results/exofop_crossmatch_2026-12-14.md`):
+  today's TOI + CTOI tables (dated copies in data/catalogs; never overwrite `exofop_toi.csv`, the trained models'
+  masks depend on it); status per event incl. `toi_similar` (same depth/duration within x2 as the star's TOI but off
+  the predicted time = drifted ephemeris, treated as known). Search 1, score >= 0.9: 637 events, 115 known, 519 on
+  stars with no TOI/CTOI. Vetting still to build: centroid (target pixel files), TRICERATOPS.
 - Prior work to stay clear of: ExoMiner++ (arXiv:2502.09790), ExoMiner++ 2.0 (arXiv:2601.14877),
   Salinas et al. transformer without phase folding (arXiv:2502.07542), Planet Hunters TESS
   (arXiv:2011.13944). Our niche must be narrower: a stellar population and/or the newest sectors.

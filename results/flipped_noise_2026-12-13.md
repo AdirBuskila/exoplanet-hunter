@@ -57,3 +57,22 @@ the choice is put back to Adir (13 Dec) instead of applying the rule automatical
 **Decision (Adir, 13 Dec ~23:00, asked in chat):** option (c) anyway: a 4x reduction at no real recall cost, and the
 remaining ~2x excess only makes the flipped-noise false-alarm estimate pessimistic (safe). Next: train the other 12
 `cf_inv` models (runs 9a + 9b, ~4 GPU h each), then search 2 with the 15 cf_inv models.
+
+## Run 9a: six more flipped-negatives models (measured 14 Dec, 05:30)
+
+Run 9a (Kaggle, 3.9 GPU h) trained `cf_inv_f{1-4}_s0` and `cf_inv_f{1,2}_s1`. Same test as above (3,000 held-out
+noise windows per model, `results/inverted_window_fpr_run9a_2026-12-14.csv`), each model compared with the old model
+of the same fold and seed.
+
+| | flipped passing at 1% threshold | at 0.1% threshold | held-out findable R@1% |
+|---|---|---|---|
+| old models, same 6 fold/seed pairs (`cf_f*`) | 10.6% | 2.6% | 0.926 |
+| run 9a (`cf_inv_f*`) | **2.3%** (1.7-2.9%) | **0.27%** (0.0-0.6%) | 0.917 (0.894-0.933) |
+| all 9 `cf_inv` models so far (runs 8 + 9a) | 2.3% (1.6-2.9%) | 0.44% | 0.914; paired change -0.008 |
+
+The Kaggle-side metric (about 18,000 flipped test windows per model) agrees: 2.2% (1.5-2.5%).
+
+**Meaning.** The trial on fold 0 repeats on the other four folds: about 4.5x fewer flipped false alarms at the 1%
+threshold and about 10x fewer at 0.1%, for a recall cost of 0.008 (8 of 9 pairs lower, the largest -0.020 for
+`cf_inv_f1_s0`, the only model below 0.90 at 0.894). Nothing here argues for stopping: run 9b (the last 6 models) was
+pushed 14 Dec 05:31 local.

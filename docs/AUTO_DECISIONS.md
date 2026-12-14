@@ -279,3 +279,34 @@ Format: date, decision, alternatives, why (with numbers), what to review.
   conversion is needed); a flag at a stricter setting (1 px, D <= 0.5) - still 30% of planets would be lost.
 - **To review:** be able to explain D = depth / flux ratio, why the test can only rule neighbours out, and why the
   planet share is higher than the EB share (depth, not nature).
+
+## 2026-12-14 (daily task, run 05:30): run 9a is fine, run 9b goes ahead
+- **Result:** run 9a (6 cf_inv models, 3.9 GPU h) collected. Flipped windows passing the 1% threshold: 2.3% (1.7-2.9%)
+  vs 10.6% for the old models of the same fold and seed; at 0.1%: 0.27% vs 2.6%. Held-out findable R@1% 0.917
+  (0.894-0.933) vs 0.926; over all 9 cf_inv models the paired change is -0.008 (`results/flipped_noise_2026-12-13.md`).
+- **Decision:** let run 9b run (pushed 05:31 local, before these numbers were in; it was queued at 01:30) and go on to
+  search 2 with all 15 cf_inv models as planned.
+- **Alternatives:** stop 9b and retrain `cf_inv_f1_s0` (the one model below 0.90, at 0.894) with another seed; a
+  lower p_neg_invert. Not done: one model of 15 at 0.894 does not change an ensemble of 3 per fold, and the mean
+  (0.914) is above the 0.90 line set on 13 Dec.
+- **To review:** the trade is 0.8 points of recall for ~4.5x fewer flipped false alarms; be able to say why the
+  flipped test matters (it is our only noise estimate that contains no real transits).
+
+## 2026-12-14 (daily task, run 05:30): ExoFOP cross-match; a look-alike dip on a TOI star counts as known
+- **Built:** `src/transit_hunter/exofop.py` + `scripts/14_exofop_crossmatch.py` (7 tests). It downloads today's TOI
+  table AND the community-TOI (CTOI) table (the search only used the 22 Nov TOI table for timing) and gives each
+  event a status: on a predicted transit of a TOI / CTOI, similar to one, star has one, or not on ExoFOP. The timing
+  window grows with the orbits since the catalogue epoch (epoch error + orbits x period error).
+- **Result on search 1, score >= 0.9** (`results/exofop_crossmatch_2026-12-14.md`): 637 events; 94 on a TOI transit,
+  1 on a CTOI transit, 519 on stars with no TOI or CTOI (174 of them also not flagged as EB / deep-dip / known planet
+  - not a candidate count, they are not vetted). No new TOI appeared on our stars since 22 Nov.
+- **Finding:** 21 events were on TOI stars but NOT at a predicted transit time. Looked at each: on 4 stars they sit at
+  one constant phase of the catalogued period (0.21, -0.12, -0.04 of an orbit) with the catalogued depth and duration,
+  i.e. the same object with an ephemeris that drifted far beyond its quoted error; the 5th star's TOI has a nonsense
+  period (1462 d for a single transit).
+- **Decision:** new status `toi_similar` / `ctoi_similar` = not at a predicted time, but depth AND duration within a
+  factor 2 of the star's TOI / CTOI; treated as known, never as a new candidate. 20 of the 21 events fall here.
+- **Alternatives:** time match only (would have listed known planets as "new"); drop every event on a star with any
+  TOI (would lose a second, longer-period planet in a known system, the most interesting case).
+- **To review:** the factor 2 is Claude's value; be able to explain why old ephemerides drift (period error x number
+  of orbits) and why "not on ExoFOP as of 14 Dec 2026" needs both lists.
