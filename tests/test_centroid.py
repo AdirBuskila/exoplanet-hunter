@@ -172,3 +172,17 @@ def test_script_tables(tmp_path):
     assert c.loc["eb", "no pixel data / no flank"] == 1 and c.loc["eb", "off target %"] == "-"
     text = mod.known_report(df, "2026-12-14", mod.CentroidThresholds(), 5.0)
     assert "TIC" not in text and "| planet |" in text
+
+
+def test_reference_is_the_catalogue_position_not_the_brightest_pixel():
+    """Our star is faint and sits next to a 30x brighter one (the usual case for M dwarfs in crowded fields):
+    a dip on our star must still be on target."""
+    rng = np.random.default_rng(7)
+    t = 2000.0 + np.arange(0, 6.0, CAD)
+    bright_nb = (6.6, 5.9)                                  # 1.5 pixels away
+    dim = (np.abs(t - 2003.0) <= 0.05).astype(float) * 0.1
+    f = psf(TARGET, 300.0)[None] * (1.0 - dim)[:, None, None] + psf(bright_nb, 9000.0)[None]
+    f = (f + rng.normal(0, 3.0, f.shape)).astype(np.float32)
+    r = centroid_test(t, f, 2002.95, 2003.05, TARGET)
+    assert r["cen_status"] == "on_target", r
+    assert r["cen_offset_pix"] < 0.35

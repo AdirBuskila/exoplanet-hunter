@@ -14,21 +14,22 @@ pixels, one image per 2 minutes). The test:
 
 The difference image shows only the light that went missing during the dip, so its bright spot sits on the star
 that dimmed. We measure where that spot is (its "centroid" = brightness-weighted mean position) and compare it
-with where our star is in the out-of-transit image.
+with where our star is: its catalogue position (sky coordinates, moved by its proper motion to the date of the
+sector, then converted to pixels with the file's own sky map).
 
 How sure is the position? We build many "control" difference images the same way at other times of the same
 sector, where nothing happened. They hold only noise (and the star's slow variability). Adding each of them to
 the real difference image and measuring the spot again shows how far noise alone moves it; that scatter is the
 error bar. The same control images tell how strong the spot is (cen_snr).
 
-Verdict (`cen_status`; thresholds in CentroidThresholds are Claude's first values, to be calibrated on known
-planets and known eclipsing binaries):
+Verdict (`cen_status`; thresholds in CentroidThresholds, set by Claude from the known planets in our sample,
+14 Dec, to review):
   no_data     no pixel data, or the dip has no data on one side
   weak        the spot is too faint to locate (cen_snr below the limit): the test says nothing
   on_target   the spot is on our star (within the error)
   off_target  the spot is clearly somewhere else: the dip belongs to another star
 
-Limits: two stars closer than about half a pixel (~10 arcsec) cannot be separated; the test needs a dip that is
+Limits: a neighbour closer than one pixel (21 arcsec) is not told apart from our star; the test needs a dip that is
 visible in single pixels, so shallow dips of faint stars end as "weak".
 """
 from __future__ import annotations
@@ -54,7 +55,13 @@ _TP_NAME_RE = re.compile(r"(https://\S+?(tess\d+-s(\d{4})-(\d{16})-\d{4}-s_tp\.f
 class CentroidThresholds:
     min_snr: float = 5.0          # the difference-image spot must be this many sigma to be located at all
     min_offset_sigma: float = 3.0  # off target = offset larger than this many error bars ...
-    min_offset_pix: float = 0.5    # ... AND larger than this (the method's own floor; about 10 arcsec)
+    min_offset_pix: float = 1.0    # ... AND at least one whole TESS pixel (21 arcsec)
+    sys_floor_pix: float = 0.15    # added to every error bar: what the 3x3 centroid itself is good for
+    # Calibration, 14 Dec (results/centroid_known_2026-12-14.md): 220 transits of confirmed planets on 32 stars
+    # have a scatter of 0.17 pixel per axis with no mean shift; even at spot SNR > 15, 5% are beyond 0.29
+    # pixel (the centroid of a 3x3 box is pulled towards the box centre), and the noise-only error bar put 30%
+    # of them beyond 3 sigma. The largest planet offset is 1.01 pixel (2.4 sigma), the largest beyond 3 sigma
+    # 0.74. With these values no known planet is called off target.
 
 
 # ----------------------------------------------------------------------------------------------------------
@@ -249,7 +256,7 @@ def _robust_std(x) -> float:
 def centroid_test(time, flux, t_start: float, t_end: float, target_xy=None, n_control: int = 40, seed: int = 0,
                   th: CentroidThresholds = CentroidThresholds()) -> dict:
     """The centroid test for one dip. time: (n,), flux: (n, ny, nx) images, target_xy: (column, row) of our star
-    (from read_tpf; None or NaN = take the brightest pixel of the out-of-transit image).
+    (from read_tpf; None or NaN = take the brightest star of the out-of-transit image).
 
     Returns cen_status (see the module docstring) and the numbers behind it:
       cen_snr           strength of the difference-image spot (its 3x3 sum / the same sum in the control images)
@@ -270,9 +277,14 @@ def centroid_test(time, flux, t_start: float, t_end: float, target_xy=None, n_co
     if len(ctrl) < 10:
         return res
 
-    # where is our star? the brightest out-of-transit pixel next to its catalogue position
-    star_pix = peak_pixel(out, near=target_xy, radius=1)
-    sx, sy = centroid_xy(out, star_pix)
+    # where is our star? at its catalogue position (read_tpf: sky coordinates + proper motion -> pixel).
+    # NOT the brightest pixel nearby: our faint M dwarfs often sit on the wing of a brighter neighbour, and on
+    # 14 Dec that reference called 14 of 220 confirmed-planet transits "off target" although their spot was
+    # exactly on the catalogue position. Without a catalogue position: the brightest out-of-transit pixel.
+    if target_xy is not None and np.all(np.isfinite(target_xy)):
+        sx, sy = float(target_xy[0]), float(target_xy[1])
+    else:
+        sx, sy = centroid_xy(out, peak_pixel(out))
     # where did light go missing? the brightest pixel of the difference image, anywhere in the stamp
     spot_pix = peak_pixel(diff)
     noise = _robust_std([box_sum(c, spot_pix) for c in ctrl])
@@ -289,7 +301,7 @@ def centroid_test(time, flux, t_start: float, t_end: float, target_xy=None, n_co
         trial.append(centroid_xy(img, peak_pixel(img, near=spot_pix, radius=1)))
     trial = np.array(trial, dtype=float)
     sigma = float(np.hypot(_robust_std(trial[:, 0]), _robust_std(trial[:, 1])))
-    sigma = max(sigma, 0.02)   # floor: a 3x3 centroid is never better than a few hundredths of a pixel
+    sigma = float(np.hypot(sigma, th.sys_floor_pix))   # noise + the method's own floor
     off = float(np.hypot(cx - sx, cy - sy))
     res.update(cen_dx=cx - sx, cen_dy=cy - sy, cen_offset_pix=off, cen_offset_arcsec=off * PIXEL_ARCSEC,
                cen_sigma_pix=sigma, cen_offset_sigma=off / sigma)

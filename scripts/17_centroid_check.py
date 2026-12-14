@@ -104,7 +104,8 @@ def known_report(df: pd.DataFrame, date: str, th: CentroidThresholds, min_snr: f
              "example a background eclipsing binary).", "",
              f"**Settings.** A dip is measured only when its spot is at least {th.min_snr:g} sigma "
              f"(and its light-curve SNR >= {min_snr:g}). \"Off target\" = offset > {th.min_offset_sigma:g} error bars "
-             f"AND > {th.min_offset_pix:g} pixel ({th.min_offset_pix * 21:.0f} arcsec).", "",
+             f"AND > {th.min_offset_pix:g} pixel ({th.min_offset_pix * 21:.0f} arcsec); every error bar includes a floor of "
+             f"{th.sys_floor_pix:g} pixel for the method itself.", "",
              "**Expectation.** Confirmed planets must be on target (an off-target one is a false alarm of the "
              "test). TOIs that ExoFOP lists as false positives and catalogued eclipsing binaries may be either: "
              "some are our star itself (a real binary), some are neighbours.", "",
@@ -114,7 +115,30 @@ def known_report(df: pd.DataFrame, date: str, th: CentroidThresholds, min_snr: f
         q.columns = ["group", "offset median (pix)", "90%", "99%"]
         e = m.groupby("group")["cen_sigma_pix"].median().round(3).reset_index(name="median error bar (pix)")
         lines += ["## Offsets of the measured dips", ""] + _md(q.merge(e, on="group")) + [""]
+        lines += ["No mean shift between the spots and the catalogue positions: "
+                  f"{m['cen_dx'].mean():+.2f} / {m['cen_dy'].mean():+.2f} pixel (column / row), scatter "
+                  f"{m['cen_dx'].std():.2f} / {m['cen_dy'].std():.2f}. So the catalogue position (with proper "
+                  "motion) is a sound reference.", ""]
+        lines += ["## Would a neighbour be caught? (real data, shifted reference)", "",
+                  "Our sample has no measurable dip that is known to come from a neighbour, so this is the nearest "
+                  "real-data test: take every measured dip and pretend our star were d pixels to the side of "
+                  "where it is. The dip then IS off target by d, with the real noise of that dip.", ""]
+        lines += _md(shifted_reference(m, th)) + [""]
     return "\n".join(lines) + "\n"
+
+
+def shifted_reference(m: pd.DataFrame, th: CentroidThresholds, shifts=(1.0, 1.25, 1.5, 2.0, 3.0)) -> pd.DataFrame:
+    """Share of the measured dips that would be called off target if the star were `d` pixels away from its
+    true place (mean over the four directions along the pixel axes)."""
+    rows = []
+    for d in shifts:
+        hit = []
+        for ax, ay in ((d, 0), (-d, 0), (0, d), (0, -d)):
+            off = np.hypot(m["cen_dx"] + ax, m["cen_dy"] + ay)
+            hit.append(((off > th.min_offset_pix) & (off / m["cen_sigma_pix"] > th.min_offset_sigma)).mean())
+        rows.append({"neighbour distance (pixel)": d, "arcsec": int(round(21 * d)),
+                     "dips called off target": f"{100 * np.mean(hit):.0f}%"})
+    return pd.DataFrame(rows)
 
 
 def main(argv=None):

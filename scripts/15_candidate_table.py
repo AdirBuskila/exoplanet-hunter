@@ -13,7 +13,9 @@ It runs, on the events with score >= --min-score:
   2. the nearby-star (blend) check (scripts/13_neighbour_check.py, src/transit_hunter/neighbours.py; MAST, cached)
   3. the ExoFOP TOI + CTOI match   (scripts/14_exofop_crossmatch.py, src/transit_hunter/exofop.py; downloaded
                                     once per --date)
-and gives each event a tier (src/transit_hunter/candidates.py). The centroid test (scripts/17_centroid_check.py) is not part of the tiers yet: it is being calibrated on known objects.
+and gives each event a tier (src/transit_hunter/candidates.py). With --centroid, the events that pass all of
+that also get the centroid test on pixel data (scripts/17_centroid_check.py, src/transit_hunter/centroid.py): a
+dip whose missing light sits on another star fails; one too faint to locate gets a caution.
 
 Noise after vetting: the search also ran on every light curve flipped upside down (no real transits there, the
 same noise). Their events above the cut go through the same light-curve checks, on the flipped light curve. The
@@ -27,7 +29,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from transit_hunter.candidates import CANDIDATE_TIERS, CAUTIONS, add_tiers, star_table, summary
+from transit_hunter.candidates import CANDIDATE_TIERS, CAUTIONS, add_centroid, add_tiers, star_table, summary
 from transit_hunter.config import LC_DIR, RESULTS_DIR, PipelineConfig
 from transit_hunter.exofop import crossmatch, fetch_tables, load_ephemerides
 from transit_hunter.neighbours import fetch_neighbours
@@ -78,7 +80,11 @@ def report(table: pd.DataFrame, date: str, min_score: float, search: str, n_lc: 
              f"Events with score >= {min_score:g}: {len(table)} on {table['tic'].nunique()} stars.", ""]
     lines += _md(summary(table))
     lines += ["", "Tiers are tested top to bottom and the first that applies wins. 'candidate' means the dip passed",
-              "the automatic checks, NOT that it is a planet: the centroid test and a look by eye come next.", ""]
+              "the automatic checks, NOT that it is a planet: a look by eye and follow-up come next.", ""]
+    if "cen_status" in table:
+        n = table["cen_status"].value_counts()
+        lines += ["Centroid test (pixel data; run on the events that passed every other check): "
+                  + ", ".join(f"{k.replace('_', ' ')} {int(v)}" for k, v in n.items()) + ".", ""]
     failed = table[table["tier"] == "failed_vetting"]
     if len(failed):
         counts = failed["flags"].fillna("not_vetted").str.split(";").explode().value_counts()
@@ -129,6 +135,9 @@ def main(argv=None):
     ap.add_argument("--lc-dir", type=Path, default=LC_DIR)
     ap.add_argument("--max-nan-frac", type=float, default=0.25)   # the cross-fit models' search setting
     ap.add_argument("--no-flipped", action="store_true", help="skip vetting the flipped-run events")
+    ap.add_argument("--centroid", action="store_true", help="run the centroid test (pixel data, ~45 MB download "
+                    "per star and sector) on the events that pass every other check")
+    ap.add_argument("--centroid-min-snr", type=float, default=5.0)
     ap.add_argument("--symmetry", type=Path, help="per-light-curve table of scripts/16_dip_bump_symmetry.py "
                     "(adds the 'clean, no strong bump' row to the noise table)")
     args = ap.parse_args(argv)
@@ -153,6 +162,14 @@ def main(argv=None):
     out = crossmatch(out, load_ephemerides(toi_path, "toi"), load_ephemerides(ctoi_path, "ctoi"))
 
     table = add_tiers(out)
+    if args.centroid:   # AI-assisted (Claude), 14 Dec: the pixel test, only on what passed everything else
+        cen = _script("17_centroid_check.py")
+        tiers = add_tiers(out.assign(_row=out.index))
+        rows = tiers.loc[tiers["tier"].isin(CANDIDATE_TIERS), "_row"].to_numpy()
+        print(f"centroid test on {len(rows)} candidate events (pixel files from MAST) ...", flush=True)
+        sub = out.loc[rows]
+        res = cen.centroid_table(sub, cen.fetch_tpfs(zip(sub["tic"], sub["sector"])), args.centroid_min_snr)
+        table = add_tiers(add_centroid(out, res))
     table.to_csv(folder / "candidates.csv", index=False)
     star_table(table).to_csv(folder / "candidate_stars.csv", index=False)
     n_lc = n_flip = flipped = None
