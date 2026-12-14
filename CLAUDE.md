@@ -219,6 +219,13 @@ confirmation needs follow-up by other teams.
   stamp -> on_target + caution `centroid_other_source`. Dry run on search 1's 182 passing events (private
   `results/candidates/search_2026-12-09/centroid_dryrun.csv`): 77 measurable, 45 off target (many at the stamp
   edge), 32 on target. Next for vetting: plots of a few off-target cases by eye, TRICERATOPS, odd/even for duos.
+- 14 Dec 17:30 (daily task): search 2 still in Kaggle's queue (pushed 14:29 local; watcher from 13:30 attached).
+  Vetting sheets built: `src/transit_hunter/vetting_sheet.py` + `scripts/18_vetting_sheets.py --events <csv> --out-dir
+  <private dir> [--status off_target]` (one PNG per dip: aperture light curve, star field, difference image, difference
+  / noise; uses the pixel files already in data/processed/tpf). Search 1's 45 off-target dips: 17 have their spot within 1 px
+  of the stamp edge, median offset 2.8 px; 9 dips (5 stars) are borderline at 1.0-1.4 px; 5 sheets looked at by eye
+  (edge star / background change / compact spot just beside the star). Rule unchanged; for search 2, make sheets for every candidate
+  AND for off-target dips with offset < 1.5 px, and look at them before the list is final.
 - Prior work to stay clear of: ExoMiner++ (arXiv:2502.09790), ExoMiner++ 2.0 (arXiv:2601.14877),
   Salinas et al. transformer without phase folding (arXiv:2502.07542), Planet Hunters TESS
   (arXiv:2011.13944). Our niche must be narrower: a stellar population and/or the newest sectors.
