@@ -24,6 +24,8 @@ look by eye come after. `cautions` lists things that do not reject an event but 
   deep_dip_star   the star has a dip with SNR > 15 somewhere (these stars were kept out of training)
   centroid_unmeasured  the centroid test (centroid.py) was run but the dip is too faint in the pixel images, or
                   there are no pixel data: nothing says the dip is on our star
+  centroid_other_source  the dip is on our star, but something stronger changed elsewhere in the pixel stamp at
+                  the same time (often an instrument effect: look at the event before trusting it)
 
 The centroid test (AI-assisted, Claude, 14 Dec) is the one check on pixel data. It is run only on events that
 passed everything else (each needs a 45 MB download). `add_centroid` writes its verdict into the table: a dip whose
@@ -37,7 +39,8 @@ from transit_hunter.exofop import KNOWN_STATUSES
 
 TIERS = ["known", "eclipsing_binary", "failed_vetting", "candidate_on_known_star", "candidate"]
 CANDIDATE_TIERS = TIERS[3:]
-CAUTIONS = ["near_gap", "blend_possible", "blend_unknown", "deep_dip_star", "centroid_unmeasured"]
+CAUTIONS = ["near_gap", "blend_possible", "blend_unknown", "deep_dip_star", "centroid_unmeasured",
+            "centroid_other_source"]
 CENTROID_FLAG = "centroid_off_target"
 
 
@@ -76,6 +79,8 @@ def cautions_of(row) -> list[str]:
         out.append("deep_dip_star")
     if row.get("cen_status", None) in ("weak", "no_data"):
         out.append("centroid_unmeasured")
+    if pd.notna(row.get("cen_other_spot_pix", float("nan"))):
+        out.append("centroid_other_source")
     return out
 
 

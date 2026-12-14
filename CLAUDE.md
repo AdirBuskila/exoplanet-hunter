@@ -215,7 +215,10 @@ confirmation needs follow-up by other teams.
   (`results/centroid_known_2026-12-14.md`): 0 of 220 planet transits off target, only 16% of dips measurable, the 20
   measurable EB dips are all on target (those binaries are the M dwarf itself). In the candidate table:
   `--centroid` tests the events that pass everything else; off_target -> flag `centroid_off_target` ->
-  failed_vetting; weak/no_data -> caution `centroid_unmeasured`.
+  failed_vetting; weak/no_data -> caution `centroid_unmeasured`; on target but a stronger spot elsewhere in the
+  stamp -> on_target + caution `centroid_other_source`. Dry run on search 1's 182 passing events (private
+  `results/candidates/search_2026-12-09/centroid_dryrun.csv`): 77 measurable, 45 off target (many at the stamp
+  edge), 32 on target. Next for vetting: plots of a few off-target cases by eye, TRICERATOPS, odd/even for duos.
 - Prior work to stay clear of: ExoMiner++ (arXiv:2502.09790), ExoMiner++ 2.0 (arXiv:2601.14877),
   Salinas et al. transformer without phase folding (arXiv:2502.07542), Planet Hunters TESS
   (arXiv:2011.13944). Our niche must be narrower: a stellar population and/or the newest sectors.

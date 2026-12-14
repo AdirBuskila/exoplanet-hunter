@@ -186,3 +186,22 @@ def test_reference_is_the_catalogue_position_not_the_brightest_pixel():
     r = centroid_test(t, f, 2002.95, 2003.05, TARGET)
     assert r["cen_status"] == "on_target", r
     assert r["cen_offset_pix"] < 0.35
+
+
+def test_a_stronger_spot_far_away_does_not_reject_a_dip_on_our_star():
+    """Our star dims AND a bright star at the stamp edge dims more at the same time (e.g. the pointing moved):
+    on target, with the other spot reported. The same far star alone is off target."""
+    rng = np.random.default_rng(8)
+    t = 2000.0 + np.arange(0, 6.0, CAD)
+    far = (9.6, 9.4)                                           # 6 pixels away
+    dim = (np.abs(t - 2003.0) <= 0.05).astype(float)
+    noise = rng.normal(0, 3.0, (t.size, 11, 11))
+    both = psf(TARGET, 1000.0)[None] * (1 - 0.03 * dim)[:, None, None] + psf(far, 5000.0)[None] * (1 - 0.05 * dim)[:, None, None]
+    r = centroid_test(t, (both + noise).astype(np.float32), 2002.95, 2003.05, TARGET)
+    assert r["cen_status"] == "on_target" and r["cen_other_spot_pix"] > 5 and r["cen_offset_pix"] < 0.35, r
+    only_far = psf(TARGET, 1000.0)[None] + psf(far, 5000.0)[None] * (1 - 0.05 * dim)[:, None, None]
+    r = centroid_test(t, (only_far + noise).astype(np.float32), 2002.95, 2003.05, TARGET)
+    assert r["cen_status"] == "off_target" and np.isnan(r["cen_other_spot_pix"]), r
+    # the near neighbour of the other tests (2.9 pixels) still counts as off target
+    t2, f2, a, b = movie(np.random.default_rng(0), dip_on="neighbour", depth=0.1)
+    assert centroid_test(t2, f2, a, b, TARGET)["cen_status"] == "off_target"

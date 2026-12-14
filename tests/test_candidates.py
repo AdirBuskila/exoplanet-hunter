@@ -126,3 +126,6 @@ def test_centroid_off_target_fails_and_unmeasured_is_a_caution():
     assert t.loc[3, "tier"] == "candidate" and t.loc[3, "cautions"] == "centroid_unmeasured"
     assert t.loc[4, "tier"] == "failed_vetting" and t.loc[4, "cautions"] == ""
     assert add_centroid(out, cen)["flags"].tolist() == out["flags"].tolist()      # running it twice adds nothing
+    cen["cen_other_spot_pix"] = [4.0, float("nan"), float("nan")]
+    t = add_tiers(add_centroid(ev, cen)).set_index("tic")
+    assert t.loc[1, "tier"] == "candidate" and t.loc[1, "cautions"] == "centroid_other_source"

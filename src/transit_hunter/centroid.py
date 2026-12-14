@@ -263,10 +263,13 @@ def centroid_test(time, flux, t_start: float, t_end: float, target_xy=None, n_co
       cen_dx, cen_dy    spot position - star position, in pixels (column, row)
       cen_offset_pix, cen_offset_arcsec, cen_sigma_pix (error bar), cen_offset_sigma (= offset / error bar)
       cen_n_control     control images used
+      cen_other_spot_pix  only when the dip is on target but a STRONGER spot sits elsewhere in the stamp:
+                        that spot's distance from our star in pixels (something else happened at the same time)
     """
     nan = float("nan")
     res = dict(cen_status="no_data", cen_snr=nan, cen_dx=nan, cen_dy=nan, cen_offset_pix=nan,
-               cen_offset_arcsec=nan, cen_sigma_pix=nan, cen_offset_sigma=nan, cen_n_control=0)
+               cen_offset_arcsec=nan, cen_sigma_pix=nan, cen_offset_sigma=nan, cen_n_control=0,
+               cen_other_spot_pix=nan)
     time, flux = np.asarray(time), np.asarray(flux)
     d = difference_image(time, flux, t_start, t_end) if flux.ndim == 3 else None
     if d is None:
@@ -307,4 +310,23 @@ def centroid_test(time, flux, t_start: float, t_end: float, target_xy=None, n_co
                cen_sigma_pix=sigma, cen_offset_sigma=off / sigma)
     res["cen_status"] = ("off_target" if off / sigma > th.min_offset_sigma and off > th.min_offset_pix
                          else "on_target")
+    if res["cen_status"] == "off_target":
+        # Safeguard (14 Dec, after the dry run on search 1): the strongest spot of the image can be something
+        # else that happened at the same time (a bright star at the stamp edge that moved or varied), while our
+        # star dimmed too. If our star's own pixel is a separate peak of the difference image (brighter than its
+        # 8 neighbours) and strong enough by itself, the dip is on target and the other spot is only reported.
+        # A neighbour 1-2 pixels away does not pass this: its light falls off smoothly across our star's pixel,
+        # it makes no peak there.
+        tx, ty = peak_pixel(diff, near=(sx, sy), radius=1)
+        ny, nx = diff.shape
+        box = diff[max(ty - 1, 0):min(ty + 2, ny), max(tx - 1, 0):min(tx + 2, nx)]
+        own_noise = _robust_std([box_sum(c, (tx, ty)) for c in ctrl])
+        own_snr = box_sum(diff, (tx, ty)) / own_noise if own_noise > 0 else nan
+        ox, oy = centroid_xy(diff, (tx, ty))
+        if (diff[ty, tx] >= np.nanmax(box) and np.isfinite(own_snr) and own_snr >= th.min_snr
+                and np.hypot(ox - sx, oy - sy) <= th.min_offset_pix):
+            res.update(cen_status="on_target", cen_other_spot_pix=off, cen_snr=float(own_snr),
+                       cen_dx=ox - sx, cen_dy=oy - sy, cen_offset_pix=float(np.hypot(ox - sx, oy - sy)),
+                       cen_offset_arcsec=float(np.hypot(ox - sx, oy - sy)) * PIXEL_ARCSEC,
+                       cen_offset_sigma=float(np.hypot(ox - sx, oy - sy)) / sigma)
     return res

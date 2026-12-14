@@ -411,3 +411,23 @@ Format: date, decision, alternatives, why (with numbers), what to review.
 - **Alternatives:** keep it informational like the neighbour check (that one cannot exclude anything; this one can);
   require on_target to be a candidate (drops most shallow events).
 - **To review:** agree that "centroid_unmeasured" candidates stay in the list, marked.
+
+## 2026-12-14 (daily task, run 13:30): centroid dry run on search 1; a stronger spot elsewhere does not reject a dip on our star
+- **Dry run** (search 1's 182 events that pass every other check; not a candidate list, see 09:30): 77 could be
+  measured (82 too weak, 23 without data on one side of the dip, all next to gaps). Of the 77, **45 are off
+  target** (median 2.8 pixels away, many at the very edge of the pixel stamp or on a brighter star) and 32 on
+  target. So more than half of the measurable "passing" dips of search 1 are not dips of our star: instrument
+  effects or other stars. This agrees with the 09:30 result that search 1's list is mostly noise, and it is the
+  first check that removes a large part of it. 160 more pixel files downloaded (2.6 GB kept in total).
+- **Safeguard added after looking at these:** the test takes the strongest spot of the difference image. If our
+  star dims while something stronger happens elsewhere in the stamp, the verdict would be "off target" and a real
+  transit would be lost. Now: if our star's own pixel is a separate peak (brighter than its 8 neighbours), >= 5
+  sigma by itself and within 1 pixel of the catalogue position, the verdict is on_target and the other spot's
+  distance is kept (`cen_other_spot_pix`, caution `centroid_other_source`). A neighbour 1-3 pixels away does not
+  pass (its light makes no separate peak on our star; tested). Effect: 5 of the 50 off-target dips of the dry run
+  became on target with the caution; nothing changed on the known objects (0 of 410).
+- **Alternatives:** judge only our star's own pixels (then a neighbour's wing counts as "on target" and the test
+  loses the near neighbours, its main purpose); leave it (risk of dropping a real planet during an instrument event).
+- **To review:** the 45 off-target dips were not looked at one by one; a few plots by eye would confirm the
+  "edge of the stamp" pattern. Whether an on-target dip with `centroid_other_source` should count as a candidate
+  is open (now: yes, marked).
