@@ -54,6 +54,15 @@
 # notebook does the rest itself (clone, install, download 600 light curves, train both networks for 8 epochs, search, vet).
 # What we learn: does every cell run on a clean Kaggle machine, how long does it take, are the demo numbers sensible.
 # Expected: 0.5-1 GPU h. No data sync needed (the private dataset is not used). Output: outputs/notebook/executed.ipynb.
+# Run 13 finished 15 Dec 21:47: all 15 code cells ran, no error, 8 minutes on a T4 (0.22 GPU h counted).
+#
+# Run 14 (written 15 Dec 21:50): the same notebook with longer training, as a trial. With 8 epochs of 4,000 windows the AstroNet baseline
+# never leaves chance level (loss 0.693), so the notebook's own comparison says nothing. Is 40 epochs of 8,000 windows enough?
+# "replace" changes the settings only inside this job; the public notebook changes after the result is seen.
+# Expected: under 1 GPU h (each training stops by itself after 0.4 h). No data sync needed.
+# Run 14 finished 15 Dec 21:57: 7 minutes, AstroNet learns now (findable recall 0.50, detector 0.64, box search 0.14): adopted.
+#
+# Run 15 (written 15 Dec 22:20): final check of the public notebook with those settings, nothing replaced. ~0.2 GPU h. No data sync needed.
 job: notebook
 time_limit_h: 2
 repo: https://github.com/AdirBuskila/exoplanet-hunter

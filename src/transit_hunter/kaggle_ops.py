@@ -71,11 +71,14 @@ def hours_this_week(log: pd.DataFrame, now: datetime) -> float:
 
 
 def fingerprint(paths: Iterable[Path]) -> str:
-    """sha256 over the files' names and bytes (sorted, so order doesn't matter)."""
+    """sha256 over the files' names and bytes (sorted, so order doesn't matter).
+    AI-assisted (Claude), 15 Dec: Windows line ends count as Unix ones in our text files. git rewrites them on a checkout,
+    and then an unchanged job looked new and would have been pushed (and paid for) a second time."""
     h = hashlib.sha256()
     for p in sorted(Path(p) for p in paths):
         h.update(p.name.encode())
-        h.update(p.read_bytes())
+        data = p.read_bytes()
+        h.update(data.replace(b"\r\n", b"\n") if p.suffix in (".py", ".yaml", ".toml") else data)
     return h.hexdigest()
 
 

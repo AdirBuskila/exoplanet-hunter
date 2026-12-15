@@ -152,7 +152,7 @@ def test_notebook_training_configs_are_valid():
     mod, nb = _notebook()
     src = next("".join(c["source"]) for c in nb["cells"] if "from transit_hunter.train import run" in "".join(c["source"]))
     assert "detach_locator=True" in src and "amp=False" in src
-    TrainConfig.from_dict(dict(model="unet", model_kw=dict(detach_locator=True), epochs=8, epoch_windows=4000,
+    TrainConfig.from_dict(dict(model="unet", model_kw=dict(detach_locator=True), epochs=40, epoch_windows=8000,
                                val_windows=1000, batch_size=64, num_workers=2, time_budget_h=0.4, seed=0,
                                pipeline=dict(max_nan_frac=0.25)))
     assert pipeline_config(TrainConfig(pipeline=dict(max_nan_frac=0.25))).max_nan_frac == 0.25

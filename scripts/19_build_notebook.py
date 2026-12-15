@@ -32,7 +32,7 @@ these long-period planets. We train a neural network to spot one dip in a light 
 over time) of small red stars (M dwarfs).
 
 **This notebook** reruns the project at demo scale: about 600 light curves of one TESS sector instead of
-17,284 of ten sectors, a few training epochs instead of 30. It runs end to end on a free Colab or Kaggle GPU
+17,284 of ten sectors, a far shorter training. It runs end to end on a free Colab or Kaggle GPU
 in well under an hour. The full-scale numbers are shown next to the demo numbers at the end."""),
     (MD, """## 1. Setup
 Clones the project repository and installs it (the code lives in the package `transit_hunter`).
@@ -135,11 +135,12 @@ print({k: (tuple(v.shape) if torch.is_tensor(v) else {kk: tuple(vv.shape) for kk
 `transit_hunter.train.run` is the same training loop the project ran on Kaggle: AdamW, one-cycle learning
 rate, mixed precision, an SNR curriculum (early epochs only see strong transits, the floor falls to 0),
 synthetic flares and star spots as negatives, time reversal, and the checkpoint with the best validation
-recall at 1% false alarms on findable transits. Here: a few epochs on ~600 light curves (the project: 30
-epochs on ~10,000). On a CPU, lower `EPOCHS` and `EPOCH_WINDOWS`."""),
+recall at 1% false alarms on findable transits. Here: 40 short epochs (8,000 windows each) on ~400 training light curves
+(the project: 30-40 epochs of 60,000 windows on ~10,000). On a free T4 GPU the whole notebook takes about 10 minutes. On a CPU, lower
+`EPOCHS` and `EPOCH_WINDOWS`; with very few epochs the AstroNet CNN does not start to learn (its loss stays at 0.693, a coin toss)."""),
     (CODE, """from transit_hunter.train import run
 
-EPOCHS, EPOCH_WINDOWS = 8, 4000
+EPOCHS, EPOCH_WINDOWS = 40, 8000
 common = dict(epochs=EPOCHS, epoch_windows=EPOCH_WINDOWS, val_windows=1000, batch_size=64, num_workers=2,
               time_budget_h=0.4, seed=SEED, pipeline=dict(max_nan_frac=0.25))
 empty_catalogs = DEMO / "catalogs"; empty_catalogs.mkdir(parents=True, exist_ok=True)
@@ -151,11 +152,10 @@ for name, conf in {
     print("===", name)
     metrics[name] = run(conf, lc_dir=LC, catalog_dir=empty_catalogs, out_dir=DEMO / "runs" / name.split()[0])"""),
     (MD, """## 7. Results: demo next to full scale
-The demo numbers come from ~600 stars and a few epochs (only
+The demo numbers come from ~600 stars and one training per network (only
 ~150 empty test windows, so "recall at 1% false alarms" rests on 1-2 windows): they are noisy and lower than the
-full-scale ones. Do not compare the two networks here: in 8 short epochs the AstroNet CNN has hardly started to
-learn (its loss stays at chance, 0.693), while at full scale, trained for 40 epochs, it finds 87% of the findable
-transits, only about 4 points behind TransitUNet. The fair comparison is the full-scale table: the project's test split
+full-scale ones. Both networks should beat the box search clearly. The gap between the two networks is not reliable here;
+at full scale AstroNet finds 87% of the findable transits, about 4 points behind TransitUNet. The fair comparison is the full-scale table: the project's test split
 (1,376 clean M dwarfs, 5 seeds per network)."""),
     (CODE, """rows += [demo.metrics_row(k, v) for k, v in metrics.items()]
 print("Demo (this notebook):")
@@ -253,7 +253,7 @@ print(f"injected planets (SNR >= 7) that pass every check: {vet_planets.passes.s
 print(f"false alarms (flipped light curves) that pass:     {vet_noise.passes.sum()} of {len(vet_noise)}")
 real = demo.vet_events(found["real"]["events"], found["real"], test_paths, stars).sort_values("score", ascending=False)
 real.drop(columns="lc").head(10).round(3)      # events on the real light curves, best score first"""),
-    (MD, """These are *events*, not discoveries. The network of this demo saw a few hundred stars for a few minutes; the
+    (MD, """These are *events*, not discoveries. The network of this demo saw a few hundred stars; the
 project's own list uses 15 networks, 17,284 light curves and all the checks, and stays private until every dip has
 been looked at.
 

@@ -679,3 +679,27 @@ Format: date, decision, alternatives, why (with numbers), what to review.
   0.891 / 0.892 / 0.931. Over test stars the 2-point detection gain is -3.8 to +0.5 for the same-size network, so write "probably" for detection.
 - **Alternatives:** more seeds; they would not help much, because the uncertainty now comes mostly from the 501 clear dips in the test set.
 - **To review:** be able to explain what attention does here (each of the 64 time pieces can look at all the others) and why the same-size test was needed.
+
+## 2026-12-15 (daily task, run 21:30): the matching second dip of the kept candidate is not evidence
+- **Decision:** the kept star stays "keep, to check" because of its first dip only. Its second dip, and the orbital periods worked out from the
+  pair, are no longer used as an argument. Any future "duo" needs this chance number next to it.
+- **Evidence** (`results/second_dip_chance_2026-12-15.md`): 199 ordinary stars of similar brightness got an imaginary first dip of the same length and
+  strength. With 5 other sectors, 33% of stars show a "matching" dip by chance, 17% one as strong as the candidate's (counted per
+  star); spreading the matches over all sectors gives 42% and 24%.
+- **Limits:** the control dips had no pixel test (the candidate's passed one), so the true chance is somewhat lower. The rule (5 sigma, 2 errors)
+  was written after seeing the candidate's dip. 90 sector downloads timed out.
+- **Alternatives:** run the pixel test on the ~100 control matches (5 minutes each, about 9 hours); drop the star now.
+- **To review:** why "6.8 sigma and on the star" can still be chance: there are hundreds of places to look, and TESS noise is not random hiss.
+
+## 2026-12-15 (daily task, run 21:30): course notebook checked on a real GPU, 40 epochs instead of 8
+- **Decision:** new Kaggle job `notebook`: only the .ipynb in an empty folder; the notebook clones, installs, downloads and trains by itself.
+  The public notebook now trains 40 epochs of 8,000 windows.
+- **Evidence:** run 13 (8 epochs): all 15 code cells ran, 8 minutes, but AstroNet stayed at chance level (loss 0.693, findable recall 0.00). Run 14 (40
+  epochs): 7 minutes, AstroNet 0.50, our detector 0.64, box search 0.14.
+- **Honest note:** one training each and 84 test stars; the notebook says that the gap between the two networks is not reliable at this size.
+- **Alternatives:** more stars (longer download); keeping 8 epochs with an excuse in the text.
+- **To review:** open the notebook on Colab yourself once; so far only Kaggle was tested.
+
+## 2026-12-15 (daily task, run 21:30): line ends no longer change a job's fingerprint
+- **What I saw:** git on Windows rewrites line ends when it checks files out. The fingerprint that decides "is this job new?" counted those bytes, so
+  an unchanged job could have been pushed and paid for again. It has not happened as far as I can see. Fixed, with a test.

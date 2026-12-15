@@ -49,6 +49,17 @@ def test_fingerprint_changes_with_content(tmp_path):
     assert fingerprint([f]) != a
 
 
+def test_fingerprint_ignores_line_ends_of_text_files(tmp_path):   # AI-assisted (Claude), 15 Dec
+    f, g = tmp_path / "job.yaml", tmp_path / "lc.zip"
+    f.write_bytes(b"a: 1\nb: 2\n")
+    g.write_bytes(b"1\n2")
+    a = fingerprint([f, g])
+    f.write_bytes(b"a: 1\r\nb: 2\r\n")
+    assert fingerprint([f, g]) == a
+    g.write_bytes(b"1\r\n2")                      # data files: every byte counts
+    assert fingerprint([f, g]) != a
+
+
 def test_load_kaggle_env_maps_new_style_key(tmp_path, monkeypatch):
     for k in ("KAGGLE_USERNAME", "KAGGLE_KEY", "KAGGLE_API_TOKEN"):
         monkeypatch.setenv(k, "x")          # registers the original value so it is restored afterwards
