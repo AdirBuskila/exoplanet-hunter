@@ -226,7 +226,15 @@ def notebook_job():
         os.makedirs(d, exist_ok=True)
     subprocess.run(["git", "clone", "--depth", "1", JOB["repo"], src], check=True)
     summary["commit"] = subprocess.run(["git", "-C", src, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
-    shutil.copy(f"{src}/notebooks/transit_hunter.ipynb", run_dir)
+    with open(f"{src}/notebooks/transit_hunter.ipynb") as f:
+        nb = json.load(f)
+    for old, new in JOB.get("replace", {}).items():   # try other settings without changing the public notebook
+        hits = [c for c in nb["cells"] if old in "".join(c["source"])]
+        if len(hits) != 1:
+            raise RuntimeError(f"replace: {old!r} is in {len(hits)} cells, expected 1")
+        hits[0]["source"] = "".join(hits[0]["source"]).replace(old, new)
+    with open(f"{run_dir}/transit_hunter.ipynb", "w") as f:
+        json.dump(nb, f)
     t0 = time.time()
     r = subprocess.run([sys.executable, "-m", "jupyter", "nbconvert", "--to", "notebook", "--execute", "--allow-errors",
                         "--ExecutePreprocessor.timeout=-1", "--output", "executed.ipynb", "transit_hunter.ipynb"],
