@@ -275,6 +275,13 @@ confirmation needs follow-up by other teams.
   New `scripts/27_star_bootstrap.py` (star + seed resampling, seconds per model on CPU): use it next to `26_compare_runs.py`. AstroNet's gap
   holds over stars (-6.6 to -0.7). When run 11 arrives: both scripts + inverted_windows_false_positive_rate. Idea for the next run: a
   wider plain U-Net with ~1.6 M parameters (attention or just size?). The notebook does not show these ablations yet.
+- 15 Dec 17:30 (daily task): TRICERATOPS built: `fpp.py` + `scripts/28_triceratops.py` (+ `triceratops_worker.py`), in its own environment
+  `.venv_tri/v` of the auto worktree (git-ignored; setup in the script's header). INFORMATION ONLY, never a filter: on one dip of each of 28 confirmed
+  planets the median FPP is 0.24, and 7 of 10 giant planets get > 0.5 (`results/triceratops_known_2026-12-15.md`). Kept star: planet on it 22%, on
+  its companion 74%, if the dip is real. Automatic counts of search 2 in the committed table now include the dipper check (14 dips, 13 stars).
+  Run 12 (job.yaml, ~1.8 GPU h, no sync): `unet_detloc_notrans_wide_s0-4`, plain U-Net of the full model's size; goes out after run 11 is
+  collected. Compare with detloc (0.906) and notrans (0.886), scripts 26 + 27. Notebook shows run 10's ablations (`demo.ABLATIONS`).
+  `docs/AI_APPENDIX_DRAFT.md` = draft for Adir to rewrite. Still open in vetting: the measured chance of a matching second dip; VSX.
 - Prior work to stay clear of: ExoMiner++ (arXiv:2502.09790), ExoMiner++ 2.0 (arXiv:2601.14877),
   Salinas et al. transformer without phase folding (arXiv:2502.07542), Planet Hunters TESS
   (arXiv:2011.13944). Our niche must be narrower: a stellar population and/or the newest sectors.

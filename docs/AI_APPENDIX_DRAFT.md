@@ -1,0 +1,45 @@
+DRAFT by Claude (AI), 15 Dec 2026, for Adir to check, correct and rewrite. Not Adir's own words. Nothing here is final.
+
+# Appendix: use of AI in this project
+
+Source: `docs/AI_USAGE.md` (one row per working day) and `docs/AUTO_DECISIONS.md` (every decision the AI took alone).
+
+## Tool
+Claude (Anthropic), used through Claude Code: in chats with me, and since 2 December as a scheduled task that works without me
+(once a day at first, six times a day since 13 December).
+
+## What the AI did
+| Part | AI's share |
+|---|---|
+| Idea and literature | Searched the literature and proposed project ideas |
+| Code (data, models, training, search, vetting, notebook, tests) | Wrote it; new code is marked `# AI-assisted (Claude)` |
+| Architecture (TransitUNet) | Proposed it, with the reasons, and built it |
+| Experiments | Set up and ran the Kaggle trainings, computed the results and tests |
+| Looking at candidate dips | First judgement of every candidate, from the pixel images and other sectors |
+| Texts | Drafted the proposal, the notebook text, the slides and the Hebrew speaker notes |
+
+## What I decided
+- The topic, and the goal of a real candidate list.
+- The stars: M dwarfs in TESS sectors 99-108. The GPU: Kaggle.
+- The physics decoder as a second head of the network.
+- More seeds before judging the physics head; then to try detaching it instead of dropping it.
+- The search: every star is scored only by networks that never saw it (cross-fitting); light curves are flipped after cleaning
+  for the false-alarm test; up to 25% missing data is allowed.
+- The noise test: train with flipped light curves too, although the trial missed the agreed limit narrowly (2.3%, limit 2%).
+- To let the AI work alone and merge its own changes, with a log of every decision.
+
+## What the AI decided alone
+Since 2 December many smaller choices, for example: the limits of the vetting checks, which ablations to run, which candidates to
+reject. All are in `docs/AUTO_DECISIONS.md` with the evidence and a "to review" line.
+**[Adir: say here which of these you reviewed, and what you changed or disagreed with.]**
+
+## How I checked the work
+**[Adir: only you can write this. For example: which code you read, which results you recomputed, which candidates you looked at.]**
+
+## Mistakes the AI made (found and corrected)
+- The first AstroNet baseline was trained too briefly, so our lead looked larger than it is (about 4 points after a fair training).
+- The first search gave far more false alarms on flipped light curves than expected, because the networks had never seen any.
+- Two "repeating planets" were known planets on neighbouring stars; two "perfect" dips were stars that fade irregularly.
+
+## What I learned from working this way
+**[Adir: your own words.]**

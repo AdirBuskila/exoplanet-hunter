@@ -100,9 +100,18 @@ def known_report(res: pd.DataFrame, date: str, n: int) -> str:
          f"a real single transit. Only dips of 7-40 sigma that pass our own light-curve checks. {n:,} random draws, median of the repeats.", "",
          "| true nature | stars | median FPP | " + " | ".join(x.replace("_", " ") for x in names) + " |",
          "|---|---|---|" + "---|" * len(names)]
-    for g, label in (("planet", "confirmed planets"), ("eb", "known eclipsing binaries")):
-        r = res[res["group"] == g]
+    clear = res["depth"] > res["err"]      # error bar of one 10-minute point, red noise included
+    for g, label, sel in (("planet", "confirmed planets", clear), ("eb", "known eclipsing binaries", clear),
+                          ("eb", "known eclipsing binaries, dip smaller than the error bar of one point", ~clear),
+                          ("planet", "confirmed planets, dip smaller than the error bar of one point", ~clear)):
+        r = res[(res["group"] == g) & sel]
+        if not len(r):
+            continue
         L.append(f"| {label} | {len(r)} | {r['fpp'].median():.3f} | " + " | ".join(str(int((r["verdict"] == x).sum())) for x in names) + " |")
+    big = res[(res["group"] == "planet") & clear & (res["radius_earth"] > 7)]
+    small = res[(res["group"] == "planet") & clear & (res["radius_earth"] <= 7)]
+    L += ["", f"Planets up to 7 Earth radii: {len(small)}, median FPP {small['fpp'].median():.3f}, {int((small['fpp'] > 0.5).sum())} above 0.5. "
+          f"Bigger planets: {len(big)}, median FPP {big['fpp'].median():.3f}, {int((big['fpp'] > 0.5).sum())} above 0.5."]
     L += ["", "Classes: validated like = FPP < 0.015 and NFPP < 0.001; likely planet = FPP < 0.5 and NFPP < 0.001; neighbour = NFPP > 0.1",
           "(limits of the paper); false positive = FPP > 0.9 (our own limit); unclear = the rest.", ""]
     return "\n".join(L)
@@ -141,7 +150,8 @@ def main():
         res = pd.DataFrame(list(ex.map(one, ev.itertuples())))
     if a.known:
         res["group"] = ev["group"].to_numpy()
-        res["local_snr"] = ev["local_snr"].to_numpy()
+        for c in ("local_snr", "radius_earth"):
+            res[c] = ev[c].to_numpy()
     res.to_csv(a.out_dir / ("triceratops_known.csv" if a.known else "triceratops.csv"), index=False)
     if a.known:
         out = RESULTS_DIR / f"triceratops_known_{a.date}.md"
