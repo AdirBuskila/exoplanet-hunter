@@ -77,8 +77,8 @@ def test_noise_table_compares_flipped_survivors_with_candidates():
                                 passed=[True, False, False, False], flags=["", "flux_step", "flux_step", "v_shaped"]))
     n = mod.noise_table(real, flipped).set_index("stars")
     assert n.loc["clean", "real candidates"] == 2 and n.loc["clean", "flipped passing the checks"] == 1
-    assert n.loc["clean", "pass rate"] == "33.3%" and n.loc["clean", "noise / candidates"] == "0.50"
-    assert n.loc["all15", "noise / candidates"] == "-" and n.loc["all", "flipped events"] == 4
+    assert n.loc["clean", "pass rate"] == "33.3%" and n.loc["clean", "noise / real"] == "0.50"
+    assert n.loc["all15", "noise / real"] == "-" and n.loc["all", "flipped events"] == 4
     md = mod.report(real, "2026-12-14", 0.9, "search_x", flipped=flipped)
     assert "Noise after vetting" in md and "| flux_step | 2 |" in md
     # with the dip/bump table: a row for clean light curves that have no strong bump either

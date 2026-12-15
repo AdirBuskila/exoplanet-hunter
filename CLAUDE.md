@@ -231,6 +231,21 @@ confirmation needs follow-up by other teams.
   `src/transit_hunter/demo.py`. Demo scale: 600 M dwarfs of sector 108 downloaded from MAST, box search, TransitUNet
   (detach_locator) + AstroNet trained 8 epochs with `train.run`, demo vs full-scale table. Text cells = DRAFT for
   Adir. Ran end to end at tiny scale on CPU only; still to do: a real GPU run, then parts on search/vetting.
+- 15 Dec 09:10 (daily task): SEARCH 2 COLLECTED (26 GPU min; it had stopped on 14 Dec because the notebook only knew the
+  folder name cf_f0_s0). `results/search_2026-12-15.md`, outputs `results/kaggle/2026-12-15/outputs/search`, private events
+  `results/candidates/search_2026-12-15/`. Clean stars, score >= 0.9: flipped events 3,230 -> 314, completeness unchanged.
+  Cut by Adir's rule = 0.96 -> 173 events -> 25 candidates on 23 stars (`results/candidates_search_2026-12-15_2026-12-15.md`).
+  Flipped events that pass the checks still outnumber real ones (92 vs 40): the group is NOT a detection.
+  New checks: `bursts.py` (many stars dip at once = spacecraft), `exofop.nearby_known` (a known planet on a star within 126":
+  two repeating "new planets" were TOI-277.01 and TOI-815.01 next door), `repeats.py` + `scripts/21_repeat_check.py`
+  (information only). By-eye notes: `by_eye_2026-12-15.csv` (private; 9 of 23 stars judged: 1 keep, 2 unclear,
+  6 reject). NEXT: read the sheets of the other 14 stars (`sheets_candidates/`); make centroid.py look for the spot in the noise-scaled
+  image (a varying edge pixel now hides real off-target spots as "weak"); script the Gaia DR3 eclipsing-binary check
+  (ESA TAP `gaiadr3.vari_eclipsing_binary` works; VizieR was down); TRICERATOPS only for what survives.
+  `scripts/20_search_local.py` = the search on the CPU (~3 h estimated, never run to the end).
+  Run 10 (job.yaml, ~4.5 GPU h): ablations of TransitUNet + detach_locator: `unet_detloc_{notrans,norecon}_s0-4`, `_noaug_s0-3`,
+  `_ctrl_s0`; compare with unet_detloc_s0-4 (findable R@1% 0.906).
+  Notebook part 2 done (search, TOI-672 b, vetting), ran at real demo scale on the CPU; not yet on Colab/Kaggle.
 - Prior work to stay clear of: ExoMiner++ (arXiv:2502.09790), ExoMiner++ 2.0 (arXiv:2601.14877),
   Salinas et al. transformer without phase folding (arXiv:2502.07542), Planet Hunters TESS
   (arXiv:2011.13944). Our niche must be narrower: a stellar population and/or the newest sectors.

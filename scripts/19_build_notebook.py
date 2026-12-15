@@ -6,7 +6,8 @@ check it (tests/test_notebook.py: valid notebook, every code cell parses, every 
 Edit the CELLS list here and rerun:  python scripts/19_build_notebook.py
 
 Part 1 (14 Dec): setup, data, preprocessing, injection, box-search baseline, the two networks, a short
-training run of both, comparison with the full-scale results. Later parts: search, vetting, candidates.
+training run of both, comparison with the full-scale results. Part 2 (15 Dec): searching whole light curves (real,
+flipped, injected), a known planet, light-curve vetting.
 The markdown text is a DRAFT by Claude; Adir rewrites it in his own words before submission.
 """
 import json
@@ -152,13 +153,92 @@ for name, conf in {
     (MD, """## 7. Results: demo next to full scale
 The demo numbers come from ~600 stars and a few epochs (only
 ~150 empty test windows, so "recall at 1% false alarms" rests on 1-2 windows): they are noisy and lower than the
-full-scale ones; the order of the methods is what to compare. The full-scale table is the project's test split
+full-scale ones. Do not compare the two networks here: in 8 short epochs the AstroNet CNN has hardly started to
+learn (its loss stays at chance, 0.693), while at full scale, trained for 40 epochs, it finds 87% of the findable
+transits, only about 4 points behind TransitUNet. The fair comparison is the full-scale table: the project's test split
 (1,376 clean M dwarfs, 5 seeds per network)."""),
     (CODE, """rows += [demo.metrics_row(k, v) for k, v in metrics.items()]
 print("Demo (this notebook):")
 display(pd.DataFrame(rows).round(3))
 print("Full scale (project results):")
 display(demo.FULL_SCALE)"""),
+    (MD, """## 8. Searching whole light curves
+Windows are for training; the real job is to search a whole light curve. The trained network slides over it in
+overlapping windows, its per-step transit probabilities are averaged where windows overlap, and every run of steps
+above 0.5 becomes an *event* (a dip with a start, an end and a score).
+
+How do we know whether the events are real? We search every test light curve three times:
+- **as observed**;
+- **flipped** upside down: no planet can make a dip there, so every event is a false alarm;
+- **with one injected transit**: so we know exactly what should be found.
+
+The stars are the test split: the network never saw them during training."""),
+    (CODE, """member = demo.load_demo_member(DEMO / "runs" / "TransitUNet", device)
+test_paths = splits["test"]
+found = demo.search_demo(test_paths, member, cfg, stars, device, seed=SEED)
+inj = found["injections"]
+print(f"{len(test_paths)} light curves; injected transits recovered (SNR >= 7): "
+      f"{inj.loc[inj.snr >= 7, 'recovered'].sum()} of {(inj.snr >= 7).sum()}; "
+      f"(SNR < 7): {inj.loc[inj.snr < 7, 'recovered'].sum()} of {(inj.snr < 7).sum()}")
+demo.false_alarm_table(found, len(test_paths)).round(3)"""),
+    (CODE, """# One injected transit the search should find: the light curve and what the network thinks of every time step.
+ok = inj[inj.recovered & (inj.snr >= 10)]
+row = (ok if len(ok) else inj).sort_values("snr").iloc[0]
+t, f = found["injected"]["time"][int(row.lc)], found["injected"]["flux"][int(row.lc)]
+fig, ax = plt.subplots(2, 1, figsize=(11, 5), sharex=True)
+ax[0].plot(t, f, ".", ms=2); ax[0].axvline(row.t0, color="C1", lw=1, label=f"injected transit (SNR {row.snr:.0f})")
+ax[0].set(ylabel="relative flux"); ax[0].legend(loc="lower left")
+ax[1].plot(t, found["injected"]["step_prob"][int(row.lc)].astype(float), lw=1)
+ax[1].axhline(0.5, color="gray", ls=":"); ax[1].set(ylabel="transit probability", xlabel="time [BTJD days]")
+plt.tight_layout(); plt.show()"""),
+    (MD, """## 9. A real planet: TOI-672 b
+A confirmed Neptune-size planet that passes in front of its red dwarf every 3.63 days. The network knows nothing
+about the period: it has to find every dip on its own, which is what it must do for a planet that crosses only once.
+Orange lines: the transit times predicted from the planet's published epoch and period."""),
+    (CODE, """kp = demo.KNOWN_PLANET
+kp_star = pd.DataFrame([dict(tic=kp["tic"], sector=kp["sector"], radius=kp["radius"], mass=kp["mass"])])
+kp_path = demo.download_demo(kp_star, DEMO / "known", workers=1)
+kf = demo.search_demo(kp_path, member, cfg, kp_star, device)["real"]
+t, f, prob = kf["time"][0], kf["flux"][0], kf["step_prob"][0].astype(float)
+n = np.arange(np.ceil((t[0] - kp["epoch_btjd"]) / kp["period"]), (t[-1] - kp["epoch_btjd"]) / kp["period"])
+expected = kp["epoch_btjd"] + n * kp["period"]
+fig, ax = plt.subplots(2, 1, figsize=(11, 5), sharex=True)
+ax[0].plot(t, f, ".", ms=2); ax[0].set(title=f"{kp['name']}, TESS sector {kp['sector']}", ylabel="relative flux")
+ax[1].plot(t, prob, lw=1); ax[1].set(ylabel="transit probability", xlabel="time [BTJD days]")
+for a in ax:
+    for x0 in expected:
+        a.axvline(x0, color="C1", lw=0.8, alpha=0.6)
+plt.tight_layout(); plt.show()
+kf["events"][["t_mid", "duration_h", "depth", "snr", "score"]].round(3)"""),
+    (MD, """## 10. Vetting: is the dip a planet?
+Most dips are not planets. Two stars that eclipse each other, instrument jumps and flares also make the light drop.
+For every event we measure, from the light curve and the star's size: does the dip survive a second, independent
+detrending; how big would the object be (more than 22 Earth radii = a star); is the dip V-shaped (grazing stars); how
+long must the orbit be; does the brightness jump across the dip; is there a second dip of another depth. A check
+never deletes an event, it adds a *flag* with a reason. Good vetting keeps the injected planets and flags the
+false alarms.
+
+The full project adds checks that need other data: the pixel images (is the dip on our star or a neighbour?),
+catalogues of eclipsing binaries, and the public ExoFOP lists of known candidates."""),
+    (CODE, """ev = found["injected"]["events"]
+good = inj[inj.recovered & (inj.snr >= 7)]
+is_inj = [bool(((good.lc == e.lc) & (good.t0 >= e.t_start) & (good.t0 <= e.t_end)).any()) for e in ev.itertuples()]
+vet_planets = demo.vet_events(ev[is_inj], found["injected"], test_paths, stars)
+flipped = found["flipped"]["events"]
+vet_noise = demo.vet_events(flipped, found["flipped"], test_paths, stars)
+print(f"injected planets (SNR >= 7) that pass every check: {vet_planets.passes.sum()} of {len(vet_planets)}")
+print(f"false alarms (flipped light curves) that pass:     {vet_noise.passes.sum()} of {len(vet_noise)}")
+real = demo.vet_events(found["real"]["events"], found["real"], test_paths, stars).sort_values("score", ascending=False)
+real.drop(columns="lc").head(10).round(3)      # events on the real light curves, best score first"""),
+    (MD, """These are *events*, not discoveries. The network of this demo saw a few hundred stars for a few minutes; the
+project's own list uses 15 networks, 17,284 light curves and all the checks, and stays private until every dip has
+been looked at.
+
+## 11. Limits and next steps
+- The 2-day detrending does not remove the spots of stars that rotate in about a day.
+- Flipped light curves are a strict noise test: real light curves have more upward bumps (flare leftovers) than dips.
+- One dip gives a poor period: follow-up observations must confirm any candidate.
+- Next: see `docs/` and `results/` in the repository for the full-scale search, its vetting and its measurements."""),
 ]
 
 

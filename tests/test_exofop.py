@@ -83,3 +83,19 @@ def test_similar_shape_and_status_for_a_drifted_ephemeris():
     x = crossmatch(ev, _rows(), _rows().iloc[:0])
     assert x["xm_status"].tolist() == ["toi_similar", "star_has_toi"]
     assert x["xm_match"].tolist() == ["TOI 100.01", ""] and np.isnan(x["xm_offset_h"]).all()
+
+
+def test_planet_of_a_neighbouring_star_is_recognised():
+    # AI-assisted (Claude), 15 Dec: search 2's "new" dip that was a confirmed planet 17 arcseconds away
+    from transit_hunter.exofop import NEARBY_FLAG, add_nearby_flag
+    toi = pd.DataFrame([dict(tic=20, name="277.01", kind="toi", disposition="CP", epoch_btjd=100.0, epoch_err=0.001,
+                             period=4.0, period_err=1e-5, duration_days=0.1, depth_ppm=6000.0),
+                        dict(tic=30, name="9.01", kind="toi", disposition="PC", epoch_btjd=100.0, epoch_err=0.001,
+                             period=4.0, period_err=0.1, duration_days=0.1, depth_ppm=6000.0)])
+    near = pd.DataFrame(dict(tic=[10, 11, 12], neighbour=[20, 20, 30], dist_arcsec=[17.0, 60.0, 5.0]))
+    ev = pd.DataFrame(dict(tic=[10, 11, 12, 13], t_mid=[500.02, 502.0, 500.0, 500.0], duration_h=2.0,
+                           flags=["", "", "", "v_shaped"], passed=[True, True, True, False]))
+    out = add_nearby_flag(ev, near, [toi])
+    assert list(out["flags"]) == [NEARBY_FLAG, "", "", "v_shaped"]   # 11: wrong time; 12: ephemeris too uncertain
+    assert out["nk_name"].iloc[0] == "TOI 277.01" and abs(out["nk_offset_h"].iloc[0] - 0.48) < 0.01
+    assert list(out["passed"]) == [False, True, True, False]

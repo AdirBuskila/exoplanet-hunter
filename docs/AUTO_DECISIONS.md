@@ -473,3 +473,76 @@ Format: date, decision, alternatives, why (with numbers), what to review.
 - **To review:** whether the course wants the network code itself inside the notebook (now it is imported from
   the package and printed); rewrite the text cells in your own words; the demo numbers will be noisy, the full
   table is the evidence.
+
+## 2026-12-15 (daily task, run 09:10): why search 2 stopped, and what was changed
+- **What happened:** search 2 (pushed 14 Dec 14:29 local) first met an old dataset version (20:04 UTC, 1 s), was
+  pushed again, ran at 21:40 UTC and stopped after 80 s: "models.zip not found". Kaggle had unzipped the models
+  correctly; the notebook's `find_models_dir` looked for a folder called exactly `cf_f0_s0`, and the new models are
+  called `cf_inv_f0_s0` ... That name was written into the notebook when only the old models existed.
+- **Fix:** it now takes any `<folder>/<run name>/model.pt` and refuses if it finds two model folders. Before pushing
+  again, the real notebook code was run on this PC on 150 light curves with the uploaded models (all 15 loaded, all
+  three variants searched). New tests for both names. 0.19 GPU h were lost in the two stopped runs, and ~19 h of time.
+- **Same mistake found in two more places:** the check "run name and config.json agree on the fold" silently skipped
+  `cf_inv` names (the leakage guard itself uses config.json, and all 15 folds were checked by hand: they agree), and
+  the search report would have put all 15 models in one fold called "inv". Both fixed, with tests.
+- **Also:** the report's score grid stopped at 0.95, so a cut above that would have been reported as "none"; it now
+  goes to 0.999. `scripts/20_search_local.py` runs the same search on the CPU (estimated ~3 h from 150 light curves;
+  a full run was started as insurance and stopped when Kaggle finished first, so it has never run to the end).
+- **To review:** be able to explain the leakage guard: a clean star is only scored by the 3 models that never
+  trained on it.
+
+## 2026-12-15 (daily task, run 09:10): course notebook part 2 (search, a known planet, vetting)
+- **Built:** sections 8-11 of `notebooks/transit_hunter.ipynb`: search whole test light curves (as observed, flipped,
+  with one injected transit), the confirmed planet TOI-672 b, light-curve vetting, limits. Helpers in `demo.py`.
+- **Checked at real demo scale on this PC's CPU** (505 light curves; about 10 minutes of training): TransitUNet finds
+  0.667 of the findable test transits at 1% false alarms, the box search 0.357; whole-light-curve search recovers 29 of
+  34 injected transits with SNR >= 7; 27 of those 29 pass vetting, against 60 of 272 flipped false alarms; 5 dips of
+  TOI-672 b found without knowing the period (6 transits fall on data). One run, one seed, 76 test stars: noisy.
+  Not yet run on Colab / Kaggle by a person.
+- **Honest limit, written in the notebook:** the AstroNet CNN hardly learns in 8 demo epochs (findable recall 0.048), so
+  the demo must not be used to compare the networks; at full scale it is only ~4 points behind (0.867 vs 0.906).
+- **Fix:** the star picker stopped after 20 catalogue queries with 505 of the 600 stars; it may now use 40.
+- **To review:** rewrite the text cells in your own words; try the notebook once in Colab.
+
+## 2026-12-15 (daily task, run 09:10): search 2 result; score cut 0.96
+- **Result** (`results/search_2026-12-15.md`; 26 GPU min, all 17,284 light curves): on clean stars, flipped (noise)
+  events at score >= 0.9 fell from 3,230 (search 1) to 314; real events 174 -> 130. Injected planets recovered
+  (clean, SNR 7-10 / 10-15 / 15-25 / > 25): 0.899 / 0.959 / 0.942 / 0.973, practically as before.
+- **Decision:** cut = 0.96 for all stars. It is Adir's rule (lowest score with <= 0.01 flipped events per light curve):
+  0.96 on clean stars, 0.95 on the others; the stricter one is used for both. Price: at that cut 0.67 of the findable
+  injected planets on clean stars keep a high enough score (0.71 on the others).
+- **Honest reading:** after the light-curve checks, 92 flipped events still pass against 40 real ones (2.3x; 2.7x on clean
+  stars with no strong bump). So as a GROUP the surviving events are not a detection; each one has to be proven alone.
+- **Alternatives:** a lower cut (more planets, far more noise); a stricter one (0.97+: fewer of both).
+- **To review:** why a cut that keeps noise at 1% of light curves still leaves more noise than candidates (17,284 light
+  curves x 0.008 = 140 noise events; new planets are rarer than that).
+
+## 2026-12-15 (daily task, run 09:10): three new vetting checks, each found by looking at the dips
+- **1. Many stars at once** (`bursts.py`, flag `many_stars_at_once`): five candidates on different stars of one sector dipped
+  within hours of each other. Up to 82 of 2,422 stars dip at the same moment (usual: 11): the spacecraft, not planets.
+  Flag = at least 10 other stars and 4x the sector's usual number. The threshold was set after seeing that the
+  candidates split into two groups (<= 2.8x and >= 5.2x). Cost: 1.6% of recovered injected planets.
+- **2. Known planet next door** (`exofop.py`, flag `blend_of_known_object`): two stars showed dips that repeat, a textbook
+  "new planet". Both were known planets on a NEIGHBOURING star (TOI-277.01 at 17 arcseconds, TOI-815.01 at 6), whose
+  light falls in the same pixels. The old ExoFOP check only looked at the star itself, and the centroid test cannot
+  separate stars closer than one pixel (21 arcseconds). Now all catalogued stars within 126 arcseconds are checked.
+- **3. Does the dip repeat?** (`repeats.py`, `scripts/21_repeat_check.py`, `results/repeats_search_2026-12-15_2026-12-15.md`):
+  tries every period and compares with random start times on the same star. Controls: 10 of 17 known planets repeat at
+  p <= 0.01, but so do 3 of 92 flipped noise events (1 expected), so it supports a case, it does not prove one.
+  Information only, not a flag. 1 of the 25 candidates passes p <= 0.01: no more than the noise rate.
+- **Result:** 173 events above the cut -> 39 known, 29 on eclipsing binaries, 80 failed a check, **25 candidates on 23 stars**.
+- **Looked at by eye:** light curves of all; 9 stars judged so far (8 pixel sheets, 1 from its light curve): 1 keep (a clean single dip, on its star), 2 unclear,
+  6 rejected (background changes, a saturated neighbour, an uncatalogued eclipsing binary, one dip clearly on another
+  star). Notes: `by_eye_2026-12-15.csv` (private). The other 14 stars still need their sheets read.
+- **Weakness found:** the centroid test says "too weak to measure" when a bright pixel at the edge of the stamp varies more than
+  the real spot, even when the spot is 30 sigma in the noise-scaled image. To fix next: search in the noise-scaled image.
+- **To review:** be able to explain blending (one TESS pixel = 21 arcseconds) and why a repeating dip is not yet a planet.
+
+## 2026-12-15 (daily task, run 09:10): run 10 = ablations of the chosen detector, with several seeds
+- **Decision:** 15 short trainings (~4.5 GPU h): no transformer (5 seeds), no redraw-the-dip loss (5), no synthetic flares / spots /
+  time reversal (4), and the chosen detector once more with today's code (1), against `unet_detloc_s0-4` (0.906).
+- **Why:** the first ablations had one seed each and used the old model; the spread between seeds is ~0.02, as big as the
+  effects. The transformer, the main custom part of the architecture, was never tested alone.
+- **Code:** `n_layers: 0` now means "no transformer" (it crashed before).
+- **Alternatives:** an idle GPU; more search variants (not useful before the candidates are read).
+- **To review:** if the plain U-Net does as well, the report must say so.

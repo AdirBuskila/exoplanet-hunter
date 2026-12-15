@@ -10,17 +10,17 @@ stages:
     detail: Finds ~91% of clear dips, beats both baselines
     status: done
   - title: Write the search program
-    detail: Scans whole light curves, 189 tests pass
+    detail: Scans whole light curves, 212 tests pass
     status: done
   - title: Train 15 copies of the detector
-    detail: All 15 trained (91-94% of clear dips on unseen stars)
+    detail: All 15 trained (89-94% of clear dips on unseen stars)
     status: done
   - title: Run the search on every star
-    detail: All 17,284 light curves done in 31 GPU minutes
+    detail: Search 2 done, 10x fewer false alarms than search 1
     status: done
   - title: Check the dips it finds
-    detail: Pixel checks + picture per dip; search 2 queued
+    detail: 173 dips -> 25 left on 23 stars; reading each one
     status: now
   - title: Submit candidates, notebook, video
-    detail: Notebook part 1 drafted; deadline 14 Feb
+    detail: Notebook parts 1-2 drafted; deadline 14 Feb
     status: todo

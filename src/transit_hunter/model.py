@@ -72,7 +72,9 @@ class TransitUNet(nn.Module):
         nn.init.normal_(self.pos, std=0.02)
         layer = nn.TransformerEncoderLayer(d, cfg.n_heads, 2 * d, cfg.dropout, activation="gelu",
                                            batch_first=True, norm_first=True)
-        self.transformer = nn.TransformerEncoder(layer, cfg.n_layers, enable_nested_tensor=False)
+        # AI-assisted (Claude), 15 Dec: n_layers = 0 = no transformer (plain U-Net), for the ablation
+        self.transformer = (nn.TransformerEncoder(layer, cfg.n_layers, enable_nested_tensor=False)
+                            if cfg.n_layers > 0 else nn.Identity())
         self.tok_norm = nn.LayerNorm(d)
         self.up = nn.ModuleList([nn.Conv1d(w[i + 1], w[i], 3, padding=1) for i in reversed(range(len(w) - 1))])
         self.up_block = nn.ModuleList([ResBlock(2 * w[i], w[i], k) for i in reversed(range(len(w) - 1))])

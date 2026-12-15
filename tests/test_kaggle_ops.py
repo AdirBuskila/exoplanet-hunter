@@ -138,6 +138,36 @@ def test_notebook_checks_data_version_first():
     assert setup.index("check_data_version()") < setup.index("pip")
 
 
+def _find_models_dir():
+    """AI-assisted (Claude), 15 Dec: the notebook's own find_models_dir, taken out of job_notebook.py."""
+    import ast
+    import glob
+    import os
+    from pathlib import Path
+    nb = Path(__file__).parents[1] / "kaggle" / "job" / "job_notebook.py"
+    if not nb.exists():
+        pytest.skip("job_notebook.py is only in the repo")
+    fn = [n for n in ast.parse(nb.read_text(encoding="utf-8")).body
+          if isinstance(n, ast.FunctionDef) and n.name == "find_models_dir"]
+    ns = {"glob": glob, "os": os}
+    exec(compile(ast.Module(fn, []), str(nb), "exec"), ns)
+    return ns["find_models_dir"]
+
+
+@pytest.mark.parametrize("names", [("cf_f0_s0", "cf_f1_s0"), ("cf_inv_f0_s0", "cf_inv_f1_s0")])
+def test_notebook_finds_models_of_any_name(tmp_path, names):
+    # search 2 stopped because the notebook only knew the name cf_f0_s0
+    for n in names:
+        (tmp_path / "datasets" / "models" / n).mkdir(parents=True)
+        (tmp_path / "datasets" / "models" / n / "model.pt").write_text("x")
+    from pathlib import Path
+    assert Path(_find_models_dir()(str(tmp_path))) == tmp_path / "datasets" / "models"
+    (tmp_path / "old" / "cf_f0_s0").mkdir(parents=True)
+    (tmp_path / "old" / "cf_f0_s0" / "model.pt").write_text("x")
+    with pytest.raises(RuntimeError):   # two model folders: refuse to guess
+        _find_models_dir()(str(tmp_path))
+
+
 def test_copy_models(tmp_path):
     # AI-assisted (Claude): trained runs are copied into the Kaggle dataset for the search job.
     from transit_hunter.kaggle_ops import copy_models

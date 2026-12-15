@@ -9,7 +9,8 @@
            results/candidates_<search folder>_<date>.md (committed: counts only, no star names)
 
 It runs, on the events with score >= --min-score:
-  1. the light-curve checks        (scripts/11_vet_events.py, src/transit_hunter/vetting.py)
+  1. the light-curve checks        (scripts/11_vet_events.py, src/transit_hunter/vetting.py), and since 15 Dec
+     "do many stars of the sector dip at this moment?" (src/transit_hunter/bursts.py; flag many_stars_at_once)
   2. the nearby-star (blend) check (scripts/13_neighbour_check.py, src/transit_hunter/neighbours.py; MAST, cached)
   3. the ExoFOP TOI + CTOI match   (scripts/14_exofop_crossmatch.py, src/transit_hunter/exofop.py; downloaded
                                     once per --date)
@@ -29,9 +30,10 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from transit_hunter.candidates import CANDIDATE_TIERS, CAUTIONS, add_centroid, add_tiers, star_table, summary
+from transit_hunter.bursts import add_burst_flag
+from transit_hunter.candidates import CANDIDATE_TIERS, CAUTIONS, CENTROID_FLAG, add_centroid, add_tiers, star_table, summary
 from transit_hunter.config import LC_DIR, RESULTS_DIR, PipelineConfig
-from transit_hunter.exofop import crossmatch, fetch_tables, load_ephemerides
+from transit_hunter.exofop import add_nearby_flag, crossmatch, fetch_tables, load_ephemerides
 from transit_hunter.neighbours import fetch_neighbours
 from transit_hunter.targets import load_targets
 
@@ -64,10 +66,13 @@ def noise_table(table: pd.DataFrame, flipped: pd.DataFrame) -> pd.DataFrame:
             r, f = r[r["bump_snr"] < STRONG_SNR], f[f["bump_snr"] < STRONG_SNR]
         n_pass = int(f["passed"].sum())
         n_cand = int(r["tier"].isin(CANDIDATE_TIERS).sum())
-        rows.append({"stars": g, "real events": len(r), "real candidates": n_cand, "flipped events": len(f),
+        # AI-assisted (Claude), 15 Dec: flipped events get no pixel test, so compare them with the real events BEFORE it
+        n_before = n_cand + int(((r["tier"] == "failed_vetting") & (r["flags"] == CENTROID_FLAG)).sum())
+        rows.append({"stars": g, "real events": len(r), "real passing before the pixel test": n_before,
+                     "real candidates": n_cand, "flipped events": len(f),
                      "flipped passing the checks": n_pass,
                      "pass rate": f"{n_pass / len(f):.1%}" if len(f) else "-",
-                     "noise / candidates": f"{n_pass / n_cand:.2f}" if n_cand else "-"})
+                     "noise / real": f"{n_pass / n_before:.2f}" if n_before else "-"})
     return pd.DataFrame(rows)
 
 
@@ -118,7 +123,8 @@ def report(table: pd.DataFrame, date: str, min_score: float, search: str, n_lc: 
                       "so only this row compares like with like: flipped, a strong bump is a strong dip that the real",
                       "clean light curves cannot contain.", ""]
         lines += _md(noise_table(table, flipped))
-        lines += ["", "'noise / candidates' near or above 1 means the candidates of that group are no more numerous",
+        lines += ["", "'noise / real' compares both before the pixel test (the flipped events have no pixel test). Near or above 1:",
+                  "the events of that group that pass are no more numerous",
                   "than what noise alone gives at this cut: the group as a whole is not a detection, and single",
                   "events need more evidence (a stricter cut, the centroid test, a second transit).", ""]
         counts = flipped.loc[~flipped["passed"], "flags"].fillna("").str.split(";").explode().value_counts()
@@ -144,22 +150,26 @@ def main(argv=None):
     folder = args.events.parent
     vet, nbs = _script("11_vet_events.py"), _script("13_neighbour_check.py")
 
-    ev = pd.read_csv(args.events)
+    ev = all_ev = pd.read_csv(args.events)
     ev = ev[ev["score"] >= args.min_score].reset_index(drop=True)
     print(f"{len(ev)} events with score >= {args.min_score:g}; light-curve checks ...", flush=True)
     out = vet.vet_events(ev, vet.star_table(load_targets()), PipelineConfig(max_nan_frac=args.max_nan_frac),
                          args.lc_dir)
+    out = add_burst_flag(out, all_ev)   # AI-assisted (Claude), 15 Dec: many stars dipping at once = spacecraft
     out.to_csv(folder / "vetted.csv", index=False)
 
     print("nearby stars ...", flush=True)
     # the depth after the local detrend where it exists (what the checks trust), else the search's own depth
     out["blend_depth"] = np.where(np.isfinite(out["local_depth"]) & (out["local_depth"] > 0), out["local_depth"],
                                   out["depth"])
-    out = nbs.add_settings(out, fetch_neighbours(out["tic"].unique(), nbs.CACHE), "blend_depth")
+    near = fetch_neighbours(out["tic"].unique(), nbs.CACHE)
+    out = nbs.add_settings(out, near, "blend_depth")
 
     print("ExoFOP ...", flush=True)
     toi_path, ctoi_path = fetch_tables(args.date)
-    out = crossmatch(out, load_ephemerides(toi_path, "toi"), load_ephemerides(ctoi_path, "ctoi"))
+    tables = [load_ephemerides(toi_path, "toi"), load_ephemerides(ctoi_path, "ctoi")]
+    out = crossmatch(out, *tables)
+    out = add_nearby_flag(out, near, tables)   # AI-assisted (Claude), 15 Dec: a known planet next door (blend)
 
     table = add_tiers(out)
     if args.centroid:   # AI-assisted (Claude), 14 Dec: the pixel test, only on what passed everything else
@@ -174,13 +184,15 @@ def main(argv=None):
     star_table(table).to_csv(folder / "candidate_stars.csv", index=False)
     n_lc = n_flip = flipped = None
     if (folder / "inverted_events.csv").exists():
-        inv = pd.read_csv(folder / "inverted_events.csv")
+        inv = all_inv = pd.read_csv(folder / "inverted_events.csv")
         inv = inv[inv["score"] >= args.min_score].reset_index(drop=True)
         n_flip = len(inv)
         if not args.no_flipped:
             print(f"light-curve checks on {n_flip} flipped events ...", flush=True)
             flipped = vet.vet_events(inv, vet.star_table(load_targets()),
                                      PipelineConfig(max_nan_frac=args.max_nan_frac), args.lc_dir, flipped=True)
+            if "t_mid" in flipped:
+                flipped = add_burst_flag(flipped, all_inv)   # 15 Dec: against the flipped run's own events
             flipped.to_csv(folder / "vetted_flipped.csv", index=False)
             if args.symmetry:
                 sym = pd.read_csv(args.symmetry)[["tic", "sector", "dip_snr", "bump_snr"]]

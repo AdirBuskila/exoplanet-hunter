@@ -49,6 +49,8 @@ class Variant:
         inj_rows = {int(r["lc_id"]): r for _, r in inj.iterrows()} if inj is not None else {}
         tic_of_lc = dict(zip(self.lcs["lc_id"], self.lcs["tic"]))
         pts = round(cfg.detrend_window_days / cfg.cadence_days)
+        # AI-assisted (Claude), 15 Dec: read once; st["prob"] inside the loop unpacked the whole file per light curve
+        probs = st["prob"]
         for lc_id, off, n in zip(st["lc_id"], st["offset"], st["n"]):
             time, flux = base[int(lc_id)]
             if len(flux) != n:
@@ -66,7 +68,7 @@ class Variant:
                                      f"({bad or ['fallback']}); local data or settings differ")
             rel = detrend(np.asarray(flux, float), pts)
             self.data[int(lc_id)] = (rel.astype(np.float32), robust_sigma(rel),
-                                     st["prob"][off:off + n].astype(np.float32))
+                                     probs[off:off + n].astype(np.float32))
 
     def events(self, rules: EventRules, cfg, base, lc_ids=None) -> pd.DataFrame:
         parts = []
@@ -86,6 +88,11 @@ class Variant:
                      "duration_h", "snr"])
 
 
+def fold_of(run: str) -> str:
+    """"f0" from cf_f0_s1 and from cf_inv_f0_s1 (AI-assisted (Claude), 15 Dec: it took the 2nd part, "inv")."""
+    return run.split("_")[-2]
+
+
 def completeness(inj: pd.DataFrame) -> pd.DataFrame:
     rows = []
     for g in sorted(inj["group"].unique()):
@@ -98,7 +105,8 @@ def completeness(inj: pd.DataFrame) -> pd.DataFrame:
 
 
 DEPTH_BINS_PPT = (0, 1, 3, 10, np.inf)
-CUT_GRID = tuple(np.round(np.arange(0.1, 1.0, 0.05), 2))
+# AI-assisted (Claude), 15 Dec: finer above 0.9 (the old grid stopped at 0.95, so a cut above that was "none")
+CUT_GRID = tuple(np.round(np.arange(0.1, 0.9, 0.05), 2)) + tuple(np.round(np.arange(0.9, 1.0, 0.01), 2)) + (0.995, 0.999)
 CUT_NOISE = 0.01   # suggested cut: at most 1 noise event per 100 light curves (Claude's call; the cut is Adir's)
 
 
@@ -327,7 +335,7 @@ def main(argv=None):
             p = Path(d) / "metrics.json"
             if p.exists():
                 t = json.loads(p.read_text())["test"]
-                mets.append(dict(run=Path(d).name, fold=Path(d).name.split("_")[1],
+                mets.append(dict(run=Path(d).name, fold=fold_of(Path(d).name),
                                  findable_auc=t["roc_auc_findable"], findable_r1=t["recall_at_1pct_fpr_findable"]))
         if mets:
             m = pd.DataFrame(mets)

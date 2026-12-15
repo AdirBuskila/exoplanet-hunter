@@ -117,7 +117,7 @@ def inject_full(time, flux, starts, star: tuple[float, float] | None, rng: np.ra
 
 
 # ---------------------------------------------------------------- scoring with the cross-fitted models
-_FOLD_RE = re.compile(r"cf_f(\d+)_s\d+")
+_FOLD_RE = re.compile(r"cf_(?:\w+_)?f(\d+)_s\d+")   # cf_f0_s1, and cf_inv_f0_s1 (15 Dec)
 
 
 @dataclass
@@ -133,7 +133,7 @@ class Member:
 
 def load_members(models_dir, device) -> list[Member]:
     """Every run folder in models_dir holding model.pt + config.json + metrics.json, sorted by name.
-    The fold comes from config.json (crossfit_fold) and must agree with the run name cf_f{k}_s{seed}."""
+    The fold comes from config.json (crossfit_fold) and must agree with the run name cf_[variant_]f{k}_s{seed}."""
     from .model import build_model
     members = []
     for d in sorted(p for p in Path(models_dir).iterdir() if (p / "model.pt").exists()):

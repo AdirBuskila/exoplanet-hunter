@@ -17,6 +17,33 @@
 # ones, so no score cut gave a usable candidate list. Same search code and settings as search 1 (max_nan_frac is
 # read from the models' config.json; all 15 configs carry the fold table's sha256, repeated here as a guard).
 # Needs: kaggle_sync_data.py --models with the 15 cf_inv dirs. Expected GPU: search 1 took 31 min; time limit 5 h.
-job: search
-time_limit_h: 5
-fold_sha256: 9df074d19c1ab4cc824a5a5eb85aa51e28039f015603d3703a24087b85011e9b
+# 15 Dec 09:15: search 2 ran (14 Dec 21:40 UTC) but stopped after 80 s: the notebook looked only for a model folder
+# named cf_f0_s0. Fixed in job_notebook.py (any run name), dry-run locally on 150 light curves, pushed again.
+# Search 2 finished 15 Dec 09:35 (26 GPU min): results/search_2026-12-15.md.
+#
+# Run 10 (written 15 Dec): ablations of the CHOSEN detector (TransitUNet + detach_locator) with several seeds; the
+# first ablations (29 Nov) had one seed each and the old joint-training model. Compare with unet_detloc_s0-4 of run 6
+# (same settings and split: findable recall at 1% false alarms 0.906).
+#   notrans: no transformer in the bottleneck (plain U-Net): does looking at the whole window help?   5 seeds
+#   norecon: physics head without the redraw-the-dip loss (parameter loss only)                       5 seeds
+#   noaug:   no synthetic flares / spots / time reversal                                              4 seeds
+#   ctrl:    the chosen detector once more with today's code, to check that nothing else changed      1 seed
+# About 0.28 h each on a T4: ~4.5 GPU h. Needs a data sync (model.py: n_layers 0).
+job: train
+time_limit_h: 5.5
+runs:
+  - {name: unet_detloc_notrans_s0, model_kw: {detach_locator: true, n_layers: 0}, epochs: 30, time_budget_h: 0.6, seed: 0}
+  - {name: unet_detloc_norecon_s0, model_kw: {detach_locator: true}, loss: {use_recon: false}, epochs: 30, time_budget_h: 0.6, seed: 0}
+  - {name: unet_detloc_noaug_s0, model_kw: {detach_locator: true}, augment: false, epochs: 30, time_budget_h: 0.6, seed: 0}
+  - {name: unet_detloc_notrans_s1, model_kw: {detach_locator: true, n_layers: 0}, epochs: 30, time_budget_h: 0.6, seed: 1}
+  - {name: unet_detloc_norecon_s1, model_kw: {detach_locator: true}, loss: {use_recon: false}, epochs: 30, time_budget_h: 0.6, seed: 1}
+  - {name: unet_detloc_noaug_s1, model_kw: {detach_locator: true}, augment: false, epochs: 30, time_budget_h: 0.6, seed: 1}
+  - {name: unet_detloc_notrans_s2, model_kw: {detach_locator: true, n_layers: 0}, epochs: 30, time_budget_h: 0.6, seed: 2}
+  - {name: unet_detloc_norecon_s2, model_kw: {detach_locator: true}, loss: {use_recon: false}, epochs: 30, time_budget_h: 0.6, seed: 2}
+  - {name: unet_detloc_noaug_s2, model_kw: {detach_locator: true}, augment: false, epochs: 30, time_budget_h: 0.6, seed: 2}
+  - {name: unet_detloc_notrans_s3, model_kw: {detach_locator: true, n_layers: 0}, epochs: 30, time_budget_h: 0.6, seed: 3}
+  - {name: unet_detloc_norecon_s3, model_kw: {detach_locator: true}, loss: {use_recon: false}, epochs: 30, time_budget_h: 0.6, seed: 3}
+  - {name: unet_detloc_noaug_s3, model_kw: {detach_locator: true}, augment: false, epochs: 30, time_budget_h: 0.6, seed: 3}
+  - {name: unet_detloc_notrans_s4, model_kw: {detach_locator: true, n_layers: 0}, epochs: 30, time_budget_h: 0.6, seed: 4}
+  - {name: unet_detloc_norecon_s4, model_kw: {detach_locator: true}, loss: {use_recon: false}, epochs: 30, time_budget_h: 0.6, seed: 4}
+  - {name: unet_detloc_ctrl_s0, model_kw: {detach_locator: true}, epochs: 30, time_budget_h: 0.6, seed: 0}

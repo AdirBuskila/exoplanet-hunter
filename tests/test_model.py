@@ -103,3 +103,14 @@ def test_training_smoke(lc_files, tmp_path):
     assert (tmp_path / "out" / "model.pt").exists()
     saved = json.loads((tmp_path / "out" / "metrics.json").read_text())
     assert saved["epochs_run"] == 1 and "test" in saved and np.isfinite(m["temperature"])
+
+
+def test_unet_without_transformer_runs_and_trains():
+    # AI-assisted (Claude), 15 Dec: n_layers = 0 is the "plain U-Net" of the transformer ablation
+    import torch
+    from transit_hunter.model import build_model, n_params
+    m = build_model("unet", detach_locator=True, n_layers=0)
+    assert n_params(m) < n_params(build_model("unet", detach_locator=True))
+    out = m(torch.randn(2, 2, 1024))
+    (out["seg"].mean() + out["window"].mean()).backward()
+    assert out["seg"].shape == (2, 1024) and all(torch.isfinite(p.grad).all() for p in m.parameters() if p.grad is not None)

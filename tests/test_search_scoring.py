@@ -64,8 +64,9 @@ def test_load_members(tmp_path):
     assert not ms[0].model.training
 
 
-def test_load_members_name_mismatch(tmp_path):
-    save_member(tmp_path, "cf_f1_s0", 2)
+@pytest.mark.parametrize("name", ["cf_f1_s0", "cf_inv_f1_s0"])   # 15 Dec: the cf_inv names too
+def test_load_members_name_mismatch(tmp_path, name):
+    save_member(tmp_path, name, 2)
     with pytest.raises(ValueError):
         load_members(tmp_path, CPU)
 
