@@ -62,7 +62,16 @@
 # Expected: under 1 GPU h (each training stops by itself after 0.4 h). No data sync needed.
 # Run 14 finished 15 Dec 21:57: 7 minutes, AstroNet learns now (findable recall 0.50, detector 0.64, box search 0.14): adopted.
 #
-# Run 15 (written 15 Dec 22:20): final check of the public notebook with those settings, nothing replaced. ~0.2 GPU h. No data sync needed.
+# Run 15 (15 Dec 22:02): final check of the public notebook with those settings, nothing replaced. ~0.2 GPU h. No data sync needed.
+# It went out a minute before the merge, so it tested the old 8-epoch version again. Run 15b repeats it; the "replace" line changes
+# nothing, but the job stops if the notebook it cloned does not have the new setting.
+# Run 15b finished 15 Dec 22:17: the public notebook runs end to end, but AstroNet stayed at chance level (0.07) with the settings that gave 0.50 in run 14.
+#
+# Run 16 (written 15 Dec 22:25): does a lower learning rate make AstroNet learn reliably at the notebook's small scale? Same notebook; its
+# AstroNet line is replaced by 8 trainings: learning rate 0.001 (now) and 0.0003, seeds 0-3. A training "learned" if its findable recall at 1% false
+# alarms is above 0.3 (chance level gave 0.00 and 0.07). Output: outputs/notebook/metrics_Astro_lr*_s*.json. Expected ~0.4 GPU h. No data sync needed.
 job: notebook
 time_limit_h: 2
 repo: https://github.com/AdirBuskila/exoplanet-hunter
+replace:
+  '"AstroNet CNN": dict(model="astronet", amp=False, **common),': '**{f"Astro_lr{lr:g}_s{s}": dict(common, model="astronet", amp=False, lr=lr, seed=s) for lr in (1e-3, 3e-4) for s in range(4)},'

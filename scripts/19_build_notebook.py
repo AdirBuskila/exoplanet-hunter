@@ -137,7 +137,8 @@ rate, mixed precision, an SNR curriculum (early epochs only see strong transits,
 synthetic flares and star spots as negatives, time reversal, and the checkpoint with the best validation
 recall at 1% false alarms on findable transits. Here: 40 short epochs (8,000 windows each) on ~400 training light curves
 (the project: 30-40 epochs of 60,000 windows on ~10,000). On a free T4 GPU the whole notebook takes about 10 minutes. On a CPU, lower
-`EPOCHS` and `EPOCH_WINDOWS`; with very few epochs the AstroNet CNN does not start to learn (its loss stays at 0.693, a coin toss)."""),
+`EPOCHS` and `EPOCH_WINDOWS`. With so little data the AstroNet CNN sometimes never starts to learn: its loss stays at 0.693, a coin toss.
+We saw both outcomes with the same seed, because GPU arithmetic is not exactly repeatable. At full scale all 5 trainings learned."""),
     (CODE, """from transit_hunter.train import run
 
 EPOCHS, EPOCH_WINDOWS = 40, 8000
@@ -154,8 +155,8 @@ for name, conf in {
     (MD, """## 7. Results: demo next to full scale
 The demo numbers come from ~600 stars and one training per network (only
 ~150 empty test windows, so "recall at 1% false alarms" rests on 1-2 windows): they are noisy and lower than the
-full-scale ones. Both networks should beat the box search clearly. The gap between the two networks is not reliable here;
-at full scale AstroNet finds 87% of the findable transits, about 4 points behind TransitUNet. The fair comparison is the full-scale table: the project's test split
+full-scale ones. TransitUNet should beat the box search clearly; AstroNet does so only when its training
+starts to learn (see above). The gap between the two networks is not reliable here; at full scale AstroNet finds 87% of the findable transits, about 4 points behind TransitUNet. The fair comparison is the full-scale table: the project's test split
 (1,376 clean M dwarfs, 5 seeds per network)."""),
     (CODE, """rows += [demo.metrics_row(k, v) for k, v in metrics.items()]
 print("Demo (this notebook):")

@@ -290,8 +290,9 @@ confirmation needs follow-up by other teams.
   locating. job.yaml still holds run 12: NOTHING new is queued. Runs 11 and 12 are not yet in the notebook (`demo.ABLATIONS`).
 - 15 Dec 21:30 (daily task): notebook shows runs 11 and 12 (`demo.ABLATIONS`, `demo.EQUAL_TERMS`). New Kaggle `job: notebook` (job.yaml: `repo`, optional `replace`)
   runs the PUBLIC MASTER's notebook in an empty folder, so merge before pushing it; output `outputs/notebook/executed.ipynb`. Run 13: all cells ran, 8 min. Run 14:
-  40 epochs x 8,000 windows, 7 min, AstroNet learns (findable R@1% 0.50, ours 0.64, box 0.14); now the notebook's setting. Run 15 = final check of
-  that version. Not yet tried on Colab. `second_dip.py` + `scripts/30_second_dip_chance.py`: noise alone gives a star a matching second dip in 17-42% of
+  40 epochs x 8,000 windows, 7 min, findable R@1% AstroNet 0.50, ours 0.64, box 0.14; now the notebook's setting. Run 15b (public version, same seed):
+  all cells ran, ours 0.64, but AstroNet 0.07: at demo scale it is luck whether AstroNet leaves the 0.693 plateau. Run 16 (job.yaml) tries lr 1e-3
+  vs 3e-4, 4 seeds each (metrics_Astro_lr*_s*.json): if 3e-4 learns more often, use it for AstroNet in `19_build_notebook.py` and fix the two text cells. Not yet tried on Colab. `second_dip.py` + `scripts/30_second_dip_chance.py`: noise alone gives a star a matching second dip in 17-42% of
   cases (`results/second_dip_chance_2026-12-15.md`), so the kept star's second dip is NOT evidence. Open in vetting: VSX; a pixel test on the control
   matches. Job fingerprints ignore line ends now.
 - Prior work to stay clear of: ExoMiner++ (arXiv:2502.09790), ExoMiner++ 2.0 (arXiv:2601.14877),
