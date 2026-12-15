@@ -118,6 +118,16 @@ FULL_SCALE = pd.DataFrame([
          all_recall_at_1pct=0.239, source=_RES),
 ])
 
+# AI-assisted (Claude), 15 Dec: one part of the chosen detector removed at a time (run 10). diff_low / diff_high = 95% range
+# of the change in findable recall when the test stars (and seeds) are drawn again, results file "Update 15 Dec 2026".
+ABLATIONS = pd.DataFrame([
+    dict(removed="nothing (chosen detector)", seeds=5, findable_recall_at_1pct=0.906, dice=0.931, diff_low=np.nan, diff_high=np.nan),
+    dict(removed="transformer", seeds=5, findable_recall_at_1pct=0.886, dice=0.892, diff_low=-0.039, diff_high=0.002),
+    dict(removed="redraw-the-dip loss", seeds=5, findable_recall_at_1pct=0.913, dice=0.931, diff_low=-0.009, diff_high=0.021),
+    dict(removed="synthetic flares, spots, time reversal", seeds=4, findable_recall_at_1pct=0.905, dice=0.928, diff_low=-0.021,
+         diff_high=0.021),
+])
+
 
 # ---------------------------------------------------------------- part 2 (AI-assisted (Claude), 15 Dec): search + vetting
 def load_demo_member(run_dir: Path, device):

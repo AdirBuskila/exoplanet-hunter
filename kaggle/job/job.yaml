@@ -39,17 +39,20 @@
 # Both models, 5 seeds each, standard split, run 6's settings + p_neg_invert 0.25. Compare (scripts/26_compare_runs.py)
 # findable R@1% with run 6 (unet_detloc 0.906, astronet 0.867) and inverted_windows_false_positive_rate between the two.
 # About 0.3 h each on a T4: ~3 GPU h. No data sync needed (the training code did not change since run 10's sync).
+#
+# Run 12 (written 15 Dec 17:45 while run 11 trains; pushed by the first run after run 11 is collected): attention or just size?
+# Run 10: without the transformer the detector lost ~2 points of findable recall, but it was also a third smaller (1.06 M
+# parameters against 1.59 M). Here the plain U-Net gets wider channels until it is as big as the full model: 1.571 M against
+# 1.586 M. 5 seeds, all other settings as in runs 6 and 10 (no flipped negatives). Compare (scripts/26_compare_runs.py and
+# 27_star_bootstrap.py) with unet_detloc_s0-4 (0.906) and unet_detloc_notrans_s0-4 (0.886):
+#   about 0.906 -> the gain was size, not attention;  about 0.886 -> the gain comes from the transformer.
+# About 0.35 h each on a T4: ~1.8 GPU h. No data sync needed (widths and n_layers 0 are already in the dataset's package).
 job: train
-time_limit_h: 4.5
+time_limit_h: 4
 skip_tests: ["test_notebook.py::test_full_scale_numbers_match_results_file"]
 runs:
-  - {name: unet_detloc_inv_s0, model_kw: {detach_locator: true}, pipeline: {p_neg_invert: 0.25}, epochs: 30, time_budget_h: 0.6, seed: 0}
-  - {name: astronet_inv_s0, model: astronet, loss: {seg_weight: 0.0, lambda_phys: 0.0}, pipeline: {p_neg_invert: 0.25}, amp: false, epochs: 40, time_budget_h: 0.6, seed: 0}
-  - {name: unet_detloc_inv_s1, model_kw: {detach_locator: true}, pipeline: {p_neg_invert: 0.25}, epochs: 30, time_budget_h: 0.6, seed: 1}
-  - {name: astronet_inv_s1, model: astronet, loss: {seg_weight: 0.0, lambda_phys: 0.0}, pipeline: {p_neg_invert: 0.25}, amp: false, epochs: 40, time_budget_h: 0.6, seed: 1}
-  - {name: unet_detloc_inv_s2, model_kw: {detach_locator: true}, pipeline: {p_neg_invert: 0.25}, epochs: 30, time_budget_h: 0.6, seed: 2}
-  - {name: astronet_inv_s2, model: astronet, loss: {seg_weight: 0.0, lambda_phys: 0.0}, pipeline: {p_neg_invert: 0.25}, amp: false, epochs: 40, time_budget_h: 0.6, seed: 2}
-  - {name: unet_detloc_inv_s3, model_kw: {detach_locator: true}, pipeline: {p_neg_invert: 0.25}, epochs: 30, time_budget_h: 0.6, seed: 3}
-  - {name: astronet_inv_s3, model: astronet, loss: {seg_weight: 0.0, lambda_phys: 0.0}, pipeline: {p_neg_invert: 0.25}, amp: false, epochs: 40, time_budget_h: 0.6, seed: 3}
-  - {name: unet_detloc_inv_s4, model_kw: {detach_locator: true}, pipeline: {p_neg_invert: 0.25}, epochs: 30, time_budget_h: 0.6, seed: 4}
-  - {name: astronet_inv_s4, model: astronet, loss: {seg_weight: 0.0, lambda_phys: 0.0}, pipeline: {p_neg_invert: 0.25}, amp: false, epochs: 40, time_budget_h: 0.6, seed: 4}
+  - {name: unet_detloc_notrans_wide_s0, model_kw: {detach_locator: true, n_layers: 0, widths: [40, 60, 80, 116, 156]}, epochs: 30, time_budget_h: 0.7, seed: 0}
+  - {name: unet_detloc_notrans_wide_s1, model_kw: {detach_locator: true, n_layers: 0, widths: [40, 60, 80, 116, 156]}, epochs: 30, time_budget_h: 0.7, seed: 1}
+  - {name: unet_detloc_notrans_wide_s2, model_kw: {detach_locator: true, n_layers: 0, widths: [40, 60, 80, 116, 156]}, epochs: 30, time_budget_h: 0.7, seed: 2}
+  - {name: unet_detloc_notrans_wide_s3, model_kw: {detach_locator: true, n_layers: 0, widths: [40, 60, 80, 116, 156]}, epochs: 30, time_budget_h: 0.7, seed: 3}
+  - {name: unet_detloc_notrans_wide_s4, model_kw: {detach_locator: true, n_layers: 0, widths: [40, 60, 80, 116, 156]}, epochs: 30, time_budget_h: 0.7, seed: 4}

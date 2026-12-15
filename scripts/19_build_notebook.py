@@ -162,6 +162,17 @@ print("Demo (this notebook):")
 display(pd.DataFrame(rows).round(3))
 print("Full scale (project results):")
 display(demo.FULL_SCALE)"""),
+    (MD, """### Which parts of the detector help?
+An *ablation* removes one part, trains again from the start and compares. All rows are full-scale runs on the same test
+split. Two kinds of luck have to be ruled out: the random start of the training (so 4-5 seeds per row) and the choice of
+test stars (so the stars are drawn again 2,000 times; `diff_low` to `diff_high` is the 95% range of the change). A range that
+includes zero means: not proven.
+
+- Without the **transformer** the network finds about 2 points fewer clear dips, and it marks less exactly where the dip is
+  (`dice`, the overlap between the marked and the true dip). The range just touches zero, and the smaller network also has a
+  third fewer parameters, so "attention helps" is likely but not proven here.
+- The **redraw-the-dip loss** and the **synthetic flares and spots** show no measurable benefit for detection."""),
+    (CODE, """display(demo.ABLATIONS)"""),
     (MD, """## 8. Searching whole light curves
 Windows are for training; the real job is to search a whole light curve. The trained network slides over it in
 overlapping windows, its per-step transit probabilities are averaged where windows overlap, and every run of steps
