@@ -1,8 +1,9 @@
 # AI-assisted (Claude), 15 Dec 2026: offline tests of the "matching second dip" rule.
 import numpy as np
+import pandas as pd
 import pytest
 
-from transit_hunter.second_dip import box_scatter, chance_in, matching_dips, near_gap
+from transit_hunter.second_dip import box_scatter, chance_by_star, chance_in, matching_dips, near_gap
 
 CAD, DUR = 10 / 1440, 5 / 24
 
@@ -38,3 +39,10 @@ def test_chance_in_several_sectors():
     assert chance_in(10, 100, 1) == pytest.approx(0.1)
     assert chance_in(10, 100, 2) == pytest.approx(0.19)
     assert np.isnan(chance_in(0, 0, 3))
+
+def test_chance_by_star_counts_stars_not_sectors():
+    nan = np.nan
+    rows = pd.DataFrame(dict(tic=[1, 1, 2, 2, 3], best_sigma=[6.0, 7.0, nan, nan, 9.0]))
+    assert chance_by_star(rows, 2) == (2, 0.5)               # star 3 has too few sectors
+    assert chance_by_star(rows, 2, min_sigma=8.0) == (2, 0.0)
+    assert chance_by_star(rows, 3)[0] == 0

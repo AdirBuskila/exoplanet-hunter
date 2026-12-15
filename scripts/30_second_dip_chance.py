@@ -21,7 +21,7 @@ import pandas as pd
 from transit_hunter.config import LC_DIR, RESULTS_DIR, PipelineConfig
 from transit_hunter.dataset import load_binned
 from transit_hunter.search import invert
-from transit_hunter.second_dip import box_scatter, chance_in, matching_dips
+from transit_hunter.second_dip import box_scatter, chance_by_star, chance_in, matching_dips
 from transit_hunter.targets import load_targets
 
 CFG = PipelineConfig(max_nan_frac=0.25)
@@ -116,6 +116,11 @@ def main(argv=None):
         m, strong = c["n_match"] > 0, c["best_sigma"] >= best
         lines.append(f"| {name} | {len(c)} | {int(m.sum())} ({m.mean():.1%}) | {c.loc[m, 'tic'].nunique()} of {c['tic'].nunique()} | "
                      f"{chance_in(int(m.sum()), len(c), n_other):.1%} | {chance_in(int(strong.sum()), len(c), n_other):.1%} |")
+    obs = ctrl[ctrl["side"] == "dips"]
+    (n_s, any_m), (_, any_strong) = chance_by_star(obs, n_other), chance_by_star(obs, n_other, best)
+    lines += ["", f"Counted per star (as observed; {n_s} stars with at least {n_other} other sectors, {n_other} drawn at random): {any_m:.0%} of "
+              f"stars have a match, {any_strong:.0%} one of at least {best:.1f} sigma. Lower than the table, because matches pile up on "
+              "a few restless stars."]
     n_c = int((cand.loc[cand["side"] == "dips", "n_match"] > 0).sum())
     lines += ["", f"The candidate: a match in {n_c} of its {n_other} other sectors, strongest {best:.1f} sigma."]
     out = RESULTS_DIR / f"second_dip_chance_{a.date}.md"

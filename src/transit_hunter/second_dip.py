@@ -48,3 +48,14 @@ def matching_dips(time, flux, dur_d: float, depth: float, depth_err: float, min_
 def chance_in(n_match: int, n_sectors: int, n_star: int) -> float:
     """Chance of at least one match in n_star sectors, when n_match of n_sectors ordinary sectors have one."""
     return float(1 - (1 - n_match / n_sectors) ** n_star) if n_sectors else float("nan")
+
+
+def chance_by_star(rows, n_star: int, min_sigma: float = 0.0, draws: int = 50) -> tuple[int, float]:
+    """(stars used, share of them with a match) when n_star of each star's other sectors are drawn at random. Matches pile up on a
+    few restless stars, so this is fairer to a quiet star than chance_in, which spreads them over all stars.
+    rows: DataFrame[tic, best_sigma], one row per star and sector, best_sigma NaN without a match."""
+    hit = [(g["best_sigma"].to_numpy() >= max(min_sigma, 0.0)) for _, g in rows.groupby("tic") if len(g) >= n_star]
+    if not hit:
+        return 0, float("nan")
+    rng = np.random.default_rng(0)
+    return len(hit), float(np.mean([rng.choice(h, n_star, replace=False).any() for h in hit for _ in range(draws)]))
