@@ -169,10 +169,22 @@ test stars (so the stars are drawn again 2,000 times; `diff_low` to `diff_high` 
 includes zero means: not proven.
 
 - Without the **transformer** the network finds about 2 points fewer clear dips, and it marks less exactly where the dip is
-  (`dice`, the overlap between the marked and the true dip). The range just touches zero, and the smaller network also has a
-  third fewer parameters, so "attention helps" is likely but not proven here.
+  (`dice`, the overlap between the marked and the true dip). That network is also a third smaller, so we trained one more:
+  no transformer, but wider layers until it is as big as the full model (1.57 M parameters against 1.59 M). It is no better than
+  the small one. So the gain comes from the transformer, not from size. For marking the dip this is clear; for finding dips
+  both ranges just include zero, so it is likely, not proven.
 - The **redraw-the-dip loss** and the **synthetic flares and spots** show no measurable benefit for detection."""),
     (CODE, """display(demo.ABLATIONS)"""),
+    (MD, """### A fair comparison with the baseline
+The networks that search the real data were also trained on noise turned upside down (next section explains why). To compare
+fairly, the baseline got the same training data. Full scale, 5 seeds per row; `flipped_windows_pass` and
+`flare_windows_pass` are false alarms, so lower is better.
+
+- On equal terms TransitUNet finds 4.6 points more clear dips than the AstroNet-style CNN (2.5 to 7.1 points when the test stars
+  are drawn again).
+- The big drop in upside-down false alarms comes from the **training data**, not from our network: the baseline gains as well.
+- It has a price: both networks then react a little more to flares."""),
+    (CODE, """display(demo.EQUAL_TERMS)"""),
     (MD, """## 8. Searching whole light curves
 Windows are for training; the real job is to search a whole light curve. The trained network slides over it in
 overlapping windows, its per-step transit probabilities are averaged where windows overlap, and every run of steps

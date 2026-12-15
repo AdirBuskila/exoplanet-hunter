@@ -96,8 +96,21 @@ def test_ablation_numbers_match_results_file():   # AI-assisted (Claude), 15 Dec
     part = text[text.index("## Update 15 Dec 2026: ablations"):]
     for row in demo.ABLATIONS.itertuples():
         assert f"{row.findable_recall_at_1pct:.3f}" in part and f"{row.dice:.3f}" in part
-        if row.diff_low == row.diff_low:
-            assert f"{row.diff_low:+.3f} to {row.diff_high:+.3f}" in part
+        if row.diff_low == row.diff_low:   # run 12's table gives the range in points
+            assert (f"{row.diff_low:+.3f} to {row.diff_high:+.3f}" in part
+                    or f"{100 * row.diff_low:+.1f} to {100 * row.diff_high:+.1f} points" in part)
+
+
+def test_equal_terms_numbers_match_results_file():   # AI-assisted (Claude), 15 Dec
+    if not (REPO / "results" / "model_results_2026-11-29.md").exists():
+        pytest.skip("results/ is not shipped here (e.g. the Kaggle health check)")
+    text = (REPO / "results" / "model_results_2026-11-29.md").read_text(encoding="utf-8")
+    part = text[text.index("## Update 15 Dec 2026 (evening)"):text.index("## Update 15 Dec 2026 (night)")]
+    cells = {ln.split("|")[1].strip(): [c.strip() for c in ln.split("|")[2:6]] for ln in part.splitlines() if ln.startswith("| ")}
+    for k, r in enumerate(demo.EQUAL_TERMS.itertuples()):       # same order as the table's columns
+        assert cells["Findable R@1%"][k].startswith(f"{r.findable_recall_at_1pct:.3f}")
+        assert cells["Flipped noise windows that pass"][k].startswith(f"{100 * r.flipped_windows_pass:.1f}%")
+        assert cells["Flare windows that pass"][k] == f"{100 * r.flare_windows_pass:.2f}%"
 
 
 def _notebook():

@@ -47,12 +47,13 @@
 # 27_star_bootstrap.py) with unet_detloc_s0-4 (0.906) and unet_detloc_notrans_s0-4 (0.886):
 #   about 0.906 -> the gain was size, not attention;  about 0.886 -> the gain comes from the transformer.
 # About 0.35 h each on a T4: ~1.8 GPU h. No data sync needed (widths and n_layers 0 are already in the dataset's package).
-job: train
-time_limit_h: 4
-skip_tests: ["test_notebook.py::test_full_scale_numbers_match_results_file"]
-runs:
-  - {name: unet_detloc_notrans_wide_s0, model_kw: {detach_locator: true, n_layers: 0, widths: [40, 60, 80, 116, 156]}, epochs: 30, time_budget_h: 0.7, seed: 0}
-  - {name: unet_detloc_notrans_wide_s1, model_kw: {detach_locator: true, n_layers: 0, widths: [40, 60, 80, 116, 156]}, epochs: 30, time_budget_h: 0.7, seed: 1}
-  - {name: unet_detloc_notrans_wide_s2, model_kw: {detach_locator: true, n_layers: 0, widths: [40, 60, 80, 116, 156]}, epochs: 30, time_budget_h: 0.7, seed: 2}
-  - {name: unet_detloc_notrans_wide_s3, model_kw: {detach_locator: true, n_layers: 0, widths: [40, 60, 80, 116, 156]}, epochs: 30, time_budget_h: 0.7, seed: 3}
-  - {name: unet_detloc_notrans_wide_s4, model_kw: {detach_locator: true, n_layers: 0, widths: [40, 60, 80, 116, 156]}, epochs: 30, time_budget_h: 0.7, seed: 4}
+# Run 12 finished 15 Dec 21:13 (1.5 GPU h): the gain is not size (results/model_results_2026-11-29.md, "night").
+#
+# Run 13 (written 15 Dec 21:30): the course notebook on a real GPU, the way a stranger runs it. So far it only ran on this
+# PC's CPU, inside the repository. The job takes only the .ipynb from the public GitHub master, opens it in an empty folder, and the
+# notebook does the rest itself (clone, install, download 600 light curves, train both networks for 8 epochs, search, vet).
+# What we learn: does every cell run on a clean Kaggle machine, how long does it take, are the demo numbers sensible.
+# Expected: 0.5-1 GPU h. No data sync needed (the private dataset is not used). Output: outputs/notebook/executed.ipynb.
+job: notebook
+time_limit_h: 2
+repo: https://github.com/AdirBuskila/exoplanet-hunter

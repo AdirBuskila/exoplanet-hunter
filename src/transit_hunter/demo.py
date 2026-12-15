@@ -123,9 +123,25 @@ FULL_SCALE = pd.DataFrame([
 ABLATIONS = pd.DataFrame([
     dict(removed="nothing (chosen detector)", seeds=5, findable_recall_at_1pct=0.906, dice=0.931, diff_low=np.nan, diff_high=np.nan),
     dict(removed="transformer", seeds=5, findable_recall_at_1pct=0.886, dice=0.892, diff_low=-0.039, diff_high=0.002),
+    dict(removed="transformer (network widened to the same size)", seeds=5, findable_recall_at_1pct=0.888, dice=0.891,   # run 12
+         diff_low=-0.038, diff_high=0.005),
     dict(removed="redraw-the-dip loss", seeds=5, findable_recall_at_1pct=0.913, dice=0.931, diff_low=-0.009, diff_high=0.021),
     dict(removed="synthetic flares, spots, time reversal", seeds=4, findable_recall_at_1pct=0.905, dice=0.928, diff_low=-0.021,
          diff_high=0.021),
+])
+
+# AI-assisted (Claude), 15 Dec: detector and baseline with the same training data (run 11). "flipped noise" = a quarter of the
+# empty training windows are turned upside down and labelled "no transit". The last two columns are false alarms: the share of
+# such windows that pass the threshold of 1% false alarms. Results file, "Update 15 Dec 2026 (evening)".
+EQUAL_TERMS = pd.DataFrame([
+    dict(model="TransitUNet", flipped_noise_in_training=False, findable_recall_at_1pct=0.906, flipped_windows_pass=0.112,
+         flare_windows_pass=0.0088),
+    dict(model="AstroNet-style CNN", flipped_noise_in_training=False, findable_recall_at_1pct=0.867, flipped_windows_pass=0.088,
+         flare_windows_pass=0.0075),
+    dict(model="TransitUNet", flipped_noise_in_training=True, findable_recall_at_1pct=0.897, flipped_windows_pass=0.021,
+         flare_windows_pass=0.0132),
+    dict(model="AstroNet-style CNN", flipped_noise_in_training=True, findable_recall_at_1pct=0.851, flipped_windows_pass=0.029,
+         flare_windows_pass=0.0143),
 ])
 
 
