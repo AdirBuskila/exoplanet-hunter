@@ -56,6 +56,7 @@ def fetch_tpfs(pairs, tpf_dir: Path = TPF_DIR, workers: int = 4, min_free_gb: fl
 def centroid_table(events: pd.DataFrame, paths: dict, min_snr: float = 0.0,
                    th: CentroidThresholds = CentroidThresholds()) -> pd.DataFrame:
     """events + cen_* columns. One pixel movie is loaded once per (star, sector)."""
+    events = events.drop(columns=[c for c in events if c.startswith("cen_")])   # a rerun replaces old verdicts
     rows = {}
     skip = centroid_test(np.zeros(1), np.zeros((1, 1, 1)), 0.0, 0.0)   # the "no_data" row
     for (tic, sector), g in events.groupby(["tic", "sector"]):

@@ -12,10 +12,13 @@ the upload folder's fingerprint changed. Credentials come from .env (see .env.ex
 """
 import argparse
 import json
+import os
 import shutil
 import subprocess
 import sys
+import tempfile
 import zipfile
+from pathlib import Path
 
 from transit_hunter.config import CATALOG_DIR, LC_DIR, ROOT
 import yaml
@@ -51,6 +54,22 @@ def build_upload(include_lc: bool, model_dirs=()):
         copy_models(model_dirs, UPLOAD / "models")
 
 
+def preflight():
+    """AI-assisted (Claude), 15 Dec: run the packaged tests the way Kaggle does, away from the repo, before a 3 GB
+    upload. Twice (8 and 15 Dec) a test that needed a repo file passed here and stopped the job on Kaggle."""
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        shutil.copytree(ROOT / "src" / "transit_hunter", tmp / "site" / "transit_hunter")
+        with zipfile.ZipFile(UPLOAD / "tests.zip") as z:
+            z.extractall(tmp / "run" / "tests")
+        r = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "tests"], cwd=tmp / "run",
+                           env={**os.environ, "PYTHONPATH": str(tmp / "site")}, capture_output=True, text=True)
+    print("Tests as Kaggle runs them:", (r.stdout.strip().splitlines() or ["no output"])[-1], flush=True)
+    if r.returncode:
+        print(r.stdout[-3000:])
+        sys.exit("The tests fail outside the repo, so the Kaggle job would stop. Nothing uploaded.")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--no-lc", action="store_true", help="leave the light curves out (fast first upload)")
@@ -71,6 +90,7 @@ def main():
     if FP_FILE.exists() and FP_FILE.read_text().strip() == fp:
         print("Kaggle dataset is up to date; nothing uploaded.")
         return
+    preflight()
     # AI-assisted (Claude), 2 Dec: a version stamp the GPU notebook checks. Kaggle can start a job on the
     # PREVIOUS dataset version while a new one is still processing (run 6 got the old wheel).
     (UPLOAD / "data_version.txt").write_text(fp)

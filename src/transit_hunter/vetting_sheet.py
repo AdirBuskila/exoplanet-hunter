@@ -22,7 +22,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .centroid import centroid_xy, control_images, difference_image, peak_pixel
+from .centroid import centroid_xy, control_images, difference_image, find_spot, peak_pixel
 
 
 def aperture_lightcurve(flux, aperture) -> np.ndarray:
@@ -58,7 +58,7 @@ def event_sheet(time, flux, aperture, target_xy, t_start: float, t_end: float, o
     diff, out, _, _ = d
     ctrl = control_images(time, flux, t_start, t_end)
     snr = pixel_snr_image(diff, ctrl) if len(ctrl) >= 10 else np.full(diff.shape, np.nan)
-    spot = centroid_xy(diff, peak_pixel(diff))
+    spot = centroid_xy(diff, find_spot(diff, ctrl) if len(ctrl) >= 10 else peak_pixel(diff))
     lc = aperture_lightcurve(flux, aperture)
 
     dur = t_end - t_start

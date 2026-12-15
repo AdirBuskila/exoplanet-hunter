@@ -546,3 +546,55 @@ Format: date, decision, alternatives, why (with numbers), what to review.
 - **Code:** `n_layers: 0` now means "no transformer" (it crashed before).
 - **Alternatives:** an idle GPU; more search variants (not useful before the candidates are read).
 - **To review:** if the plain U-Net does as well, the report must say so.
+
+## 2026-12-15 (daily task, run 12:00): centroid test looks for the spot in the noise-scaled image
+- **Decision:** the place of the missing light is now the spot that stands out most from ITS OWN noise (3x3 box / scatter of
+  the same box in 40 control images), not the brightest pixel. Also: a place known to worse than 1 pixel is "weak", not
+  "on target" (an asteroid crossing a stamp had been called on target with a 1.5 pixel error bar).
+- **Why:** a flickering bright star at the stamp edge won over real spots (found by eye this morning).
+- **Evidence** (`results/centroid_known_2026-12-15.md`, 2,553 dips of known objects): no earlier verdict changed, 19 more dips can
+  be measured; confirmed planets 228 on target, 1 wrongly off target (0.4%; before 0 of 220). At random times without a
+  known dip, 2.3% of 976 tests gave a verdict and 1.5% said "off target" (before the 1-pixel limit).
+- **To review:** why looking for the maximum over 121 pixels makes noise peaks more likely, and why 5 sigma is still fine.
+
+## 2026-12-15 (daily task, run 12:00): name the star that made the dip (Gaia)
+- **Decision:** new step `source_star.py` + `scripts/22_source_star.py`, part of `15_candidate_table.py --centroid`. It turns the
+  spot into a sky position and compares it with every Gaia star nearby (moved by its proper motion). New flag
+  `source_other_star`: our star is more than 3 error bars away AND another star fits in place and brightness -> rejected.
+  Cautions only: `source_ambiguous` (our star and another both fit), `gaia_eb_possible` (a fitting star is in Gaia's
+  eclipsing-binary catalogue).
+- **Evidence** (`results/source_star_known_2026-12-15.md`): of 315 confirmed-planet dips none was given to another star; our
+  star was accepted in 98.1%. Caution: those planets sit in emptier sky than many candidates, so in crowded fields
+  up to ~2% could be lost.
+- **Honest note:** the flag was built after seeing the candidates; its limit (3 error bars) is the one the centroid test already
+  had, and it was accepted on the planets, not on the candidates.
+- **Alternatives:** lowering the centroid test's 1-pixel limit (would cost planets); TRICERATOPS (a probability model; still
+  planned, only for what survives).
+- **Result:** candidates 25 dips on 23 stars -> **18 dips on 17 stars**.
+- **To review:** a TESS pixel is 21 arcseconds, the error bar here ~4; stars closer than ~12 cannot be separated by TESS.
+
+## 2026-12-15 (daily task, run 12:00): all 24 candidate stars judged by eye; the other sectors decide
+- **Result: 1 keep, 4 unclear, 19 rejected** (private: `by_eye_2026-12-15.csv`; 24 = this morning's 23 + 1 that came back).
+  Claude's judgement, not a measurement: Adir should look at the 5 remaining stars himself.
+- **After the pixel images alone it was 3 keep.** Then `scripts/23_other_sectors.py` fetched light curves made from TESS's
+  full-frame images (QLP, or TARS where QLP has none) of other sectors, back to 2018. Two of the three fell at once: both
+  stars dim irregularly by 10-60% in other sectors. Probably "dippers": young stars whose own dust disc passes in front.
+- **The lesson worth telling in the report:** one of the two looked perfect. The same 6-7% dip twice, 28.36 days apart, right
+  size for a Jupiter, on the right star both times, no other stars dipping with it. The period predicted a dip in
+  sector 38 (2021); there the star was dimming by up to 60% every few days. One sector is not enough to know a star.
+- **Another one:** the same dip three times, every 20.26 days. But it lasts 5-6 hours, and at that period a star of 0.17 solar
+  radii is crossed in ~2 hours. Two Sun-like background stars 4 and 8 arcseconds away fit: probably an eclipsing binary.
+- **The one kept is not a discovery.** Noise still gives more passing dips (92 flipped) than real ones (40), and the star has a
+  companion star 7.6 arcseconds away; either could be the source. Sector 95 has a similar dip (5.9 sigma) to check next.
+- **Limit of the repeat test:** one single other dip can be paired with any start time, so its p-value only means something for
+  two or more other dips; and dips at the edges of data gaps fooled it once (p = 0.01). Look at the pictures.
+- **To review:** Kepler's third law argument (duration + star density -> shortest possible period); what a dipper is. Idea for the
+  search itself: our training stars were only checked in sectors 99-108, so dippers are in the "clean" set.
+
+## 2026-12-15 (daily task, run 12:00): run 10 stopped twice before training; fixed
+- **What happened:** first on Kaggle's old copy of the dataset, then in the health check: a notebook test reads a file in results/
+  that is not shipped to Kaggle (the same kind of mistake as on 8 Dec).
+- **Decision:** leave that one test out of this job (`skip_tests` in job.yaml) instead of a second 3 GB upload today. For good:
+  the test skips when the file is missing, `kaggle_sync_data.py` runs the packaged tests outside the repo BEFORE uploading
+  and refuses to upload if they fail, and the notebook reports the names of failing tests.
+- **To review:** nothing; run 10's plan is unchanged.

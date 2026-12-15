@@ -25,7 +25,7 @@ error bar. The same control images tell how strong the spot is (cen_snr).
 Verdict (`cen_status`; thresholds in CentroidThresholds, set by Claude from the known planets in our sample,
 14 Dec, to review):
   no_data     no pixel data, or the dip has no data on one side
-  weak        the spot is too faint to locate (cen_snr below the limit): the test says nothing
+  weak        the spot is too faint to locate (cen_snr below the limit) or its place is uncertain by more than a pixel
   on_target   the spot is on our star (within the error)
   off_target  the spot is clearly somewhere else: the dip belongs to another star
 
@@ -56,6 +56,7 @@ class CentroidThresholds:
     min_snr: float = 5.0          # the difference-image spot must be this many sigma to be located at all
     min_offset_sigma: float = 3.0  # off target = offset larger than this many error bars ...
     min_offset_pix: float = 1.0    # ... AND at least one whole TESS pixel (21 arcsec)
+    max_sigma_pix: float = 1.0     # 15 Dec: a place known to worse than a pixel answers nothing -> "weak"
     sys_floor_pix: float = 0.15    # added to every error bar: what the 3x3 centroid itself is good for
     # Calibration, 14 Dec (results/centroid_known_2026-12-14.md): 220 transits of confirmed planets on 32 stars
     # have a scatter of 0.17 pixel per axis with no mean shift; even at spot SNR > 15, 5% are beyond 0.29
@@ -223,6 +224,30 @@ def centroid_xy(image, xy: tuple[int, int], half: int = 1) -> tuple[float, float
     return float((w * xs).sum() / s), float((w * ys).sum() / s)
 
 
+def box_sums(image) -> np.ndarray:
+    """The 3x3 box sum around every pixel (edge boxes are cut off; NaN counts as 0). Works on one image or a stack."""
+    a = np.nan_to_num(np.asarray(image, dtype=float), nan=0.0)
+    p = np.pad(a, [(0, 0)] * (a.ndim - 2) + [(1, 1), (1, 1)])
+    ny, nx = a.shape[-2:]
+    return sum(p[..., 1 + dy:1 + dy + ny, 1 + dx:1 + dx + nx] for dy in (-1, 0, 1) for dx in (-1, 0, 1))
+
+
+def box_snr_map(diff, controls) -> np.ndarray:
+    """AI-assisted (Claude), 15 Dec: for every pixel, the missing light in its 3x3 box divided by the robust scatter of
+    the same box in the control images. A pixel of a bright or variable star is noisy at all times, so its big
+    difference counts for little here; the spot of a real dip stands out even when it is fainter."""
+    c = box_sums(controls)
+    noise = 1.4826 * np.median(np.abs(c - np.median(c, axis=0)), axis=0)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        return np.where(noise > 0, box_sums(diff) / noise, np.nan)
+
+
+def find_spot(diff, controls) -> tuple[int, int]:
+    """(column, row) of the dip's spot: the place with the highest box SNR, then the brightest difference pixel
+    within one pixel of it (the box SNR map is smooth, so its own peak can be one pixel off)."""
+    return peak_pixel(diff, near=peak_pixel(box_snr_map(diff, controls)), radius=1)
+
+
 def control_images(time, flux, t_start: float, t_end: float, n: int = 40, seed: int = 0, keep_out: float = 2.0):
     """Difference images at up to n other times of the sector (same dip length), at least keep_out dip-lengths
     away from the real dip. They show what noise and the star's own variability put into a difference image."""
@@ -288,8 +313,10 @@ def centroid_test(time, flux, t_start: float, t_end: float, target_xy=None, n_co
         sx, sy = float(target_xy[0]), float(target_xy[1])
     else:
         sx, sy = centroid_xy(out, peak_pixel(out))
-    # where did light go missing? the brightest pixel of the difference image, anywhere in the stamp
-    spot_pix = peak_pixel(diff)
+    # where did light go missing? the most SIGNIFICANT spot, anywhere in the stamp. Until 15 Dec this was the
+    # brightest pixel of the difference image: a varying bright star at the stamp edge often won with a spot of
+    # ~1 sigma, and a clear spot near our star was then reported as "weak" (found by eye on search 2's sheets).
+    spot_pix = find_spot(diff, ctrl)
     noise = _robust_std([box_sum(c, spot_pix) for c in ctrl])
     res["cen_snr"] = box_sum(diff, spot_pix) / noise if noise > 0 else nan
     if not (np.isfinite(res["cen_snr"]) and res["cen_snr"] >= th.min_snr and np.isfinite(sx)):
@@ -305,6 +332,11 @@ def centroid_test(time, flux, t_start: float, t_end: float, target_xy=None, n_co
     trial = np.array(trial, dtype=float)
     sigma = float(np.hypot(_robust_std(trial[:, 0]), _robust_std(trial[:, 1])))
     sigma = float(np.hypot(sigma, th.sys_floor_pix))   # noise + the method's own floor
+    if not sigma <= th.max_sigma_pix:
+        # AI-assisted (Claude), 15 Dec: something strong changed but it has no place (an asteroid crossing the stamp,
+        # scattered light over all pixels). Its huge error bar made any offset look like "on target".
+        res.update(cen_status="weak", cen_sigma_pix=sigma)
+        return res
     off = float(np.hypot(cx - sx, cy - sy))
     res.update(cen_dx=cx - sx, cen_dy=cy - sy, cen_offset_pix=off, cen_offset_arcsec=off * PIXEL_ARCSEC,
                cen_sigma_pix=sigma, cen_offset_sigma=off / sigma)

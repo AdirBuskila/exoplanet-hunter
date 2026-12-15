@@ -205,3 +205,37 @@ def test_a_stronger_spot_far_away_does_not_reject_a_dip_on_our_star():
     # the near neighbour of the other tests (2.9 pixels) still counts as off target
     t2, f2, a, b = movie(np.random.default_rng(0), dip_on="neighbour", depth=0.1)
     assert centroid_test(t2, f2, a, b, TARGET)["cen_status"] == "off_target"
+
+
+def test_a_varying_edge_star_does_not_hide_the_spot():
+    """A bright star at the stamp edge flickers all the time, so it has the largest difference pixel by chance. The
+    dip on the neighbour is fainter but far above ITS noise: it must be found (before 15 Dec: "weak")."""
+    from transit_hunter.centroid import find_spot
+    rng = np.random.default_rng(9)
+    t, f, a, b = movie(rng, dip_on="neighbour", depth=0.2)
+    edge = psf((0.5, 9.5), 20000.0)
+    hour = (t * 24).astype(int) - int(t[0] * 24)
+    flicker = rng.normal(0, 0.02, hour.max() + 1)[hour]          # 2% brightness changes from hour to hour
+    f = (f + edge[None] * (1 + flicker)[:, None, None]).astype(np.float32)
+    f[(t >= a) & (t <= b)] -= (0.01 * edge).astype(np.float32)   # a bit fainter during the dip: an ordinary flicker
+    diff = difference_image(t, f, a, b)[0]
+    ctrl = control_images(t, f, a, b)
+    assert peak_pixel(diff)[0] <= 1                              # the old rule picks the edge star
+    assert np.hypot(*(np.array(find_spot(diff, ctrl)) - NEIGHBOUR)) < 1.1
+    assert centroid_test(t, f, a, b, TARGET)["cen_status"] == "off_target"
+
+
+def test_box_sums_match_the_slow_version():
+    from transit_hunter.centroid import box_sum, box_sums
+    img = np.random.default_rng(0).normal(size=(6, 7))
+    fast = box_sums(img)
+    assert all(fast[y, x] == pytest.approx(box_sum(img, (x, y))) for y in range(6) for x in range(7))
+    np.testing.assert_allclose(box_sums(np.stack([img, 2 * img]))[1], 2 * fast)
+
+
+def test_a_change_of_the_whole_background_has_no_place():
+    """Scattered light: every pixel drops by the same amount. Strong, but nowhere in particular: no verdict."""
+    t, f, a, b = movie(np.random.default_rng(11), depth=0.0)
+    f[(t >= a) & (t <= b)] -= 1.5
+    r = centroid_test(t, f, a, b, TARGET)
+    assert r["cen_snr"] > 5 and r["cen_status"] == "weak" and r["cen_sigma_pix"] > 1, r

@@ -30,6 +30,11 @@ look by eye come after. `cautions` lists things that do not reject an event but 
 The centroid test (AI-assisted, Claude, 14 Dec) is the one check on pixel data. It is run only on events that
 passed everything else (each needs a 45 MB download). `add_centroid` writes its verdict into the table: a dip whose
 missing light sits on another star gets the flag `centroid_off_target` and so falls to `failed_vetting`.
+
+The source-star step (AI-assisted, Claude, 15 Dec; source_star.py) then names the Gaia stars that fit the place of the
+missing light. `add_source`: our star does not fit but another one does -> flag `source_other_star` (0 of 315
+confirmed-planet dips); cautions `source_ambiguous` (our star fits and so does another) and `gaia_eb_possible` (one of
+the stars that fit is in Gaia's eclipsing-binary catalogue).
 """
 from __future__ import annotations
 
@@ -40,8 +45,9 @@ from transit_hunter.exofop import KNOWN_STATUSES
 TIERS = ["known", "eclipsing_binary", "failed_vetting", "candidate_on_known_star", "candidate"]
 CANDIDATE_TIERS = TIERS[3:]
 CAUTIONS = ["near_gap", "blend_possible", "blend_unknown", "deep_dip_star", "centroid_unmeasured",
-            "centroid_other_source"]
+            "centroid_other_source", "source_ambiguous", "gaia_eb_possible"]
 CENTROID_FLAG = "centroid_off_target"
+SOURCE_FLAG = "source_other_star"
 
 
 def _true(row, col: str) -> bool:
@@ -81,6 +87,29 @@ def cautions_of(row) -> list[str]:
         out.append("centroid_unmeasured")
     if pd.notna(row.get("cen_other_spot_pix", float("nan"))):
         out.append("centroid_other_source")
+    if row.get("src_status", None) == "target_or_other":
+        out.append("source_ambiguous")
+    if _true(row, "src_eb_possible"):
+        out.append("gaia_eb_possible")
+    return out
+
+
+def add_source(events: pd.DataFrame, source: pd.DataFrame) -> pd.DataFrame:
+    """events + the src_* columns of `source` (source_star table: one row per group of dips, `t_starts` = the start
+    times it covers, ';'-joined), and the flag `source_other_star`. Call add_tiers afterwards."""
+    cols = [c for c in source.columns if c.startswith("src_")]
+    out = events.drop(columns=[c for c in cols if c in events.columns]).copy()
+    by_dip = {(int(r["tic"]), round(float(t), 3)): r for r in source.to_dict("records")
+              for t in str(r["t_starts"]).split(";")}
+    got = [by_dip.get((int(tic), round(float(t), 3)), {}) for tic, t in zip(out["tic"], out["t_start"])]
+    for c in cols:
+        out[c] = [g.get(c) for g in got]
+    bad = out["src_status"] == "other"
+    flags = out["flags"].fillna("") if "flags" in out else pd.Series("", index=out.index)
+    out["flags"] = [f"{f};{SOURCE_FLAG}".strip(";") if b and SOURCE_FLAG not in f.split(";") else f
+                    for f, b in zip(flags, bad)]
+    if "passed" in out:
+        out["passed"] = out["passed"].astype(bool) & ~bad
     return out
 
 
