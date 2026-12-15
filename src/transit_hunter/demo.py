@@ -19,7 +19,7 @@ from .baseline import box_search, default_durations
 from .metrics import window_metrics
 
 
-def pick_demo_stars(sector: int, n: int, seed: int = 0, batch: int = 500, max_queries: int = 20,
+def pick_demo_stars(sector: int, n: int, seed: int = 0, batch: int = 500, max_queries: int = 40,
                     targets_fn: Callable | None = None, params_fn: Callable | None = None) -> pd.DataFrame:
     """n random M dwarfs (same cut as the project: targets.select_mdwarfs) among the 2-minute targets of one
     sector. Queries the TESS Input Catalog in batches of `batch` random targets until n are found, so a demo

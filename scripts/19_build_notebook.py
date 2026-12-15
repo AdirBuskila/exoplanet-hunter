@@ -153,7 +153,9 @@ for name, conf in {
     (MD, """## 7. Results: demo next to full scale
 The demo numbers come from ~600 stars and a few epochs (only
 ~150 empty test windows, so "recall at 1% false alarms" rests on 1-2 windows): they are noisy and lower than the
-full-scale ones; the order of the methods is what to compare. The full-scale table is the project's test split
+full-scale ones. Do not compare the two networks here: in 8 short epochs the AstroNet CNN has hardly started to
+learn (its loss stays at chance, 0.693), while at full scale, trained for 40 epochs, it finds 87% of the findable
+transits, only about 4 points behind TransitUNet. The fair comparison is the full-scale table: the project's test split
 (1,376 clean M dwarfs, 5 seeds per network)."""),
     (CODE, """rows += [demo.metrics_row(k, v) for k, v in metrics.items()]
 print("Demo (this notebook):")
