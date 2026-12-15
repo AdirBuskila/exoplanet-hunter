@@ -695,7 +695,10 @@ Format: date, decision, alternatives, why (with numbers), what to review.
 - **Decision:** new Kaggle job `notebook`: only the .ipynb in an empty folder; the notebook clones, installs, downloads and trains by itself.
   The public notebook now trains 40 epochs of 8,000 windows.
 - **Evidence:** run 13 (8 epochs): all 15 code cells ran, 8 minutes, but AstroNet stayed at chance level (loss 0.693, findable recall 0.00). Run 14 (40
-  epochs): 7 minutes, AstroNet 0.50, our detector 0.64, box search 0.14.
+  epochs): 7 minutes, AstroNet 0.50, our detector 0.64, box search 0.14. Run 15b (the public version, same settings and seed): all cells ran, detector
+  0.64 again, but AstroNet only 0.07: it stayed at chance level. So 40 epochs do NOT make the baseline learn reliably; whether it starts is luck
+  (GPU arithmetic differs slightly each time). The notebook now says so. At full scale all 5 seeds learned, so the main comparison is not affected.
+- **Next test (run 16):** AstroNet in the notebook with learning rate 0.001 and 0.0003, 4 seeds each; take 0.0003 if it learns more often.
 - **Honest note:** one training each and 84 test stars; the notebook says that the gap between the two networks is not reliable at this size.
 - **Alternatives:** more stars (longer download); keeping 8 epochs with an excuse in the text.
 - **To review:** open the notebook on Colab yourself once; so far only Kaggle was tested.
