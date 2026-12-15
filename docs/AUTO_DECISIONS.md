@@ -644,3 +644,22 @@ Format: date, decision, alternatives, why (with numbers), what to review.
 - **Decision:** `scripts/27_star_bootstrap.py` draws whole stars (and seeds) again; important model comparisons get this interval too.
 - **Why:** every seed sees the same 1,184 test stars, so a seed test alone makes a difference look more certain than it is.
 - **To review:** why whole stars are drawn and not single windows (windows of one star share its noise).
+
+## 2026-12-15 (daily task, run 17:30): TRICERATOPS is information, not a filter
+- **Decision:** new step `fpp.py` + `scripts/28_triceratops.py` (false-positive probability, FPP; Giacalone et al. 2021). Its result goes into the private
+  notes. It never rejects or promotes a candidate.
+- **Evidence** (`results/triceratops_known_2026-12-15.md`): one dip of each of 28 confirmed planets, period not given. Median FPP 0.24; only 1 of 28
+  would count as validated, and 7 of the 10 planets bigger than 7 Earth radii get an FPP above 0.5. With one dip the tool cannot tell a giant
+  planet from a small star. For binaries the control is weak: only 8 stars, and for 5 of them the star varies more than the dip is deep.
+- **For the one kept star** (1 million draws, 5 repeats): planet on our star 22%, planet on its companion star 74%, planet on either 98.7-99.2%.
+  This holds only IF the dip is real: noise is not one of the tool's explanations, and noise is our main worry.
+- **Our limit:** its period statistics stop at 50 days; we allow up to 400, so long periods get the 50-day value.
+- **Alternatives:** the paper's limits as a filter (would throw away real giant planets); not using the tool.
+- **To review:** why FPP can be 0.76 although "it is a planet" is 99% likely (a planet on the OTHER star counts as false).
+
+## 2026-12-15 (daily task, run 17:30): run 12 = attention or just size?
+- **Decision:** 5 seeds of a plain U-Net without transformer but with wider channels, 1.571 M parameters against 1.586 M (~1.8 GPU h). Pushed by the first
+  run after run 11 is collected.
+- **Why:** without the transformer the detector lost about 2 points, but it was also a third smaller. The lecturer can ask which of the two it was.
+- **Alternatives:** a dilated-convolution bottleneck (needs new code and an upload); more seeds of run 10 (does not answer the question).
+- **To review:** about 0.906 means size explains it; about 0.886 means the transformer does. In between: say so.

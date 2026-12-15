@@ -89,6 +89,17 @@ def test_full_scale_numbers_match_results_file():
             assert f"{row.findable_recall_at_1pct:.3f}" in table and f"{row.all_recall_at_1pct:.3f}" in table
 
 
+def test_ablation_numbers_match_results_file():   # AI-assisted (Claude), 15 Dec
+    if not (REPO / "results" / "model_results_2026-11-29.md").exists():
+        pytest.skip("results/ is not shipped here (e.g. the Kaggle health check)")
+    text = (REPO / "results" / "model_results_2026-11-29.md").read_text(encoding="utf-8")
+    part = text[text.index("## Update 15 Dec 2026: ablations"):]
+    for row in demo.ABLATIONS.itertuples():
+        assert f"{row.findable_recall_at_1pct:.3f}" in part and f"{row.dice:.3f}" in part
+        if row.diff_low == row.diff_low:
+            assert f"{row.diff_low:+.3f} to {row.diff_high:+.3f}" in part
+
+
 def _notebook():
     mod = load_script("19_build_notebook.py", "build_notebook")
     return mod, mod.build()
