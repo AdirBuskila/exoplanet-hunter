@@ -31,8 +31,8 @@ import numpy as np
 import pandas as pd
 
 from transit_hunter.bursts import add_burst_flag
-from transit_hunter.candidates import (CANDIDATE_TIERS, CAUTIONS, CENTROID_FLAG, SOURCE_FLAG, add_centroid, add_source,
-                                        add_tiers, star_table, summary)
+from transit_hunter.candidates import (CANDIDATE_TIERS, CAUTIONS, CENTROID_FLAG, DIPPER_FLAG, SOURCE_FLAG, add_centroid,
+                                        add_dipper, add_source, add_tiers, star_table, summary)
 from transit_hunter.config import LC_DIR, RESULTS_DIR, PipelineConfig
 from transit_hunter.exofop import add_nearby_flag, crossmatch, fetch_tables, load_ephemerides
 from transit_hunter.neighbours import fetch_neighbours
@@ -68,7 +68,7 @@ def noise_table(table: pd.DataFrame, flipped: pd.DataFrame) -> pd.DataFrame:
         n_pass = int(f["passed"].sum())
         n_cand = int(r["tier"].isin(CANDIDATE_TIERS).sum())
         # AI-assisted (Claude), 15 Dec: flipped events get no pixel test, so compare them with the real events BEFORE it
-        n_before = n_cand + int(((r["tier"] == "failed_vetting") & r["flags"].isin([CENTROID_FLAG, SOURCE_FLAG])).sum())
+        n_before = n_cand + int(((r["tier"] == "failed_vetting") & r["flags"].isin([CENTROID_FLAG, SOURCE_FLAG, DIPPER_FLAG])).sum())
         rows.append({"stars": g, "real events": len(r), "real passing before the pixel test": n_before,
                      "real candidates": n_cand, "flipped events": len(f),
                      "flipped passing the checks": n_pass,
@@ -194,7 +194,16 @@ def main(argv=None):
             (folder / "source").mkdir(exist_ok=True)
             found.to_csv(folder / "source" / "source_stars.csv", index=False)
             lists.to_csv(folder / "source" / "source_lists.csv", index=False)
-            table = add_tiers(add_source(out, found))
+            out = add_source(out, found)
+            table = add_tiers(out)
+        # AI-assisted (Claude), 15 Dec: does the star fade irregularly in other sectors (a dusty young star)?
+        dip = _script("25_dipper_check.py")
+        tics = table.loc[table["tier"].isin(CANDIDATE_TIERS), "tic"].unique()
+        if len(tics):
+            sectors = dip.run(tics)
+            (folder / "dipper").mkdir(exist_ok=True)
+            sectors.to_csv(folder / "dipper" / "dipper_sectors.csv", index=False)
+            table = add_tiers(add_dipper(out, dip.star_summary(sectors)))
     table.to_csv(folder / "candidates.csv", index=False)
     star_table(table).to_csv(folder / "candidate_stars.csv", index=False)
     n_lc = n_flip = flipped = None

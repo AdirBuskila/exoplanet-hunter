@@ -35,6 +35,9 @@ The source-star step (AI-assisted, Claude, 15 Dec; source_star.py) then names th
 missing light. `add_source`: our star does not fit but another one does -> flag `source_other_star` (0 of 315
 confirmed-planet dips); cautions `source_ambiguous` (our star fits and so does another) and `gaia_eb_possible` (one of
 the stars that fit is in Gaia's eclipsing-binary catalogue).
+
+The dipper step (AI-assisted, Claude, 15 Dec; dippers.py, scripts/25_dipper_check.py) looks at the star in every other TESS
+sector. `add_dipper`: a star that fades irregularly by more than 5% in any sector gets the flag `dipper_star`.
 """
 from __future__ import annotations
 
@@ -48,6 +51,7 @@ CAUTIONS = ["near_gap", "blend_possible", "blend_unknown", "deep_dip_star", "cen
             "centroid_other_source", "source_ambiguous", "gaia_eb_possible"]
 CENTROID_FLAG = "centroid_off_target"
 SOURCE_FLAG = "source_other_star"
+DIPPER_FLAG = "dipper_star"
 
 
 def _true(row, col: str) -> bool:
@@ -107,6 +111,22 @@ def add_source(events: pd.DataFrame, source: pd.DataFrame) -> pd.DataFrame:
     bad = out["src_status"] == "other"
     flags = out["flags"].fillna("") if "flags" in out else pd.Series("", index=out.index)
     out["flags"] = [f"{f};{SOURCE_FLAG}".strip(";") if b and SOURCE_FLAG not in f.split(";") else f
+                    for f, b in zip(flags, bad)]
+    if "passed" in out:
+        out["passed"] = out["passed"].astype(bool) & ~bad
+    return out
+
+
+def add_dipper(events: pd.DataFrame, stars: pd.DataFrame) -> pd.DataFrame:
+    """AI-assisted (Claude), 15 Dec: events + dip_n_sectors (sectors judged), dip_n_dipper (sectors that look like a
+    dipper) and dip_max_amp (worst fading) from scripts/25_dipper_check.py, and the flag `dipper_star` on every event of a star with at least
+    one such sector. Stars that were not looked at stay empty. Call add_tiers afterwards."""
+    names = dict(n_sectors="dip_n_sectors", n_dipper="dip_n_dipper", max_amp="dip_max_amp")
+    s = stars.drop_duplicates("tic").set_index("tic")[list(names)].rename(columns=names)
+    out = events.drop(columns=[c for c in s.columns if c in events.columns]).join(s, on="tic")
+    bad = out["dip_n_dipper"].fillna(0) > 0
+    flags = out["flags"].fillna("") if "flags" in out else pd.Series("", index=out.index)
+    out["flags"] = [f"{f};{DIPPER_FLAG}".strip(";") if b and DIPPER_FLAG not in f.split(";") else f
                     for f, b in zip(flags, bad)]
     if "passed" in out:
         out["passed"] = out["passed"].astype(bool) & ~bad

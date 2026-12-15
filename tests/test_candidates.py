@@ -143,3 +143,15 @@ def test_source_star_verdict_reaches_every_dip_of_its_group():   # AI-assisted (
     assert out.loc[(2, 10.0), "tier"] == "candidate"
     assert out.loc[(2, 10.0), "cautions"] == "source_ambiguous;gaia_eb_possible"
     assert out.loc[(3, 5.0), "tier"] == "candidate" and out.loc[(3, 5.0), "cautions"] == ""    # not measured
+
+
+def test_dipper_star_fails_all_its_events():   # AI-assisted (Claude), 15 Dec
+    from transit_hunter.candidates import DIPPER_FLAG, add_dipper, add_tiers
+    ev = pd.DataFrame(dict(tic=[1, 1, 2, 3], score=[.99, .98, .97, .96], flags=["", "v_shape", "", ""],
+                           passed=[True, False, True, True]))
+    stars = pd.DataFrame(dict(tic=[1, 2], n_sectors=[4, 5], n_dipper=[2, 0], max_amp=[.4, .01], max_asym=[1., .1]))
+    out = add_tiers(add_dipper(add_dipper(ev, stars), stars)).set_index(["tic", "score"])   # twice: no double flag
+    assert out.loc[(1, .99), "flags"] == DIPPER_FLAG and out.loc[(1, .98), "flags"] == "v_shape;" + DIPPER_FLAG
+    assert out.loc[(1, .99), "tier"] == "failed_vetting" and not out.loc[(1, .99), "passed"]
+    assert out.loc[(2, .97), "tier"] == "candidate"
+    assert out.loc[(3, .96), "tier"] == "candidate" and pd.isna(out.loc[(3, .96), "dip_n_sectors"])   # not looked at
