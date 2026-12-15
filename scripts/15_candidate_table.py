@@ -31,7 +31,8 @@ import numpy as np
 import pandas as pd
 
 from transit_hunter.bursts import add_burst_flag
-from transit_hunter.candidates import CANDIDATE_TIERS, CAUTIONS, CENTROID_FLAG, add_centroid, add_tiers, star_table, summary
+from transit_hunter.candidates import (CANDIDATE_TIERS, CAUTIONS, CENTROID_FLAG, SOURCE_FLAG, add_centroid, add_source,
+                                        add_tiers, star_table, summary)
 from transit_hunter.config import LC_DIR, RESULTS_DIR, PipelineConfig
 from transit_hunter.exofop import add_nearby_flag, crossmatch, fetch_tables, load_ephemerides
 from transit_hunter.neighbours import fetch_neighbours
@@ -67,7 +68,7 @@ def noise_table(table: pd.DataFrame, flipped: pd.DataFrame) -> pd.DataFrame:
         n_pass = int(f["passed"].sum())
         n_cand = int(r["tier"].isin(CANDIDATE_TIERS).sum())
         # AI-assisted (Claude), 15 Dec: flipped events get no pixel test, so compare them with the real events BEFORE it
-        n_before = n_cand + int(((r["tier"] == "failed_vetting") & (r["flags"] == CENTROID_FLAG)).sum())
+        n_before = n_cand + int(((r["tier"] == "failed_vetting") & r["flags"].isin([CENTROID_FLAG, SOURCE_FLAG])).sum())
         rows.append({"stars": g, "real events": len(r), "real passing before the pixel test": n_before,
                      "real candidates": n_cand, "flipped events": len(f),
                      "flipped passing the checks": n_pass,
@@ -89,6 +90,10 @@ def report(table: pd.DataFrame, date: str, min_score: float, search: str, n_lc: 
     if "cen_status" in table:
         n = table["cen_status"].value_counts()
         lines += ["Centroid test (pixel data; run on the events that passed every other check): "
+                  + ", ".join(f"{k.replace('_', ' ')} {int(v)}" for k, v in n.items()) + ".", ""]
+    if "src_status" in table:
+        n = table["src_status"].value_counts()
+        lines += ["Which Gaia star fits the missing light (`source_star.py`; events that passed the centroid test): "
                   + ", ".join(f"{k.replace('_', ' ')} {int(v)}" for k, v in n.items()) + ".", ""]
     failed = table[table["tier"] == "failed_vetting"]
     if len(failed):
@@ -179,7 +184,17 @@ def main(argv=None):
         print(f"centroid test on {len(rows)} candidate events (pixel files from MAST) ...", flush=True)
         sub = out.loc[rows]
         res = cen.centroid_table(sub, cen.fetch_tpfs(zip(sub["tic"], sub["sector"])), args.centroid_min_snr)
-        table = add_tiers(add_centroid(out, res))
+        out = add_centroid(out, res)
+        table = add_tiers(out)
+        # AI-assisted (Claude), 15 Dec: name the Gaia stars that fit the place of the missing light
+        src = _script("22_source_star.py")
+        tmag = load_targets().drop_duplicates("tic").set_index("tic")["tmag"].to_dict()
+        found, lists = src.run(table[table["tier"].isin(CANDIDATE_TIERS)], tmag)
+        if len(found):
+            (folder / "source").mkdir(exist_ok=True)
+            found.to_csv(folder / "source" / "source_stars.csv", index=False)
+            lists.to_csv(folder / "source" / "source_lists.csv", index=False)
+            table = add_tiers(add_source(out, found))
     table.to_csv(folder / "candidates.csv", index=False)
     star_table(table).to_csv(folder / "candidate_stars.csv", index=False)
     n_lc = n_flip = flipped = None

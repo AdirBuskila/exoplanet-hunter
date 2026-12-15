@@ -84,11 +84,15 @@ def run_tests():
     else:
         with zipfile.ZipFile(find("tests.zip")) as z:
             z.extractall(dest)
-    r = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", dest],
+    # AI-assisted (Claude), 15 Dec: job.yaml can name tests to leave out (skip_tests: [file.py::test_name]), and a
+    # failure now says which tests failed (run 10 stopped with only "1 failed" in the summary).
+    skip = [a for t in JOB.get("skip_tests", []) for a in ("--deselect", f"tests/{t}")]
+    r = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "tests", *skip],
                        capture_output=True, text=True, cwd="/kaggle/working")
     summary["tests_ok"] = r.returncode == 0
     summary["tests_tail"] = r.stdout.strip().splitlines()[-1] if r.stdout.strip() else r.stderr[-500:]
     if r.returncode != 0:
+        summary["tests_failed"] = [ln for ln in r.stdout.splitlines() if ln.startswith(("FAILED", "ERROR"))][:20]
         raise RuntimeError(f"tests failed: {summary['tests_tail']}")
 
 

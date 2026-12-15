@@ -77,6 +77,8 @@ def test_metrics_row_reads_test_split():
 
 
 def test_full_scale_numbers_match_results_file():
+    if not (REPO / "results" / "model_results_2026-11-29.md").exists():   # AI-assisted (Claude), 15 Dec
+        pytest.skip("results/ is not shipped here (e.g. the Kaggle health check)")
     text = (REPO / "results" / "model_results_2026-11-29.md").read_text(encoding="utf-8")
     table = text[text.index("## Update 2 Dec 2026"):]
     for row in demo.FULL_SCALE.itertuples():

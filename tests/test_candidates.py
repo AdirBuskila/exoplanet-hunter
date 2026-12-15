@@ -129,3 +129,17 @@ def test_centroid_off_target_fails_and_unmeasured_is_a_caution():
     cen["cen_other_spot_pix"] = [4.0, float("nan"), float("nan")]
     t = add_tiers(add_centroid(ev, cen)).set_index("tic")
     assert t.loc[1, "tier"] == "candidate" and t.loc[1, "cautions"] == "centroid_other_source"
+
+
+def test_source_star_verdict_reaches_every_dip_of_its_group():   # AI-assisted (Claude), 15 Dec
+    import pandas as pd
+    from transit_hunter.candidates import SOURCE_FLAG, add_source, add_tiers
+    ev = pd.DataFrame(dict(tic=[1, 1, 2, 3], t_start=[10.0, 30.00001, 10.0, 5.0], flags=["", "", "", ""],
+                           passed=[True] * 4, nb_n_possible=[0] * 4))
+    src = pd.DataFrame(dict(tic=[1, 2], t_starts=["10.00000;30.00001", "10.00000"],
+                            src_status=["other", "target_or_other"], src_eb_possible=[False, True]))
+    out = add_tiers(add_source(ev, src)).set_index(["tic", "t_start"])
+    assert (out.loc[1, "flags"] == SOURCE_FLAG).all() and (out.loc[1, "tier"] == "failed_vetting").all()
+    assert out.loc[(2, 10.0), "tier"] == "candidate"
+    assert out.loc[(2, 10.0), "cautions"] == "source_ambiguous;gaia_eb_possible"
+    assert out.loc[(3, 5.0), "tier"] == "candidate" and out.loc[(3, 5.0), "cautions"] == ""    # not measured

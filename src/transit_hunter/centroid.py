@@ -223,6 +223,30 @@ def centroid_xy(image, xy: tuple[int, int], half: int = 1) -> tuple[float, float
     return float((w * xs).sum() / s), float((w * ys).sum() / s)
 
 
+def box_sums(image) -> np.ndarray:
+    """The 3x3 box sum around every pixel (edge boxes are cut off; NaN counts as 0). Works on one image or a stack."""
+    a = np.nan_to_num(np.asarray(image, dtype=float), nan=0.0)
+    p = np.pad(a, [(0, 0)] * (a.ndim - 2) + [(1, 1), (1, 1)])
+    ny, nx = a.shape[-2:]
+    return sum(p[..., 1 + dy:1 + dy + ny, 1 + dx:1 + dx + nx] for dy in (-1, 0, 1) for dx in (-1, 0, 1))
+
+
+def box_snr_map(diff, controls) -> np.ndarray:
+    """AI-assisted (Claude), 15 Dec: for every pixel, the missing light in its 3x3 box divided by the robust scatter of
+    the same box in the control images. A pixel of a bright or variable star is noisy at all times, so its big
+    difference counts for little here; the spot of a real dip stands out even when it is fainter."""
+    c = box_sums(controls)
+    noise = 1.4826 * np.median(np.abs(c - np.median(c, axis=0)), axis=0)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        return np.where(noise > 0, box_sums(diff) / noise, np.nan)
+
+
+def find_spot(diff, controls) -> tuple[int, int]:
+    """(column, row) of the dip's spot: the place with the highest box SNR, then the brightest difference pixel
+    within one pixel of it (the box SNR map is smooth, so its own peak can be one pixel off)."""
+    return peak_pixel(diff, near=peak_pixel(box_snr_map(diff, controls)), radius=1)
+
+
 def control_images(time, flux, t_start: float, t_end: float, n: int = 40, seed: int = 0, keep_out: float = 2.0):
     """Difference images at up to n other times of the sector (same dip length), at least keep_out dip-lengths
     away from the real dip. They show what noise and the star's own variability put into a difference image."""
@@ -288,8 +312,10 @@ def centroid_test(time, flux, t_start: float, t_end: float, target_xy=None, n_co
         sx, sy = float(target_xy[0]), float(target_xy[1])
     else:
         sx, sy = centroid_xy(out, peak_pixel(out))
-    # where did light go missing? the brightest pixel of the difference image, anywhere in the stamp
-    spot_pix = peak_pixel(diff)
+    # where did light go missing? the most SIGNIFICANT spot, anywhere in the stamp. Until 15 Dec this was the
+    # brightest pixel of the difference image: a varying bright star at the stamp edge often won with a spot of
+    # ~1 sigma, and a clear spot near our star was then reported as "weak" (found by eye on search 2's sheets).
+    spot_pix = find_spot(diff, ctrl)
     noise = _robust_std([box_sum(c, spot_pix) for c in ctrl])
     res["cen_snr"] = box_sum(diff, spot_pix) / noise if noise > 0 else nan
     if not (np.isfinite(res["cen_snr"]) and res["cen_snr"] >= th.min_snr and np.isfinite(sx)):
