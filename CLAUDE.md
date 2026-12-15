@@ -285,6 +285,9 @@ confirmation needs follow-up by other teams.
 - 15 Dec 19:45 (daily task): run 11 COLLECTED (3.0 GPU h), run 12 pushed (running since 19:47). Both trained with flipped noise: findable R@1% detector 0.897,
   AstroNet 0.851 (+2.5 to +7.1 points over stars). Flipped windows that pass: detector 11.2% -> 2.1%, AstroNet 8.8% -> 2.9%: that gain is the DATA, not
   the architecture. Price: flare false alarms 0.88% -> 1.32%. New `scripts/29_flipped_windows_groups.py`. Not yet in the notebook.
+- 15 Dec 21:15 (daily task): run 12 COLLECTED (1.5 GPU h). Plain U-Net of the full model's size: findable R@1% 0.888, Dice 0.891, same as the small one (0.886,
+  0.892), full model 0.906 / 0.931: the transformer's gain is not size. Over stars still -3.8 to +0.5 points, so "probably" for detection, "clearly" for
+  locating. job.yaml still holds run 12: NOTHING new is queued. Runs 11 and 12 are not yet in the notebook (`demo.ABLATIONS`).
 - Prior work to stay clear of: ExoMiner++ (arXiv:2502.09790), ExoMiner++ 2.0 (arXiv:2601.14877),
   Salinas et al. transformer without phase folding (arXiv:2502.07542), Planet Hunters TESS
   (arXiv:2011.13944). Our niche must be narrower: a stellar population and/or the newest sectors.
