@@ -118,3 +118,10 @@ def test_star_flags_are_star_level():
     assert bool(f.loc[1, "deep_dip"]) and bool(f.loc[1, "is_eb"]) and not bool(f.loc[1, "known_object"])
     assert bool(f.loc[2, "known_object"]) and not bool(f.loc[2, "deep_dip"])
     assert not f.loc[3].any()
+
+
+def test_fold_of_and_cut_grid():
+    # AI-assisted (Claude), 15 Dec: search 2's models are called cf_inv_f{k}_s{seed}
+    m = load_report_script()
+    assert [m.fold_of(n) for n in ("cf_f0_s1", "cf_inv_f3_s2")] == ["f0", "f3"]
+    assert list(m.CUT_GRID) == sorted(set(m.CUT_GRID)) and max(m.CUT_GRID) > 0.99

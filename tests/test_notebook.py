@@ -130,3 +130,52 @@ def test_notebook_training_configs_are_valid():
                                val_windows=1000, batch_size=64, num_workers=2, time_budget_h=0.4, seed=0,
                                pipeline=dict(max_nan_frac=0.25)))
     assert pipeline_config(TrainConfig(pipeline=dict(max_nan_frac=0.25))).max_nan_frac == 0.25
+
+
+# ---------------------------------------------------------------- part 2 (AI-assisted (Claude), 15 Dec)
+class _DipNet(__import__("torch").nn.Module):
+    """A stand-in for the trained network: a step is "in transit" where the flux is 4 sigma low over 5 steps."""
+
+    def forward(self, x):
+        import torch
+        import torch.nn.functional as F
+        m = F.avg_pool1d(x[:, :1], 5, stride=1, padding=2)[:, 0]
+        seg = torch.where(m < -2.5, 5.0, -5.0)
+        return dict(seg=seg, window=seg.max(dim=1).values, phys=None)
+
+
+def _demo_search(tmp_path, n=6):
+    from transit_hunter.search import Member
+    rng = np.random.default_rng(5)
+    paths = [write_lc(tmp_path / f"TIC{k}_S108_SPOC.npz", *fake_lc(rng), k, 108) for k in range(1, n + 1)]
+    stars = pd.DataFrame(dict(tic=range(1, n + 1), sector=108, radius=0.3, mass=0.3))
+    cfg = PipelineConfig(max_nan_frac=0.25)
+    return paths, stars, demo.search_demo(paths, Member("demo", -1, 1.0, _DipNet(), {}), cfg, stars, "cpu", seed=1)
+
+
+def test_search_demo_variants_and_recovery(tmp_path):
+    paths, stars, found = _demo_search(tmp_path)
+    assert set(found) == {"real", "flipped", "injected", "injections"}
+    inj = found["injections"]
+    assert len(inj) == len(paths) and inj["snr"].gt(0).all()
+    strong = inj[inj["snr"] >= 20]
+    assert len(strong) and strong["recovered"].mean() >= 0.5
+    # an event counted as recovered really contains the injected mid-time
+    ev = found["injected"]["events"]
+    r = inj[inj["recovered"]].iloc[0]
+    g = ev[ev["lc"] == r.lc]
+    assert ((g["t_start"] <= r.t0) & (g["t_end"] >= r.t0)).any()
+    # flipped = the real light curve upside down
+    a, b = found["real"]["flux"][0], found["flipped"]["flux"][0]
+    ok = np.isfinite(a)
+    assert np.allclose(a[ok] + b[ok], 2 * np.nanmedian(a))
+    tab = demo.false_alarm_table(found, len(paths))
+    assert (tab["flipped_per_lc"].diff().dropna() <= 0).all()
+
+
+def test_vet_events_keeps_columns_even_when_empty(tmp_path):
+    paths, stars, found = _demo_search(tmp_path)
+    v = demo.vet_events(found["injected"]["events"], found["injected"], paths, stars)
+    assert len(v) == len(found["injected"]["events"]) and v["passes"].any()
+    empty = demo.vet_events(found["injected"]["events"].head(0), found["injected"], paths, stars)
+    assert len(empty) == 0 and empty["passes"].sum() == 0

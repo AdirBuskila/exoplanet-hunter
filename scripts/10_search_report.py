@@ -86,6 +86,11 @@ class Variant:
                      "duration_h", "snr"])
 
 
+def fold_of(run: str) -> str:
+    """"f0" from cf_f0_s1 and from cf_inv_f0_s1 (AI-assisted (Claude), 15 Dec: it took the 2nd part, "inv")."""
+    return run.split("_")[-2]
+
+
 def completeness(inj: pd.DataFrame) -> pd.DataFrame:
     rows = []
     for g in sorted(inj["group"].unique()):
@@ -98,7 +103,8 @@ def completeness(inj: pd.DataFrame) -> pd.DataFrame:
 
 
 DEPTH_BINS_PPT = (0, 1, 3, 10, np.inf)
-CUT_GRID = tuple(np.round(np.arange(0.1, 1.0, 0.05), 2))
+# AI-assisted (Claude), 15 Dec: finer above 0.9 (the old grid stopped at 0.95, so a cut above that was "none")
+CUT_GRID = tuple(np.round(np.arange(0.1, 0.9, 0.05), 2)) + tuple(np.round(np.arange(0.9, 1.0, 0.01), 2)) + (0.995, 0.999)
 CUT_NOISE = 0.01   # suggested cut: at most 1 noise event per 100 light curves (Claude's call; the cut is Adir's)
 
 
@@ -327,7 +333,7 @@ def main(argv=None):
             p = Path(d) / "metrics.json"
             if p.exists():
                 t = json.loads(p.read_text())["test"]
-                mets.append(dict(run=Path(d).name, fold=Path(d).name.split("_")[1],
+                mets.append(dict(run=Path(d).name, fold=fold_of(Path(d).name),
                                  findable_auc=t["roc_auc_findable"], findable_r1=t["recall_at_1pct_fpr_findable"]))
         if mets:
             m = pd.DataFrame(mets)

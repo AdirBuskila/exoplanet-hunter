@@ -117,3 +117,106 @@ FULL_SCALE = pd.DataFrame([
     dict(method="TransitUNet, physics head detached (chosen)", seeds=5, findable_recall_at_1pct=0.906,
          all_recall_at_1pct=0.239, source=_RES),
 ])
+
+
+# ---------------------------------------------------------------- part 2 (AI-assisted (Claude), 15 Dec): search + vetting
+def load_demo_member(run_dir: Path, device):
+    """The model a demo training run saved (train.run's out_dir), ready for the search code. fold = -1: the demo
+    has no cross-fitting, so search only stars of the test split."""
+    from .search import load_members
+    run_dir = Path(run_dir)
+    return next(m for m in load_members(run_dir.parent, device) if m.name == run_dir.name)
+
+
+def star_table(stars: pd.DataFrame) -> dict[int, tuple[float, float]]:
+    """TIC -> (radius, mass) in solar units, from pick_demo_stars' table."""
+    return {int(r.tic): (float(r.radius), float(r.mass)) for r in stars.itertuples()}
+
+
+def search_demo(paths, member, cfg, stars: pd.DataFrame, device, seed: int = 0, rules=None) -> dict:
+    """The project's whole-light-curve search on a few light curves, three times each: as observed ("real"),
+    upside down ("flipped": whatever is found there cannot be a planet, so it measures false alarms) and with one
+    injected transit ("injected": measures how many are found). Returns a dict with one entry per variant:
+    events (table, with lc = index in paths), flux (list of light curves), step_prob (list); and injections
+    (one row per light curve: t0, snr, depth, recovered ...)."""
+    from .dataset import load_binned, tic_of
+    from .inject import star_density
+    from .preprocess import detrend, robust_sigma
+    from .search import EventRules, extract_events, inject_full, invert, search_many, window_starts
+
+    device = torch_device(device)
+    rules = rules or EventRules()
+    info = star_table(stars)
+    base = [load_binned(p, cfg) for p in paths]
+    out, injections = {}, []
+    for variant in ("real", "flipped", "injected"):
+        items = []
+        for k, (p, (t, f)) in enumerate(zip(paths, base)):
+            if variant == "flipped":
+                f = invert(f)
+            elif variant == "injected":
+                st = window_starts(f, cfg)
+                if len(st):
+                    r, m = info.get(tic_of(p), (np.nan, np.nan))
+                    rho = star_density(m, r)
+                    star = (r, rho) if np.isfinite(rho) else None
+                    f, row = inject_full(t, f, st, star, np.random.default_rng([seed, k]), cfg)
+                    injections.append(dict(lc=k, **row))
+            items.append((t, f))
+        events = []
+        res = search_many(items, [member], device, cfg)
+        pts = round(cfg.detrend_window_days / cfg.cadence_days)
+        for k, ((t, f), r) in enumerate(zip(items, res)):
+            if not len(r["starts"]):
+                continue
+            rel = detrend(np.asarray(f, float), pts)
+            win = pd.DataFrame(dict(start=r["starts"], t_start=r["t_start"], prob_mean=r["prob_mean"],
+                                    prob_std=r["prob_std"], **r["phys"]))
+            ev = extract_events(t, rel, robust_sigma(rel), r["step_prob"], win, cfg, rules)
+            ev.insert(0, "lc", k)
+            events.append(ev)
+        table = pd.concat(events, ignore_index=True) if events else pd.DataFrame(columns=["lc", "score"])
+        out[variant] = dict(events=table, time=[t for t, _ in items], flux=[f for _, f in items],
+                            step_prob=[r["step_prob"] for r in res])
+    inj = pd.DataFrame(injections)
+    ev = out["injected"]["events"]
+    inj["recovered"] = [bool(len(g := ev[ev["lc"] == r.lc]) and
+                             ((g["t_start"] <= r.t0) & (g["t_end"] >= r.t0)).any()) for r in inj.itertuples()]
+    out["injections"] = inj
+    return out
+
+
+def torch_device(device):
+    import torch
+    return torch.device(device)
+
+
+def false_alarm_table(found: dict, n_lc: int, scores=(0.5, 0.7, 0.9, 0.97)) -> pd.DataFrame:
+    """Events per light curve above each score: as observed vs flipped. A cut is usable when the flipped column is
+    far below the real one."""
+    r, f = found["real"]["events"]["score"], found["flipped"]["events"]["score"]
+    return pd.DataFrame([dict(score=s, real_per_lc=(r >= s).sum() / n_lc, flipped_per_lc=(f >= s).sum() / n_lc)
+                         for s in scores])
+
+
+def vet_events(events: pd.DataFrame, found: dict, paths, stars: pd.DataFrame) -> pd.DataFrame:
+    """The project's light-curve vetting (vetting.vet_event + flags) on events of one search variant."""
+    from .dataset import tic_of
+    from .vetting import flags_for, vet_event
+    info = star_table(stars)
+    rows = []
+    for e in events.itertuples():
+        r, m = info.get(tic_of(paths[e.lc]), (np.nan, np.nan))
+        v = vet_event(found["time"][e.lc], found["flux"][e.lc], e.t_start, e.t_end, r_star=r, m_star=m)
+        flags = flags_for(v)
+        rows.append(dict(lc=e.lc, t_mid=e.t_mid, score=e.score, local_snr=v["local_snr"],
+                         radius_earth=v["radius_earth"], min_period_d=v["min_period_d"], flags=", ".join(flags),
+                         passes=not flags))
+    return pd.DataFrame(rows, columns=["lc", "t_mid", "score", "local_snr", "radius_earth", "min_period_d", "flags",
+                                       "passes"])
+
+
+# A confirmed planet with short dips the project's search found: TOI-672 b (public, ExoFOP/NASA archive; Neptune-size,
+# period 3.63 days, red dwarf). Values from the ExoFOP TOI table of 22 Nov 2026.
+KNOWN_PLANET = dict(name="TOI-672 b", tic=151825527, sector=100, period=3.633583,
+                    epoch_btjd=1546.478904, radius=0.544, mass=0.54)
