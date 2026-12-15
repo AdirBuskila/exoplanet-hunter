@@ -228,3 +228,25 @@ Findings:
    Without flipped training our model was even worse than AstroNet (11.2% vs 8.8%, p = 0.002). Afterwards it is slightly better (p = 0.02, weak).
 3. **Flipped training has a price.** Flare false alarms rise (detector 0.88% -> 1.32%, p = 0.004; AstroNet 0.75% -> 1.43%) and findable AUC falls
    a little (0.984 -> 0.977, p = 0.004). Findable R@1% falls by about 1 point, which seeds alone can explain (p = 0.15).
+
+## Update 15 Dec 2026 (night): attention or just size? (run 12)
+
+AI-assisted (Claude): runs, numbers and this summary. Files: `results/kaggle/2026-12-15/outputs/unet_detloc_notrans_wide_s*`; scripts 26 and 27.
+The network without a transformer in run 10 was also a third smaller. Here it gets wider channels until it is as big as the full model.
+5 seeds each, test split, mean (range), p against the full model.
+
+| | Full model | No transformer, same size | No transformer, small (run 10) |
+|---|---|---|---|
+| Parameters | 1.586 M | 1.571 M | 1.056 M |
+| Findable R@1% | 0.906 (0.892-0.920) | 0.888 (0.870-0.900), p = 0.03 | 0.886 (0.882-0.892), p = 0.01 |
+| R@1% (all) | 0.239 | 0.229, p = 0.015 | 0.228, p = 0.005 |
+| Findable AUC | 0.984 | 0.980, p = 0.004 | 0.981, p = 0.02 |
+| Dice (findable) | 0.931 | 0.891, p = 1e-7 | 0.892, p = 8e-7 |
+| Flare windows flagged | 0.88% | 0.67% | 0.64% |
+| Difference when stars are drawn again (95%) | reference | -3.8 to +0.5 points | -3.9 to +0.4 points |
+
+Findings:
+1. **Size does not explain the gain.** 49% more parameters without attention change nothing (0.888 vs 0.886, p = 0.79; over stars -1.8 to +1.5 points).
+2. **So the advantage of the full model comes from the transformer:** clear for marking where the dip is (Dice 0.93 vs 0.89), and about 2 points for detection.
+   The detection part is still not certain for other test stars: both intervals just include zero. The two comparisons use the same full
+   models and the same stars, so they are not two independent proofs.

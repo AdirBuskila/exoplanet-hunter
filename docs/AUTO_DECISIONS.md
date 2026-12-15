@@ -672,3 +672,10 @@ Format: date, decision, alternatives, why (with numbers), what to review.
   checks, so nothing is changed now.
 - **Alternatives:** a smaller share of flipped windows (0.1) to lower the price; not worth a new search now.
 - **To review:** why a fair comparison needs the same training data for both, and why a better training set is a contribution of its own.
+
+## 2026-12-15 (daily task, run 21:15): run 12's result, the transformer stays
+- **Decision:** the transformer stays in the detector, and the report may say that its gain does not come from a bigger network.
+- **Evidence:** plain U-Net of the same size 0.888, small plain U-Net 0.886, full model 0.906 (findable recall at 1% false alarms); overlap score
+  0.891 / 0.892 / 0.931. Over test stars the 2-point detection gain is -3.8 to +0.5 for the same-size network, so write "probably" for detection.
+- **Alternatives:** more seeds; they would not help much, because the uncertainty now comes mostly from the 501 clear dips in the test set.
+- **To review:** be able to explain what attention does here (each of the 64 time pieces can look at all the others) and why the same-size test was needed.
