@@ -13,7 +13,7 @@ stages:
     detail: Scans whole light curves, 212 tests pass
     status: done
   - title: Train 15 copies of the detector
-    detail: All 15 trained (91-94% of clear dips on unseen stars)
+    detail: All 15 trained (89-94% of clear dips on unseen stars)
     status: done
   - title: Run the search on every star
     detail: Search 2 done, 10x fewer false alarms than search 1
