@@ -663,3 +663,12 @@ Format: date, decision, alternatives, why (with numbers), what to review.
 - **Why:** without the transformer the detector lost about 2 points, but it was also a third smaller. The lecturer can ask which of the two it was.
 - **Alternatives:** a dilated-convolution bottleneck (needs new code and an upload); more seeds of run 10 (does not answer the question).
 - **To review:** about 0.906 means size explains it; about 0.886 means the transformer does. In between: say so.
+
+## 2026-12-15 (daily task, run 19:45): run 11's result, flipped training is credited to the data, not the architecture
+- **Decision:** the report compares the detector and AstroNet both trained with flipped noise (0.897 vs 0.851), and says that the drop in flipped false
+  alarms comes from the training data. The search models stay as they are.
+- **Evidence:** +4.6 points (over stars +2.5 to +7.1). Flipped noise that passes: detector 11.2% -> 2.1%, AstroNet 8.8% -> 2.9%.
+- **Side effect found:** flare false alarms rise with flipped training (0.88% -> 1.32% of flare windows). The search's vetting has its own flare-shape
+  checks, so nothing is changed now.
+- **Alternatives:** a smaller share of flipped windows (0.1) to lower the price; not worth a new search now.
+- **To review:** why a fair comparison needs the same training data for both, and why a better training set is a contribution of its own.
