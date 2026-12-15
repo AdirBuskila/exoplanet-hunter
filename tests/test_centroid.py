@@ -231,3 +231,11 @@ def test_box_sums_match_the_slow_version():
     fast = box_sums(img)
     assert all(fast[y, x] == pytest.approx(box_sum(img, (x, y))) for y in range(6) for x in range(7))
     np.testing.assert_allclose(box_sums(np.stack([img, 2 * img]))[1], 2 * fast)
+
+
+def test_a_change_of_the_whole_background_has_no_place():
+    """Scattered light: every pixel drops by the same amount. Strong, but nowhere in particular: no verdict."""
+    t, f, a, b = movie(np.random.default_rng(11), depth=0.0)
+    f[(t >= a) & (t <= b)] -= 1.5
+    r = centroid_test(t, f, a, b, TARGET)
+    assert r["cen_snr"] > 5 and r["cen_status"] == "weak" and r["cen_sigma_pix"] > 1, r

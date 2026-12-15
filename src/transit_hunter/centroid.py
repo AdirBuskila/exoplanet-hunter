@@ -25,7 +25,7 @@ error bar. The same control images tell how strong the spot is (cen_snr).
 Verdict (`cen_status`; thresholds in CentroidThresholds, set by Claude from the known planets in our sample,
 14 Dec, to review):
   no_data     no pixel data, or the dip has no data on one side
-  weak        the spot is too faint to locate (cen_snr below the limit): the test says nothing
+  weak        the spot is too faint to locate (cen_snr below the limit) or its place is uncertain by more than a pixel
   on_target   the spot is on our star (within the error)
   off_target  the spot is clearly somewhere else: the dip belongs to another star
 
@@ -56,6 +56,7 @@ class CentroidThresholds:
     min_snr: float = 5.0          # the difference-image spot must be this many sigma to be located at all
     min_offset_sigma: float = 3.0  # off target = offset larger than this many error bars ...
     min_offset_pix: float = 1.0    # ... AND at least one whole TESS pixel (21 arcsec)
+    max_sigma_pix: float = 1.0     # 15 Dec: a place known to worse than a pixel answers nothing -> "weak"
     sys_floor_pix: float = 0.15    # added to every error bar: what the 3x3 centroid itself is good for
     # Calibration, 14 Dec (results/centroid_known_2026-12-14.md): 220 transits of confirmed planets on 32 stars
     # have a scatter of 0.17 pixel per axis with no mean shift; even at spot SNR > 15, 5% are beyond 0.29
@@ -331,6 +332,11 @@ def centroid_test(time, flux, t_start: float, t_end: float, target_xy=None, n_co
     trial = np.array(trial, dtype=float)
     sigma = float(np.hypot(_robust_std(trial[:, 0]), _robust_std(trial[:, 1])))
     sigma = float(np.hypot(sigma, th.sys_floor_pix))   # noise + the method's own floor
+    if not sigma <= th.max_sigma_pix:
+        # AI-assisted (Claude), 15 Dec: something strong changed but it has no place (an asteroid crossing the stamp,
+        # scattered light over all pixels). Its huge error bar made any offset look like "on target".
+        res.update(cen_status="weak", cen_sigma_pix=sigma)
+        return res
     off = float(np.hypot(cx - sx, cy - sy))
     res.update(cen_dx=cx - sx, cen_dy=cy - sy, cen_offset_pix=off, cen_offset_arcsec=off * PIXEL_ARCSEC,
                cen_sigma_pix=sigma, cen_offset_sigma=off / sigma)

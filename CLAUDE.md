@@ -246,6 +246,17 @@ confirmation needs follow-up by other teams.
   Run 10 (job.yaml, ~4.5 GPU h): ablations of TransitUNet + detach_locator: `unet_detloc_{notrans,norecon}_s0-4`, `_noaug_s0-3`,
   `_ctrl_s0`; compare with unet_detloc_s0-4 (findable R@1% 0.906).
   Notebook part 2 done (search, TOI-672 b, vetting), ran at real demo scale on the CPU; not yet on Colab/Kaggle.
+- 15 Dec 12:00 (daily task): centroid test finds the spot in the noise-scaled image (`centroid.find_spot`) and calls a place known to
+  worse than 1 pixel "weak". New `source_star.py` + `scripts/22_source_star.py` (runs inside `15_candidate_table.py --centroid`):
+  spot -> sky position (WCS from the last 60 kB of the pixel file, cache `data/processed/tpf_wcs`) -> which Gaia DR3 stars fit
+  (cache `results/candidates/gaia_neighbours.csv`, incl. Gaia eclipsing binaries and each star's shortest period for the dip's
+  duration). Flag `source_other_star` (0 of 315 confirmed-planet dips), cautions `source_ambiguous`, `gaia_eb_possible`.
+  ESA TAP: never JOIN in the cone query (minutes); query the cone, then the other tables by source_id (seconds).
+  Search 2: 18 candidate dips on 17 stars; all judged by eye: 3 keep, 5 unclear, 16 rejected (`by_eye_2026-12-15.csv`, private).
+  NEXT for vetting: the 3 + 5 stars only: older TESS sectors of the same stars (before S99: does the dip repeat?), TRICERATOPS,
+  VSX when VizieR is back.
+  Run 10 stopped twice before training (old dataset copy; a test that needs results/). `skip_tests` in job.yaml leaves a test out;
+  `kaggle_sync_data.py` now runs the packaged tests outside the repo before uploading. Run 10 pushed again 12:30.
 - Prior work to stay clear of: ExoMiner++ (arXiv:2502.09790), ExoMiner++ 2.0 (arXiv:2601.14877),
   Salinas et al. transformer without phase folding (arXiv:2502.07542), Planet Hunters TESS
   (arXiv:2011.13944). Our niche must be narrower: a stellar population and/or the newest sectors.

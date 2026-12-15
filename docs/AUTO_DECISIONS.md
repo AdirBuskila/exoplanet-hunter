@@ -546,3 +546,48 @@ Format: date, decision, alternatives, why (with numbers), what to review.
 - **Code:** `n_layers: 0` now means "no transformer" (it crashed before).
 - **Alternatives:** an idle GPU; more search variants (not useful before the candidates are read).
 - **To review:** if the plain U-Net does as well, the report must say so.
+
+## 2026-12-15 (daily task, run 12:00): centroid test looks for the spot in the noise-scaled image
+- **Decision:** the place of the missing light is now the spot that stands out most from ITS OWN noise (3x3 box / scatter of
+  the same box in 40 control images), not the brightest pixel. Also: a place known to worse than 1 pixel is "weak", not
+  "on target" (an asteroid crossing a stamp had been called on target with a 1.5 pixel error bar).
+- **Why:** a flickering bright star at the stamp edge won over real spots (found by eye this morning).
+- **Evidence** (`results/centroid_known_2026-12-15.md`, 2,553 dips of known objects): no earlier verdict changed, 19 more dips can
+  be measured; confirmed planets 228 on target, 1 wrongly off target (0.4%; before 0 of 220). At random times without a
+  known dip, 2.3% of 976 tests gave a verdict and 1.5% said "off target" (before the 1-pixel limit).
+- **To review:** why looking for the maximum over 121 pixels makes noise peaks more likely, and why 5 sigma is still fine.
+
+## 2026-12-15 (daily task, run 12:00): name the star that made the dip (Gaia)
+- **Decision:** new step `source_star.py` + `scripts/22_source_star.py`, part of `15_candidate_table.py --centroid`. It turns the
+  spot into a sky position and compares it with every Gaia star nearby (moved by its proper motion). New flag
+  `source_other_star`: our star is more than 3 error bars away AND another star fits in place and brightness -> rejected.
+  Cautions only: `source_ambiguous` (our star and another both fit), `gaia_eb_possible` (a fitting star is in Gaia's
+  eclipsing-binary catalogue).
+- **Evidence** (`results/source_star_known_2026-12-15.md`): of 315 confirmed-planet dips none was given to another star; our
+  star was accepted in 98.1%. Caution: those planets sit in emptier sky than many candidates, so in crowded fields
+  up to ~2% could be lost.
+- **Honest note:** the flag was built after seeing the candidates; its limit (3 error bars) is the one the centroid test already
+  had, and it was accepted on the planets, not on the candidates.
+- **Alternatives:** lowering the centroid test's 1-pixel limit (would cost planets); TRICERATOPS (a probability model; still
+  planned, only for what survives).
+- **Result:** candidates 25 dips on 23 stars -> **18 dips on 17 stars**.
+- **To review:** a TESS pixel is 21 arcseconds, the error bar here ~4; stars closer than ~12 cannot be separated by TESS.
+
+## 2026-12-15 (daily task, run 12:00): all 24 candidate stars judged by eye
+- **Result:** 3 keep, 5 unclear, 16 rejected (private notes in `by_eye_2026-12-15.csv`; 24 = this morning's 23 + 1 that came back).
+  Claude's judgement, not a measurement: Adir should look at the 8 sheets himself.
+- **The 3 kept are not discoveries.** The flipped-noise test still gives more passing noise dips (92) than real ones (40). Two
+  of the three would be about Jupiter size, which is rare around small red stars, so a brown dwarf or a faint star is as
+  likely; the third star has a companion star 7.6 arcseconds away and either of the two could be the source.
+- **A lesson worth telling:** one star showed the same dip three times, every 20.26 days, in three sectors. A textbook planet,
+  but the dips last 5-6 hours and a star of 0.17 solar radii is crossed in ~2 hours at that period. Two Sun-like
+  background stars 4 and 8 arcseconds away fit, so it is probably a background eclipsing binary.
+- **To review:** Kepler's third law argument (duration + star density -> shortest possible period).
+
+## 2026-12-15 (daily task, run 12:00): run 10 stopped twice before training; fixed
+- **What happened:** first on Kaggle's old copy of the dataset, then in the health check: a notebook test reads a file in results/
+  that is not shipped to Kaggle (the same kind of mistake as on 8 Dec).
+- **Decision:** leave that one test out of this job (`skip_tests` in job.yaml) instead of a second 3 GB upload today. For good:
+  the test skips when the file is missing, `kaggle_sync_data.py` runs the packaged tests outside the repo BEFORE uploading
+  and refuses to upload if they fail, and the notebook reports the names of failing tests.
+- **To review:** nothing; run 10's plan is unchanged.

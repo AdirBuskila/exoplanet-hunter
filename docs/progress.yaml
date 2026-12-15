@@ -10,7 +10,7 @@ stages:
     detail: Finds ~91% of clear dips, beats both baselines
     status: done
   - title: Write the search program
-    detail: Scans whole light curves, 212 tests pass
+    detail: Scans whole light curves, 223 tests pass
     status: done
   - title: Train 15 copies of the detector
     detail: All 15 trained (89-94% of clear dips on unseen stars)
@@ -19,7 +19,7 @@ stages:
     detail: Search 2 done, 10x fewer false alarms than search 1
     status: done
   - title: Check the dips it finds
-    detail: 173 dips -> 25 left on 23 stars; reading each one
+    detail: 173 dips checked; 3 stars look good, 5 unclear
     status: now
   - title: Submit candidates, notebook, video
     detail: Notebook parts 1-2 drafted; deadline 14 Feb
