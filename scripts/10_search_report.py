@@ -49,6 +49,8 @@ class Variant:
         inj_rows = {int(r["lc_id"]): r for _, r in inj.iterrows()} if inj is not None else {}
         tic_of_lc = dict(zip(self.lcs["lc_id"], self.lcs["tic"]))
         pts = round(cfg.detrend_window_days / cfg.cadence_days)
+        # AI-assisted (Claude), 15 Dec: read once; st["prob"] inside the loop unpacked the whole file per light curve
+        probs = st["prob"]
         for lc_id, off, n in zip(st["lc_id"], st["offset"], st["n"]):
             time, flux = base[int(lc_id)]
             if len(flux) != n:
@@ -66,7 +68,7 @@ class Variant:
                                      f"({bad or ['fallback']}); local data or settings differ")
             rel = detrend(np.asarray(flux, float), pts)
             self.data[int(lc_id)] = (rel.astype(np.float32), robust_sigma(rel),
-                                     st["prob"][off:off + n].astype(np.float32))
+                                     probs[off:off + n].astype(np.float32))
 
     def events(self, rules: EventRules, cfg, base, lc_ids=None) -> pd.DataFrame:
         parts = []

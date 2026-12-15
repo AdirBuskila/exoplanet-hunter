@@ -173,3 +173,51 @@ def new_since(old: pd.DataFrame, new: pd.DataFrame, tics) -> pd.DataFrame:
     """Rows of `new` on our stars whose name is not in `old` (entries added since the older table)."""
     tics = set(int(t) for t in tics)
     return new[new["tic"].isin(tics) & ~new["name"].isin(set(old["name"]))].reset_index(drop=True)
+
+
+# ---------------------------------------------------------------- AI-assisted (Claude), 15 Dec 2026
+NEARBY_FLAG = "blend_of_known_object"
+MAX_WINDOW_FRAC = 0.25    # if the allowed timing error covers more than this part of the period, a match means nothing
+
+
+def nearby_known(events: pd.DataFrame, neighbours: pd.DataFrame, tables) -> pd.DataFrame:
+    """Is the dip the transit of a TOI / CTOI on a NEIGHBOURING star, seen through the shared pixels?
+    crossmatch() only looks at the star itself: in search 2 a "new" dip was the light of a confirmed planet's star 17
+    arcseconds away (under one TESS pixel, so the centroid test cannot separate them either).
+    events: tic, t_mid, duration_h. neighbours: tic, neighbour, dist_arcsec (neighbours.fetch_neighbours, 126").
+    tables: list of load_ephemerides() tables. Returns nk_name, nk_dist_arcsec, nk_offset_h per event (closest star)."""
+    cat = pd.concat(list(tables), ignore_index=True)
+    by = dict(tuple(cat.groupby("tic")))
+    near = neighbours[neighbours["neighbour"].isin(list(by))].sort_values("dist_arcsec")
+    near = dict(tuple(near.groupby("tic")))
+    rows = []
+    for r in events.itertuples():
+        hit = dict(nk_name="", nk_dist_arcsec=np.nan, nk_offset_h=np.nan)
+        half = 0.5 * float(r.duration_h) / 24.0 if np.isfinite(r.duration_h) else 0.0
+        for n in near.get(int(r.tic), pd.DataFrame()).itertuples():
+            for _, c in by[int(n.neighbour)].iterrows():
+                off, allowed = transit_offset(float(r.t_mid), c)
+                if not np.isfinite(off) or abs(off) > allowed + half:
+                    continue
+                if np.isfinite(c["period"]) and c["period"] > 0 and allowed > MAX_WINDOW_FRAC * c["period"]:
+                    continue
+                hit = dict(nk_name=f"{c['kind'].upper()} {c['name']}", nk_dist_arcsec=float(n.dist_arcsec),
+                           nk_offset_h=off * 24)
+                break
+            if hit["nk_name"]:
+                break
+        rows.append(hit)
+    return pd.DataFrame(rows, index=events.index, columns=["nk_name", "nk_dist_arcsec", "nk_offset_h"])
+
+
+def add_nearby_flag(events: pd.DataFrame, neighbours: pd.DataFrame, tables) -> pd.DataFrame:
+    """events + nk_* columns, NEARBY_FLAG appended to `flags`, `passed` updated."""
+    nk = nearby_known(events, neighbours, tables)
+    out = events.drop(columns=[c for c in nk if c in events]).join(nk)
+    hit = out["nk_name"] != ""
+    flags = out["flags"].fillna("") if "flags" in out else pd.Series("", index=out.index)
+    out["flags"] = [f"{f};{NEARBY_FLAG}".strip(";") if h and NEARBY_FLAG not in f.split(";") else f
+                    for f, h in zip(flags, hit)]
+    if "passed" in out:
+        out["passed"] = out["passed"].astype(bool) & ~hit
+    return out
