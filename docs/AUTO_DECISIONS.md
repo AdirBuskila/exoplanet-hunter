@@ -627,3 +627,20 @@ Format: date, decision, alternatives, why (with numbers), what to review.
 - **Why:** only our model was trained with flipped noise, so comparing false alarms with the baseline would be unfair.
 - **Alternatives:** another search variant (no open question it would answer yet); an idle GPU.
 - **To review:** if AstroNet gains as much as our model, the improvement comes from the training data, not the architecture.
+
+## 2026-12-15 (daily task, run 16:35): run 10's result, the chosen detector stays as it is
+- **Decision:** keep TransitUNet + `detach_locator` unchanged, and say plainly in the report which parts are shown to help.
+- **Evidence** (`results/model_results_2026-11-29.md`, "Update 15 Dec"; findable recall at 1% false alarms, reference 0.906): no transformer 0.886
+  (seeds p = 0.010; drawing the test stars again -3.9 to +0.2 points), no redraw loss 0.913 (p = 0.25), no flares / spots / time reversal
+  0.905 (p = 0.87). AstroNet's gap holds over test stars (-6.6 to -0.7 points).
+- **Why not drop the redraw loss now:** nothing gained in detection, and all 15 search models and run 11 were trained with it. A change
+  would mean training and searching again.
+- **Alternatives:** retrain without the redraw loss (simpler, ~8 GPU h plus a new search); a wider plain U-Net with 1.6 M parameters, to
+  separate attention from size (~1.4 GPU h, a good next run).
+- **To review:** the proposal sells the physics decoder; be ready to explain that the redraw loss did not measurably help, and why a t-test over
+  seeds and a draw over stars can disagree.
+
+## 2026-12-15 (daily task, run 16:35): differences are also tested over the test stars
+- **Decision:** `scripts/27_star_bootstrap.py` draws whole stars (and seeds) again; important model comparisons get this interval too.
+- **Why:** every seed sees the same 1,184 test stars, so a seed test alone makes a difference look more certain than it is.
+- **To review:** why whole stars are drawn and not single windows (windows of one star share its noise).

@@ -269,6 +269,12 @@ confirmation needs follow-up by other teams.
   existing table, the committed `results/candidates_search_2026-12-15_2026-12-15.md` still shows the counts before it (18 on 17).
   When run 10 arrives: `scripts/26_compare_runs.py --group "detloc=results/kaggle/2026-12-02/outputs/unet_detloc_s*" --group ...`.
   Run 11 (job.yaml, ~3 GPU h, no sync needed): detector and AstroNet, 5 seeds each, both with p_neg_invert 0.25.
+- 15 Dec 16:35 (daily task): run 10 COLLECTED (4.1 GPU h), run 11 pushed. Findable R@1% vs the chosen detector (0.906): no transformer 0.886
+  (p = 0.010 over seeds, but -3.9 to +0.2 points when the test stars are drawn again; Dice clearly worse, 0.892 vs 0.931; also a third
+  fewer parameters), no redraw loss 0.913 (no benefit shown), no flares/spots/time reversal 0.905 (no benefit shown). Detector unchanged.
+  New `scripts/27_star_bootstrap.py` (star + seed resampling, seconds per model on CPU): use it next to `26_compare_runs.py`. AstroNet's gap
+  holds over stars (-6.6 to -0.7). When run 11 arrives: both scripts + inverted_windows_false_positive_rate. Idea for the next run: a
+  wider plain U-Net with ~1.6 M parameters (attention or just size?). The notebook does not show these ablations yet.
 - Prior work to stay clear of: ExoMiner++ (arXiv:2502.09790), ExoMiner++ 2.0 (arXiv:2601.14877),
   Salinas et al. transformer without phase folding (arXiv:2502.07542), Planet Hunters TESS
   (arXiv:2011.13944). Our niche must be narrower: a stellar population and/or the newest sectors.

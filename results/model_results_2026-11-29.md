@@ -163,3 +163,44 @@ Findings:
    the only harmful path was the one into the per-step transit logits.
 3. This confirms the choice: **TransitUNet with `detach_locator: true`**. The physics head is now a
    justified second head: no detection cost, and better parameters than either alternative.
+
+## Update 15 Dec 2026: ablations of the chosen detector (run 10)
+
+AI-assisted (Claude): runs, numbers and this summary. Files: `results/kaggle/2026-12-15/outputs/`; scripts
+`26_compare_runs.py` (seeds) and `27_star_bootstrap.py` (stars). Replaces the one-seed ablations of 29 Nov.
+Reference: TransitUNet + `detach_locator`, seeds 0-4 of run 6. The same model trained again with today's code (seed 0) gave the same
+test numbers, so the comparison is clean. Test split, mean (range), p = Welch t-test over seeds against the reference.
+
+| | Chosen detector (n=5) | No transformer (n=5) | No redraw loss (n=5) | No flares / spots / time reversal (n=4) |
+|---|---|---|---|---|
+| Findable R@1% | 0.906 (0.892-0.920) | 0.886 (0.882-0.892), p = 0.010 | 0.913 (0.910-0.916), p = 0.25 | 0.905 (0.896-0.912), p = 0.87 |
+| R@1% (all) | 0.239 | 0.228, p = 0.005 | 0.241, p = 0.55 | 0.235, p = 0.20 |
+| Findable AUC | 0.984 | 0.981, p = 0.024 | 0.984, p = 0.54 | 0.981, p = 0.011 |
+| Dice (findable) | 0.931 | 0.892, p = 8e-7 | 0.931, p = 0.89 | 0.928, p = 0.06 |
+| ECE | 0.021 | 0.018, p = 0.25 | 0.016, p = 0.19 | 0.030, p = 0.09 |
+| Rp/Rs error | 0.280 | 0.311, p = 0.003 | 0.263, p = 0.033 | 0.271, p = 0.28 |
+| Duration error | 0.069 | 0.071, p = 0.21 | 0.065, p = 0.37 | 0.070, p = 0.83 |
+| Flare windows flagged | 0.88% | 0.64%, p = 0.008 | 0.78% | 0.89%, p = 0.93 |
+| Parameters | 1.59 M | 1.06 M | 1.59 M | 1.59 M |
+
+A t-test over seeds ignores that all models share the same test stars. So the stars (and the seeds) were also drawn again, 2,000
+times (1,184 stars, 501 findable transits). Difference in findable R@1% from the chosen detector:
+
+| | Difference | 95% interval |
+|---|---|---|
+| No transformer | -0.019 | -0.039 to +0.002 |
+| No redraw loss | +0.007 | -0.009 to +0.021 |
+| No flares / spots / time reversal | -0.001 | -0.021 to +0.021 |
+| AstroNet, 40 epochs (run 6) | -0.039 | -0.066 to -0.007 |
+
+Findings:
+1. **The transformer probably helps detection, by about 2 points.** The seeds say yes (p = 0.010), but with other test stars the interval just
+   includes zero. It clearly helps to mark WHERE the dip is (Dice 0.931 vs 0.892). Two limits: without it the network is
+   also a third smaller, so this does not separate "attention" from "more parameters"; and the plain U-Net flags slightly fewer flare windows.
+2. **The redraw-the-dip loss shows no benefit.** Detection, duration and mid-time are the same without it, and the planet-size error is
+   if anything smaller (p = 0.033, one of many tests, so weak evidence). The physics head learns from the parameter loss alone.
+3. **Synthetic flares, spots and time reversal show no detection benefit**, and flare false alarms are equal (0.88% vs 0.89%). AUC and
+   calibration are slightly worse without them.
+4. **The lead over AstroNet (about 4 points) also holds when the test stars change.**
+5. About 27 tests were made here; p-values between 0.01 and 0.05 are "maybe". No ablation shows that a part can be removed at NO cost, only
+   that any cost is smaller than about 2 points (no flares / spots / reversal) or 1 point (no redraw loss).
