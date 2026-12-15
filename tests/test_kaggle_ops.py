@@ -337,3 +337,22 @@ def test_push_marker_roundtrip(tmp_path):
     assert read_push_marker(m) is None
     m.write_text("not json")
     assert read_push_marker(m) is None
+
+
+def test_notebook_report_names_the_first_error():
+    """AI-assisted (Claude), 15 Dec: job "notebook" must not call a notebook with a failed cell a success."""
+    import ast
+    from pathlib import Path
+    nb = Path(__file__).parents[1] / "kaggle" / "job" / "job_notebook.py"
+    if not nb.exists():
+        pytest.skip("job_notebook.py is only in the repo")
+    fn = [n for n in ast.parse(nb.read_text(encoding="utf-8")).body
+          if isinstance(n, ast.FunctionDef) and n.name == "notebook_report"]
+    ns = {}
+    exec(compile(ast.Module(fn, []), str(nb), "exec"), ns)
+    ok = dict(cell_type="code", execution_count=1, outputs=[dict(output_type="stream", text=["a", "b"])])
+    table = dict(cell_type="code", execution_count=2, outputs=[dict(output_type="display_data", data={"text/plain": ["t"]})])
+    bad = dict(cell_type="code", execution_count=3, outputs=[dict(output_type="error", ename="E", evalue="x", traceback=["tb"])])
+    r = ns["notebook_report"](dict(cells=[dict(cell_type="markdown"), ok, table]))
+    assert r["first_error"] is None and r["cells_run"] == r["code_cells"] == 2 and r["text"] == {"1": "ab", "2": "t"}
+    assert ns["notebook_report"](dict(cells=[ok, bad, bad]))["first_error"]["cell"] == 1

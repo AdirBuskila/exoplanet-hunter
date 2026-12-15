@@ -199,6 +199,51 @@ def train_runs():
     if any("error" in v for v in summary["runs"].values()):
         raise RuntimeError("at least one training run failed (see runs)")
 
+def notebook_report(nb):
+    """What happened in an executed notebook: code cells run, the first error (cell number, message) and the printed text."""
+    code = [(k, c) for k, c in enumerate(nb["cells"]) if c["cell_type"] == "code"]
+    err, texts = None, {}
+    for k, c in code:
+        for o in c.get("outputs", []):
+            if o["output_type"] == "error" and err is None:
+                err = dict(cell=k, error=f"{o['ename']}: {o['evalue']}"[:500], traceback="\n".join(o["traceback"])[-3000:])
+            t = o.get("text") or o.get("data", {}).get("text/plain")
+            if t:
+                texts[str(k)] = (texts.get(str(k), "") + "".join(t))[-1500:]
+    return dict(code_cells=len(code), cells_run=sum(c.get("execution_count") is not None for _, c in code),
+                first_error=err, text=texts)
+
+
+def notebook_job():
+    """job: notebook (AI-assisted, Claude, 15 Dec). Runs the course notebook as a stranger would: only the .ipynb file in an
+    empty folder, so its own first cell clones the public repository and installs the package. Our private dataset is
+    not used. Everything happens in /tmp, because Kaggle keeps (and we download) all of /kaggle/working."""
+    import shutil
+    import torch
+    summary["gpu"] = torch.cuda.get_device_name(0) if torch.cuda.is_available() else None
+    src, run_dir, dest = "/tmp/repo_for_notebook", "/tmp/stranger", f"{OUT}/notebook"
+    for d in (run_dir, dest):
+        os.makedirs(d, exist_ok=True)
+    subprocess.run(["git", "clone", "--depth", "1", JOB["repo"], src], check=True)
+    summary["commit"] = subprocess.run(["git", "-C", src, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+    shutil.copy(f"{src}/notebooks/transit_hunter.ipynb", run_dir)
+    t0 = time.time()
+    r = subprocess.run([sys.executable, "-m", "jupyter", "nbconvert", "--to", "notebook", "--execute", "--allow-errors",
+                        "--ExecutePreprocessor.timeout=-1", "--output", "executed.ipynb", "transit_hunter.ipynb"],
+                       cwd=run_dir, capture_output=True, text=True)
+    summary["notebook_minutes"] = round((time.time() - t0) / 60, 1)
+    if r.returncode:
+        summary["nbconvert_log"] = r.stderr[-3000:]
+        raise RuntimeError("nbconvert failed")
+    shutil.copy(f"{run_dir}/executed.ipynb", dest)
+    for m in glob.glob(f"{run_dir}/exoplanet-hunter/data/demo/runs/*/metrics.json"):
+        shutil.copy(m, f"{dest}/metrics_{os.path.basename(os.path.dirname(m))}.json")
+    with open(f"{run_dir}/executed.ipynb") as f:
+        summary["notebook"] = notebook_report(json.load(f))
+    save()
+    if summary["notebook"]["first_error"]:
+        raise RuntimeError(f"the notebook failed in cell {summary['notebook']['first_error']['cell']}")
+
 # %%
 try:
     if JOB.get("job") == "smoke":
@@ -213,6 +258,8 @@ try:
         setup()
         run_tests()
         search_job()
+    elif JOB.get("job") == "notebook":
+        notebook_job()
     else:
         summary["error"] = f"unknown job {JOB.get('job')!r} in job.yaml"
 except Exception as e:
