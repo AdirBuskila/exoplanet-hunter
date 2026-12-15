@@ -17,6 +17,8 @@
 # ones, so no score cut gave a usable candidate list. Same search code and settings as search 1 (max_nan_frac is
 # read from the models' config.json; all 15 configs carry the fold table's sha256, repeated here as a guard).
 # Needs: kaggle_sync_data.py --models with the 15 cf_inv dirs. Expected GPU: search 1 took 31 min; time limit 5 h.
+# 15 Dec 09:15: search 2 ran (14 Dec 21:40 UTC) but stopped after 80 s: the notebook looked only for a model folder
+# named cf_f0_s0. Fixed in job_notebook.py (any run name), dry-run locally on 150 light curves, pushed again.
 job: search
 time_limit_h: 5
 fold_sha256: 9df074d19c1ab4cc824a5a5eb85aa51e28039f015603d3703a24087b85011e9b

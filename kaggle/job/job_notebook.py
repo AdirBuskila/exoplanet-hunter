@@ -131,11 +131,15 @@ def find_lc_dir():
     return lc_dir
 
 
-def find_models_dir():
-    """The cf_* models synced into the dataset's models/ folder (kaggle_sync_data.py --models)."""
-    hits = glob.glob("/kaggle/input/**/cf_f0_s0/model.pt", recursive=True)
-    if hits:
-        return os.path.dirname(os.path.dirname(hits[0]))
+def find_models_dir(root="/kaggle/input"):
+    """The folder of synced models (kaggle_sync_data.py --models): <dir>/<run name>/model.pt.
+    AI-assisted (Claude), 15 Dec: any run name. It looked for "cf_f0_s0" only, so search 2 (runs named
+    cf_inv_f0_s0 ...) stopped here although Kaggle had unzipped the models."""
+    dirs = {os.path.dirname(os.path.dirname(p)) for p in glob.glob(f"{root}/**/model.pt", recursive=True)}
+    if len(dirs) > 1:
+        raise RuntimeError(f"models in more than one folder: {sorted(dirs)}")
+    if dirs:
+        return dirs.pop()
     dest = "/kaggle/working/models"
     with zipfile.ZipFile(find("models.zip")) as z:
         z.extractall(dest)
