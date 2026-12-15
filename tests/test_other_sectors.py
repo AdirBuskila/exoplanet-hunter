@@ -38,3 +38,21 @@ def test_a_dip_in_an_old_sector_is_listed_and_gives_the_period():
     assert rep["rep_n_seen"] == 1 and rep["rep_p"] > 0.05     # one other dip pairs with ANY start: no small p-value
     n = 40 / rep["rep_period"]                    # the period, or 40 days divided by a whole number
     assert n == pytest.approx(round(n), abs=0.02 * max(1, round(n)))
+
+
+def test_both_file_formats_are_read(tmp_path):
+    fits = pytest.importorskip("astropy.io.fits")
+    mod = load_script("23_other_sectors.py")
+    t = 2000.0 + np.arange(50) / 144
+
+    def write(name, **cols):
+        hdu = fits.BinTableHDU.from_columns([fits.Column(name=k, format="D", array=np.asarray(v, float))
+                                             for k, v in cols.items()])
+        fits.HDUList([fits.PrimaryHDU(), hdu]).writeto(tmp_path / name)
+        return mod.read_ffi(tmp_path / name)
+    q = np.zeros(50)
+    q[:5] = 1
+    a, f, e = write("qlp.fits", TIME=t, SAP_FLUX=np.ones(50), KSPSAP_FLUX=np.zeros(50), QUALITY=q)
+    assert len(a) == 45 and (f == 1).all() and e == pytest.approx(1 / 144, rel=1e-3)
+    a, f, _ = write("tars.fits", TIME=t + 2457000, FLUX=np.full(50, 2.0))
+    assert len(a) == 50 and (f == 2).all() and a[0] == pytest.approx(2000.0, abs=1e-6)

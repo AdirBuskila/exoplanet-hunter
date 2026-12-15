@@ -573,16 +573,23 @@ Format: date, decision, alternatives, why (with numbers), what to review.
 - **Result:** candidates 25 dips on 23 stars -> **18 dips on 17 stars**.
 - **To review:** a TESS pixel is 21 arcseconds, the error bar here ~4; stars closer than ~12 cannot be separated by TESS.
 
-## 2026-12-15 (daily task, run 12:00): all 24 candidate stars judged by eye
-- **Result:** 3 keep, 5 unclear, 16 rejected (private notes in `by_eye_2026-12-15.csv`; 24 = this morning's 23 + 1 that came back).
-  Claude's judgement, not a measurement: Adir should look at the 8 sheets himself.
-- **The 3 kept are not discoveries.** The flipped-noise test still gives more passing noise dips (92) than real ones (40). Two
-  of the three would be about Jupiter size, which is rare around small red stars, so a brown dwarf or a faint star is as
-  likely; the third star has a companion star 7.6 arcseconds away and either of the two could be the source.
-- **A lesson worth telling:** one star showed the same dip three times, every 20.26 days, in three sectors. A textbook planet,
-  but the dips last 5-6 hours and a star of 0.17 solar radii is crossed in ~2 hours at that period. Two Sun-like
-  background stars 4 and 8 arcseconds away fit, so it is probably a background eclipsing binary.
-- **To review:** Kepler's third law argument (duration + star density -> shortest possible period).
+## 2026-12-15 (daily task, run 12:00): all 24 candidate stars judged by eye; the other sectors decide
+- **Result: 1 keep, 4 unclear, 19 rejected** (private: `by_eye_2026-12-15.csv`; 24 = this morning's 23 + 1 that came back).
+  Claude's judgement, not a measurement: Adir should look at the 5 remaining stars himself.
+- **After the pixel images alone it was 3 keep.** Then `scripts/23_other_sectors.py` fetched light curves made from TESS's
+  full-frame images (QLP, or TARS where QLP has none) of other sectors, back to 2018. Two of the three fell at once: both
+  stars dim irregularly by 10-60% in other sectors. Probably "dippers": young stars whose own dust disc passes in front.
+- **The lesson worth telling in the report:** one of the two looked perfect. The same 6-7% dip twice, 28.36 days apart, right
+  size for a Jupiter, on the right star both times, no other stars dipping with it. The period predicted a dip in
+  sector 38 (2021); there the star was dimming by up to 60% every few days. One sector is not enough to know a star.
+- **Another one:** the same dip three times, every 20.26 days. But it lasts 5-6 hours, and at that period a star of 0.17 solar
+  radii is crossed in ~2 hours. Two Sun-like background stars 4 and 8 arcseconds away fit: probably an eclipsing binary.
+- **The one kept is not a discovery.** Noise still gives more passing dips (92 flipped) than real ones (40), and the star has a
+  companion star 7.6 arcseconds away; either could be the source. Sector 95 has a similar dip (5.9 sigma) to check next.
+- **Limit of the repeat test:** one single other dip can be paired with any start time, so its p-value only means something for
+  two or more other dips; and dips at the edges of data gaps fooled it once (p = 0.01). Look at the pictures.
+- **To review:** Kepler's third law argument (duration + star density -> shortest possible period); what a dipper is. Idea for the
+  search itself: our training stars were only checked in sectors 99-108, so dippers are in the "clean" set.
 
 ## 2026-12-15 (daily task, run 12:00): run 10 stopped twice before training; fixed
 - **What happened:** first on Kaggle's old copy of the dataset, then in the health check: a notebook test reads a file in results/

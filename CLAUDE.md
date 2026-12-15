@@ -252,9 +252,13 @@ confirmation needs follow-up by other teams.
   (cache `results/candidates/gaia_neighbours.csv`, incl. Gaia eclipsing binaries and each star's shortest period for the dip's
   duration). Flag `source_other_star` (0 of 315 confirmed-planet dips), cautions `source_ambiguous`, `gaia_eb_possible`.
   ESA TAP: never JOIN in the cone query (minutes); query the cone, then the other tables by source_id (seconds).
-  Search 2: 18 candidate dips on 17 stars; all judged by eye: 3 keep, 5 unclear, 16 rejected (`by_eye_2026-12-15.csv`, private).
-  NEXT for vetting: the 3 + 5 stars only: older TESS sectors of the same stars (before S99: does the dip repeat?), TRICERATOPS,
-  VSX when VizieR is back.
+  Search 2: 18 candidate dips on 17 stars; after a look by eye AND `scripts/23_other_sectors.py` (full-frame light curves of other
+  sectors, QLP or TARS, cache `data/processed/lc_qlp`): 1 keep, 4 unclear, 19 rejected (`by_eye_2026-12-15.csv`, private). Two
+  stars that looked perfect (one with two matching dips 28.36 d apart) dim irregularly by 10-60% in other sectors: probably
+  dippers (young stars with dust). ALWAYS run script 23 and look at its pictures before believing a candidate.
+  NEXT for vetting: the kept star's similar dip in S95 (pixels: TESScut), the 4 unclear ones, a "dipper" check from the other
+  sectors' scatter for all candidates, TRICERATOPS only for what survives, VSX when VizieR is back. Then consider a lower
+  score cut (one real-looking second dip had score 0.956): needs Adir's rule or a logged decision.
   Run 10 stopped twice before training (old dataset copy; a test that needs results/). `skip_tests` in job.yaml leaves a test out;
   `kaggle_sync_data.py` now runs the packaged tests outside the repo before uploading. Run 10 pushed again 12:30.
 - Prior work to stay clear of: ExoMiner++ (arXiv:2502.09790), ExoMiner++ 2.0 (arXiv:2601.14877),
