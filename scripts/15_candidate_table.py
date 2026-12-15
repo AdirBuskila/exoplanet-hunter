@@ -32,11 +32,12 @@ import pandas as pd
 
 from transit_hunter.bursts import add_burst_flag
 from transit_hunter.candidates import (CANDIDATE_TIERS, CAUTIONS, CENTROID_FLAG, DIPPER_FLAG, SOURCE_FLAG, add_centroid,
-                                        add_dipper, add_source, add_tiers, star_table, summary)
+                                        add_dipper, add_source, add_tiers, add_vsx, star_table, summary)
 from transit_hunter.config import LC_DIR, RESULTS_DIR, PipelineConfig
 from transit_hunter.exofop import add_nearby_flag, crossmatch, fetch_tables, load_ephemerides
 from transit_hunter.neighbours import fetch_neighbours
 from transit_hunter.targets import load_targets
+from transit_hunter.vsx import lookup, star_verdicts
 
 HERE = Path(__file__).resolve().parent
 STRONG_SNR = 15.0   # the deep-dip screen's limit (targets.DEEP_DIP_SNR), applied to bumps too
@@ -175,6 +176,9 @@ def main(argv=None):
     tables = [load_ephemerides(toi_path, "toi"), load_ephemerides(ctoi_path, "ctoi")]
     out = crossmatch(out, *tables)
     out = add_nearby_flag(out, near, tables)   # AI-assisted (Claude), 15 Dec: a known planet next door (blend)
+
+    print("known variable stars (VSX) ...", flush=True)   # AI-assisted (Claude), 16 Dec
+    out = add_vsx(out, star_verdicts(lookup(out["tic"].unique(), _script("32_vsx_check.py").CACHE)))
 
     table = add_tiers(out)
     if args.centroid:   # AI-assisted (Claude), 14 Dec: the pixel test, only on what passed everything else

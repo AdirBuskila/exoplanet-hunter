@@ -38,17 +38,22 @@ the stars that fit is in Gaia's eclipsing-binary catalogue).
 
 The dipper step (AI-assisted, Claude, 15 Dec; dippers.py, scripts/25_dipper_check.py) looks at the star in every other TESS
 sector. `add_dipper`: a star that fades irregularly by more than 5% in any sector gets the flag `dipper_star`.
+
+The variable-star step (AI-assisted, Claude, 16 Dec; vsx.py, scripts/32_vsx_check.py) looks the star up in VSX, the list of
+known variable stars. `add_vsx`: our star is listed as an eclipsing binary -> flag `vsx_eclipsing`; cautions `vsx_young`
+(listed as a young or dusty star) and `vsx_eb_nearby` (a listed eclipsing binary within 3 TESS pixels).
 """
 from __future__ import annotations
 
 import pandas as pd
 
 from transit_hunter.exofop import KNOWN_STATUSES
+from transit_hunter.vsx import VSX_FLAG
 
 TIERS = ["known", "eclipsing_binary", "failed_vetting", "candidate_on_known_star", "candidate"]
 CANDIDATE_TIERS = TIERS[3:]
 CAUTIONS = ["near_gap", "blend_possible", "blend_unknown", "deep_dip_star", "centroid_unmeasured",
-            "centroid_other_source", "source_ambiguous", "gaia_eb_possible"]
+            "centroid_other_source", "source_ambiguous", "gaia_eb_possible", "vsx_young", "vsx_eb_nearby"]
 CENTROID_FLAG = "centroid_off_target"
 SOURCE_FLAG = "source_other_star"
 DIPPER_FLAG = "dipper_star"
@@ -95,6 +100,10 @@ def cautions_of(row) -> list[str]:
         out.append("source_ambiguous")
     if _true(row, "src_eb_possible"):
         out.append("gaia_eb_possible")
+    if row.get("vsx_own_kind", None) == "young":
+        out.append("vsx_young")
+    if pd.notna(row.get("vsx_eb_near_arcsec", float("nan"))):
+        out.append("vsx_eb_nearby")
     return out
 
 
@@ -112,6 +121,19 @@ def add_source(events: pd.DataFrame, source: pd.DataFrame) -> pd.DataFrame:
     flags = out["flags"].fillna("") if "flags" in out else pd.Series("", index=out.index)
     out["flags"] = [f"{f};{SOURCE_FLAG}".strip(";") if b and SOURCE_FLAG not in f.split(";") else f
                     for f, b in zip(flags, bad)]
+    if "passed" in out:
+        out["passed"] = out["passed"].astype(bool) & ~bad
+    return out
+
+
+def add_vsx(events: pd.DataFrame, stars: pd.DataFrame) -> pd.DataFrame:
+    """AI-assisted (Claude), 16 Dec: events + the VSX columns of vsx.star_verdicts (by tic) and the flag `vsx_eclipsing`
+    on every event of a star that VSX lists as an eclipsing binary. Call add_tiers afterwards."""
+    s = stars.drop_duplicates("tic").set_index("tic")
+    out = events.drop(columns=[c for c in s.columns if c in events.columns]).join(s, on="tic")
+    bad = out["vsx_own_kind"] == "eclipsing"
+    flags = out["flags"].fillna("") if "flags" in out else pd.Series("", index=out.index)
+    out["flags"] = [f"{f};{VSX_FLAG}".strip(";") if b and VSX_FLAG not in f.split(";") else f for f, b in zip(flags, bad)]
     if "passed" in out:
         out["passed"] = out["passed"].astype(bool) & ~bad
     return out

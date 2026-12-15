@@ -135,21 +135,37 @@ def render(phys: dict, sigma: torch.Tensor, length: int, cadence_days: float, n_
 class AstroNetCNN(nn.Module):
     """Baseline: AstroNet-style 1D CNN (Shallue & Vanderburg 2018, AJ 155, 94) on the raw window.
     Five blocks of 2 convs (kernel 5) + max-pool, widths 16-256, then 4 dense layers of 512 (as in the
-    paper's local-view column). Window logit only; no localisation, no physics."""
+    paper's local-view column). Window logit only; no localisation, no physics.
+
+    AI-assisted (Claude), 16 Dec: two OFF-by-default switches against a slow or failed start of the training. With
+    PyTorch's standard starting weights the difference between two windows shrinks ~5-10x per block, to ~1e-5 at
+    the output, so the network starts as a constant (loss 0.693 = coin toss) and leaves that state only by luck.
+    init="he": He starting weights (He et al. 2015), which keep the size of the signal through ReLU layers.
+    norm=True: batch normalization after every convolution, which rescales the signal at every layer."""
 
     def __init__(self, in_ch: int = 2, length: int = 1024, widths=(16, 32, 64, 128, 256), dense: int = 512,
-                 dropout: float = 0.2):
+                 dropout: float = 0.2, init: str = "default", norm: bool = False):
         super().__init__()
+        if init not in ("default", "he"):
+            raise ValueError(f"unknown init {init!r}")
+
+        def conv(a, b):
+            return [nn.Conv1d(a, b, 5, padding=2), *([nn.BatchNorm1d(b)] if norm else []), nn.ReLU()]
+
         layers, c = [], in_ch
         for wd in widths:
-            layers += [nn.Conv1d(c, wd, 5, padding=2), nn.ReLU(), nn.Conv1d(wd, wd, 5, padding=2), nn.ReLU(),
-                       nn.MaxPool1d(5, stride=2, padding=2)]
+            layers += [*conv(c, wd), *conv(wd, wd), nn.MaxPool1d(5, stride=2, padding=2)]
             c = wd
         self.conv = nn.Sequential(*layers)
         n = c * math.ceil(length / 2 ** len(widths))
         self.fc = nn.Sequential(nn.Flatten(), nn.Linear(n, dense), nn.ReLU(), nn.Dropout(dropout),
                                 nn.Linear(dense, dense), nn.ReLU(), nn.Dropout(dropout),
                                 nn.Linear(dense, dense), nn.ReLU(), nn.Linear(dense, 1))
+        if init == "he":
+            hidden = [m for m in self.modules() if isinstance(m, (nn.Conv1d, nn.Linear))][:-1]   # not the output layer
+            for m in hidden:
+                nn.init.kaiming_normal_(m.weight, nonlinearity="relu")
+                nn.init.zeros_(m.bias)
 
     def forward(self, x):
         return dict(seg=None, window=self.fc(self.conv(x)).squeeze(-1), phys=None)
