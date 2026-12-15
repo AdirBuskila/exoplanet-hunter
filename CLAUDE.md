@@ -282,6 +282,9 @@ confirmation needs follow-up by other teams.
   Run 12 (job.yaml, ~1.8 GPU h, no sync): `unet_detloc_notrans_wide_s0-4`, plain U-Net of the full model's size; goes out after run 11 is
   collected. Compare with detloc (0.906) and notrans (0.886), scripts 26 + 27. Notebook shows run 10's ablations (`demo.ABLATIONS`).
   `docs/AI_APPENDIX_DRAFT.md` = draft for Adir to rewrite. Still open in vetting: the measured chance of a matching second dip; VSX.
+- 15 Dec 19:45 (daily task): run 11 COLLECTED (3.0 GPU h), run 12 pushed (running since 19:47). Both trained with flipped noise: findable R@1% detector 0.897,
+  AstroNet 0.851 (+2.5 to +7.1 points over stars). Flipped windows that pass: detector 11.2% -> 2.1%, AstroNet 8.8% -> 2.9%: that gain is the DATA, not
+  the architecture. Price: flare false alarms 0.88% -> 1.32%. New `scripts/29_flipped_windows_groups.py`. Not yet in the notebook.
 - Prior work to stay clear of: ExoMiner++ (arXiv:2502.09790), ExoMiner++ 2.0 (arXiv:2601.14877),
   Salinas et al. transformer without phase folding (arXiv:2502.07542), Planet Hunters TESS
   (arXiv:2011.13944). Our niche must be narrower: a stellar population and/or the newest sectors.

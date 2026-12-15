@@ -204,3 +204,27 @@ Findings:
 4. **The lead over AstroNet (about 4 points) also holds when the test stars change.**
 5. About 27 tests were made here; p-values between 0.01 and 0.05 are "maybe". No ablation shows that a part can be removed at NO cost, only
    that any cost is smaller than about 2 points (no flares / spots / reversal) or 1 point (no redraw loss).
+
+## Update 15 Dec 2026 (evening): detector and AstroNet on equal terms (run 11)
+
+AI-assisted (Claude): runs, numbers and this summary. Files: `results/kaggle/2026-12-15/outputs/{unet_detloc_inv,astronet_inv}_s*`; scripts 26, 27 and
+`29_flipped_windows_groups.py`. "+ flipped" = 25% of the empty training windows are turned upside down and labelled "no transit"
+(`p_neg_invert` 0.25), as in the 15 models of the search. Standard split, 5 seeds each, mean (range).
+
+| | Detector | AstroNet | Detector + flipped | AstroNet + flipped |
+|---|---|---|---|---|
+| Findable R@1% | 0.906 (0.892-0.920) | 0.867 (0.840-0.886) | 0.897 (0.892-0.906) | 0.851 (0.846-0.862) |
+| R@1% (all) | 0.239 | 0.217 | 0.238 | 0.215 |
+| Findable AUC | 0.984 | 0.974 | 0.977 | 0.970 |
+| Flipped noise windows that pass | 11.2% (10.7-11.9%) | 8.8% (7.6-10.0%) | 2.1% (1.7-2.4%) | 2.9% (2.1-3.3%) |
+| Flare windows that pass | 0.88% | 0.75% | 1.32% | 1.43% |
+
+Detector + flipped against AstroNet + flipped: findable R@1% +4.6 points (p = 4e-6 over seeds; +2.5 to +7.1 points when the test stars and
+seeds are drawn again); flipped windows p = 0.02; flare windows p = 0.35.
+
+Findings:
+1. **On equal terms the detector finds about 4.6 points more clear dips than AstroNet**, and this holds for other test stars.
+2. **The drop in flipped false alarms comes from the training data, not from our architecture.** AstroNet gains in the same way (8.8% -> 2.9%).
+   Without flipped training our model was even worse than AstroNet (11.2% vs 8.8%, p = 0.002). Afterwards it is slightly better (p = 0.02, weak).
+3. **Flipped training has a price.** Flare false alarms rise (detector 0.88% -> 1.32%, p = 0.004; AstroNet 0.75% -> 1.43%) and findable AUC falls
+   a little (0.984 -> 0.977, p = 0.004). Findable R@1% falls by about 1 point, which seeds alone can explain (p = 0.15).
