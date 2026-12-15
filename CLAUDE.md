@@ -261,6 +261,14 @@ confirmation needs follow-up by other teams.
   score cut (one real-looking second dip had score 0.956): needs Adir's rule or a logged decision.
   Run 10 stopped twice before training (old dataset copy; a test that needs results/). `skip_tests` in job.yaml leaves a test out;
   `kaggle_sync_data.py` now runs the packaged tests outside the repo before uploading. Run 10 pushed again 12:30.
+- 15 Dec 13:30 (daily task): `scripts/24_cutout_dip.py` = pixel test for a dip in a sector without 2-minute data (TESScut cutout, ~5 min
+  per sector, cache `data/processed/tpf_cutout`). The kept star's second dip is on target with the same missing light as the first, but the same test
+  at all other times gives 7 more on-target spots in ~375 windows: chance not excluded, still "keep" only. New `dippers.py` +
+  `scripts/25_dipper_check.py` (runs inside `15_candidate_table.py --centroid`): flag `dipper_star`, limit 5% fading (0 of 52 planet stars; at
+  3% it was 4 of 52). Search 2's automatic list: 14 dips on 13 stars; `candidates.csv` was updated by applying `add_dipper` to the
+  existing table, the committed `results/candidates_search_2026-12-15_2026-12-15.md` still shows the counts before it (18 on 17).
+  When run 10 arrives: `scripts/26_compare_runs.py --group "detloc=results/kaggle/2026-12-02/outputs/unet_detloc_s*" --group ...`.
+  Run 11 (job.yaml, ~3 GPU h, no sync needed): detector and AstroNet, 5 seeds each, both with p_neg_invert 0.25.
 - Prior work to stay clear of: ExoMiner++ (arXiv:2502.09790), ExoMiner++ 2.0 (arXiv:2601.14877),
   Salinas et al. transformer without phase folding (arXiv:2502.07542), Planet Hunters TESS
   (arXiv:2011.13944). Our niche must be narrower: a stellar population and/or the newest sectors.

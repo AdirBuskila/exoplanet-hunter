@@ -598,3 +598,32 @@ Format: date, decision, alternatives, why (with numbers), what to review.
   the test skips when the file is missing, `kaggle_sync_data.py` runs the packaged tests outside the repo BEFORE uploading
   and refuses to upload if they fail, and the notebook reports the names of failing tests.
 - **To review:** nothing; run 10's plan is unchanged.
+
+## 2026-12-15 (daily task, run 13:30): "dipper" check on every candidate, limit 5%
+- **Decision:** new flag `dipper_star` (`dippers.py`, `scripts/25_dipper_check.py`, part of `15_candidate_table.py --centroid`): the star
+  fades by 5% or more for 2% of the time in some TESS sector, loses light more than it gains (asymmetry M > 0.25, Cody et al. 2014)
+  and fades at least twice as much as it brightens. Such a star's dips fail vetting.
+- **Evidence:** control = 52 stars with confirmed planets, 328 sectors. My first limit was 3%: it flagged 4 of the 52, because giant
+  planets with short periods dim a small star often. At 5%: 0 of 52. On the 24 stars already judged by eye it flags 5, all 5 rejected by
+  eye before, including both dippers of this morning; the kept star and the 4 unclear ones pass.
+- **Honest note:** the check was built after seeing those two dippers, and the limit was set on the same 52 planet stars that gave the
+  "0 of 52". Neither number is an independent test.
+- **Result:** search 2's candidates 18 dips on 17 stars -> **14 dips on 13 stars** (automatic list; by eye still 1 keep, 4 unclear).
+- **To review:** why spots on a rotating star give M near 0 and dust gives a large M.
+
+## 2026-12-15 (daily task, run 13:30): the kept candidate's second dip is on the star, but chance is not excluded
+- **Done:** `scripts/24_cutout_dip.py` cuts the star out of TESS's full-frame images (MAST's TESScut service), so a dip in a sector
+  without 2-minute data gets the same pixel test.
+- **For the candidate:** the second dip is on the star (6.8 sigma, 0.21 +- 0.28 pixel away) and removes the same amount of light as
+  the first (6.0 +- 0.9 and 7.3 +- 1.3 electrons per second). Several long periods fit all the data.
+- **Against:** the same test at every other time of the two sectors finds 7 more spots on the star in about 375 windows, mostly near data
+  gaps. With that many, a second dip can be chance. The companion star still fits too.
+- **Decision:** it stays "keep", not more. The private notes have the numbers.
+- **To review:** why the scan over all times matters more than the 6.8 sigma.
+
+## 2026-12-15 (daily task, run 13:30): run 11 = the baseline gets the flipped-noise training too
+- **Decision:** 5 seeds each of the detector and AstroNet, both with `p_neg_invert 0.25`, standard split (~3 GPU h). Written into job.yaml
+  now; pushed after run 10 is collected.
+- **Why:** only our model was trained with flipped noise, so comparing false alarms with the baseline would be unfair.
+- **Alternatives:** another search variant (no open question it would answer yet); an idle GPU.
+- **To review:** if AstroNet gains as much as our model, the improvement comes from the training data, not the architecture.
