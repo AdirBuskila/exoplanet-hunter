@@ -326,6 +326,16 @@ confirmation needs follow-up by other teams.
   `33_expected_yield.py` (new: `--lc-dir --targets --md`), and `35_weak_pairs.py` with BOTH searches (two `--search`).
   Pairs of matching weaker dips (`pairs.py`, `scripts/35_weak_pairs.py`, `results/weak_pairs_2026-12-16.md`): not useful on search 2 (4 real stars vs 14 flipped).
   Scripts 23 and 25 now read 2-minute data of every sector we have (`download.star_light_curves`); the 5 open candidate stars have none in 89-98.
+- 16 Dec 09:30 (daily task): BACKGROUND JUMPS (asteroids): `background.py` + `scripts/36_background_check.py` (inside `15_candidate_table.py --centroid`), flag `background_jump` =
+  at least half of the dip is also missing in the empty pixels around the star. 0 of 1,191 confirmed-planet dips, 22 of 35 in S89-98, 7 of 40 in search 2; the stars lie near the ecliptic
+  (`scripts/37_background_ecliptic.py`, `results/background_ecliptic_2026-12-16.md`). Flipped light curves CANNOT show this noise. Search 2 now: 11 dips on 10 stars; the open stars (1 keep, 4 unclear) unchanged.
+  SECTORS 89-98 VETTED: cut 0.97 by Adir's 0.01 rule (0.96 gives 0.014 flipped events per light curve), 153 dips -> 8 pass -> by eye 7 reject, 1 unclear, 0 keep
+  (private `results/candidates/search_2026-12-16_older/`, `by_eye_2026-12-16.csv`; counts `results/candidates_search_2026-12-16_older_2026-12-16.md`). One of the 8 is a listed single-transit CTOI that is
+  really an eclipsing binary (P = 138.2 d): Adir decides about telling ExoFOP. Weak pairs on both searches: dropped.
+  STILL TO DO for S89-98: the injected pass of `20_search_local.py` was running (started 09:13, ~1.8 h; same restart command as above if `injected/` stays empty). Then
+  `10_search_report.py --outputs results/kaggle/2026-12-16/local_search_older --date 2026-12-16 --rules 0.5 45 --lc-dir data/processed/lc_older --catalog-dir data/catalogs_older --md
+  results/search_2026-12-16_older.md --private results/candidates/search_2026-12-16_older --plots 0` and `33_expected_yield.py` (cuts 0.97 0.9).
+  `docs/VIDEO_SCRIPT_DRAFT.md` = draft for Adir. Always look at a star in ALL its sectors (2-minute data of both searches + full-frame) before believing a dip.
 - Prior work to stay clear of: ExoMiner++ (arXiv:2502.09790), ExoMiner++ 2.0 (arXiv:2601.14877),
   Salinas et al. transformer without phase folding (arXiv:2502.07542), Planet Hunters TESS
   (arXiv:2011.13944). Our niche must be narrower: a stellar population and/or the newest sectors.

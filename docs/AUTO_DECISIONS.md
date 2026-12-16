@@ -787,3 +787,36 @@ Format: date, decision, alternatives, why (with numbers), what to review.
 ## 2026-12-16 (daily task, run 05:30): run 18, the notebook is checked with He weights
 - All 15 cells of the public notebook ran on a Kaggle GPU in 16 minutes (four AstroNet trainings instead of one). AstroNet learned in 4 of 4 trainings (0.50-0.68). He weights stay.
 - **To review:** in this small demo AstroNet can beat our network (0.68 against 0.64 in one of four trainings). The demo has too few stars to compare them; the notebook says so.
+
+## 2026-12-16 (daily task, run 09:30): passing asteroids make fake transits; a new check removes them
+- **What I saw:** on the pixel pictures of the 18 dips that survived in sectors 89-98, about ten showed the same thing: a bright streak somewhere in the small image, and the same
+  amount of light missing in all other pixels, also in empty ones. My reading: an asteroid drifts through the star's image, the telescope's software measures it as sky
+  background and subtracts too much light everywhere. The star seems to dim for a few hours.
+- **Decision:** new check `background.py` (flag `background_jump`): which part of the dip is also missing in the EMPTY pixels around the star? Rejected if at least half, and if the
+  background change itself is at least 5 sigma. It runs inside `15_candidate_table.py --centroid`.
+- **Evidence:** 0 of 1,191 dips of confirmed planets are flagged (`results/background_known_2026-12-16.md`). Among the dips that had passed the light-curve and catalogue checks it flags 22 of 35 in
+  sectors 89-98 and 7 of 40 in sectors 99-108. Independent check: 19 of these 29 stars lie within 15 degrees of the ecliptic (the plane where asteroids are), against 5 of the 40 stars
+  that pass (p = 7e-6; `results/background_ecliptic_2026-12-16.md`).
+- **Honest note:** I wrote the limits (half, 5 sigma) before running the test, but after seeing the pictures that gave me the idea. The planets are the independent test. No asteroid was identified by name.
+- **Effect:** main search 14 -> 11 candidate dips (10 stars). The three removed had already been rejected by eye, so the five open stars (1 good, 4 unclear) stay. Sectors 89-98: 18 -> 8 dips.
+- **Why it matters:** the flipped light curves cannot show this noise, because an asteroid only makes dips. So our noise test is too kind near the ecliptic.
+- **Also fixed:** an event that failed two pixel checks at once was left out of the "real before the pixel test" count (main search: 39 -> 40).
+- **Alternatives:** only reject by eye (slow, not repeatable); leave out all stars near the ecliptic (loses real planets).
+- **To review:** look at one of the pictures in `results/candidates/search_2026-12-16_older/sheets_candidates/` and be able to explain why a brighter sky makes the star look fainter.
+
+## 2026-12-16 (daily task, run 09:30): sectors 89-98: cut 0.97, no good new candidate
+- **Decision 1:** the score cut for this search is 0.97, not the 0.96 I wrote down in the night. Your rule of 13 Dec is "at most 0.01 flipped events per light curve"; here 0.96 gives 0.014 and 0.97 gives 0.009.
+  Sectors 91, 97 and 98 are noisier than the others.
+- **Result:** 153 dips on 84 stars -> 8 pass all automatic checks (one on a star with a known candidate). By eye and in other sectors: 7 rejected, 1 unclear, **0 good**.
+- **A known candidate is not a planet:** the strongest dip (4.5% deep) is on a star that another team listed as a single-transit candidate. All sectors together show eclipses of 11% and 4.5% in turn: two stars
+  that orbit each other every 138.2 days (69.1 is not ruled out). This is useful for ExoFOP, but nothing was sent.
+- **Decision 2:** `10_search_report.py --events-only` writes the event list before the injected run is finished, so the vetting did not have to wait. The search report and the expected number of
+  planets for these sectors come when that run is done.
+- **To review:** Adir decides if and when to tell ExoFOP about that binary star (private note in `by_eye_2026-12-16.csv`).
+
+## 2026-12-16 (daily task, run 09:30): pairs of weaker dips, both searches together: dropped for good
+- 6 real stars against 25 flipped ones (`results/weak_pairs_2026-12-16_both.md`), same rule as before. Not used.
+
+## 2026-12-16 (daily task, run 09:30): first draft of the video script
+- `docs/VIDEO_SCRIPT_DRAFT.md`: eight parts, about 9 minutes of text plus the parts only Adir can say, with the source file of every number. In simple English; the deck's speaker notes are in Hebrew, so
+  the language is open. **To review:** rewrite it in your own words; choose the language.

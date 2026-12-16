@@ -87,6 +87,28 @@ def test_report_end_to_end_keeps_new_tics_private(tmp_path, make_lc_file):
     assert (private / "injected_events.csv").exists()
 
 
+def test_report_events_only_while_injected_run_is_going(tmp_path, make_lc_file):
+    # AI-assisted (Claude), 16 Dec: same events as the full report, without reading the half-finished injected folder
+    import shutil
+    from test_search_scoring import run_search_ok, search_fixture
+    lc_dir, cat, models = search_fixture(tmp_path, make_lc_file)
+    out = tmp_path / "search"
+    run_search_ok(lc_dir, cat, models, out)
+    rep = load_report_script()
+    common = ["--outputs", str(out), "--date", "t", "--lc-dir", str(lc_dir), "--catalog-dir", str(cat), "--plots", "0",
+              "--rules", "0.5", "45"]
+    rep.main(common + ["--md", str(tmp_path / "full.md"), "--private", str(tmp_path / "full")])
+    shutil.rmtree(out / "injected")
+    (out / "injected").mkdir()                  # what a running search looks like: folder there, files not yet
+    md = tmp_path / "early.md"
+    rep.main(common + ["--md", str(md), "--private", str(tmp_path / "early"), "--events-only"])
+    for f in ("events.csv", "inverted_events.csv"):
+        assert (tmp_path / "early" / f).read_bytes() == (tmp_path / "full" / f).read_bytes()
+    assert not md.exists() and not (tmp_path / "early" / "injected_events.csv").exists()
+    with pytest.raises(SystemExit):             # no rules given: tuning would need the injected run
+        rep.main(common[:-3] + ["--events-only"])
+
+
 def test_tune_rules_keeps_start_on_ties():
     best, _ = tune_rules(lambda r: (0.5, 0.1))
     assert (best.step_thr, best.min_dur_min) == (0.5, 30.0)

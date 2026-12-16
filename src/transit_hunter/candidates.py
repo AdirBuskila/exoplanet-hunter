@@ -31,6 +31,10 @@ The centroid test (AI-assisted, Claude, 14 Dec) is the one check on pixel data. 
 passed everything else (each needs a 45 MB download). `add_centroid` writes its verdict into the table: a dip whose
 missing light sits on another star gets the flag `centroid_off_target` and so falls to `failed_vetting`.
 
+The background step (AI-assisted, Claude, 16 Dec; background.py, scripts/36_background_check.py) uses the same pixel data.
+`add_background`: at least half of the dip is also missing in the empty pixels around the star (a passing asteroid, or another
+jump of the sky background) -> flag `background_jump` (0 of 1,191 confirmed-planet dips).
+
 The source-star step (AI-assisted, Claude, 15 Dec; source_star.py) then names the Gaia stars that fit the place of the
 missing light. `add_source`: our star does not fit but another one does -> flag `source_other_star` (0 of 315
 confirmed-planet dips); cautions `source_ambiguous` (our star fits and so does another) and `gaia_eb_possible` (one of
@@ -47,6 +51,7 @@ from __future__ import annotations
 
 import pandas as pd
 
+from transit_hunter.background import BACKGROUND_FLAG
 from transit_hunter.exofop import KNOWN_STATUSES
 from transit_hunter.vsx import VSX_FLAG
 
@@ -57,6 +62,8 @@ CAUTIONS = ["near_gap", "blend_possible", "blend_unknown", "deep_dip_star", "cen
 CENTROID_FLAG = "centroid_off_target"
 SOURCE_FLAG = "source_other_star"
 DIPPER_FLAG = "dipper_star"
+# AI-assisted (Claude), 16 Dec: the flags of the checks that only real (not flipped) events get
+PIXEL_FLAGS = {CENTROID_FLAG, SOURCE_FLAG, DIPPER_FLAG, BACKGROUND_FLAG}
 
 
 def _true(row, col: str) -> bool:
@@ -166,6 +173,20 @@ def add_centroid(events: pd.DataFrame, centroid: pd.DataFrame) -> pd.DataFrame:
                     for f, o in zip(flags, off)]
     if "passed" in out:
         out["passed"] = out["passed"].astype(bool) & ~off
+    return out
+
+
+def add_background(events: pd.DataFrame, background: pd.DataFrame) -> pd.DataFrame:
+    """AI-assisted (Claude), 16 Dec: events + the bkg_* columns of `background` (same index; rows that were not tested stay
+    empty), and the flag `background_jump` where the sky, not the star, made the dip. Call add_tiers afterwards."""
+    cols = [c for c in background.columns if c.startswith("bkg_")]
+    out = events.drop(columns=[c for c in cols if c in events.columns]).join(background[cols])
+    bad = out["bkg_status"] == "background"
+    flags = out["flags"].fillna("") if "flags" in out else pd.Series("", index=out.index)
+    out["flags"] = [f"{f};{BACKGROUND_FLAG}".strip(";") if b and BACKGROUND_FLAG not in f.split(";") else f
+                    for f, b in zip(flags, bad)]
+    if "passed" in out:
+        out["passed"] = out["passed"].astype(bool) & ~bad
     return out
 
 

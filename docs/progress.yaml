@@ -10,17 +10,17 @@ stages:
     detail: ~90% of clear dips, 3.6 points above best baseline
     status: done
   - title: Write the search program
-    detail: Scans whole light curves, 275 tests pass
+    detail: Scans whole light curves, 283 tests pass
     status: done
   - title: Train 15 copies of the detector
     detail: All 15 trained (89-94% of clear dips on unseen stars)
     status: done
   - title: Run the search on every star
-    detail: Main search done; sectors 89-98 running on the PC
+    detail: 32,095 light curves of sectors 89-108 searched
     status: done
   - title: Check the dips it finds
-    detail: 1 star looks good, 4 unclear; ~2 new were possible
+    detail: 1 star looks good, 5 unclear; asteroid check added
     status: now
   - title: Submit candidates, notebook, video
-    detail: Notebook runs on a GPU in 7 min; deadline 14 Feb
+    detail: Notebook runs, video script drafted; deadline 14 Feb
     status: todo
