@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<!-- DRAFT by Claude (AI) for Adir to check and rewrite. Built by presentation/make_video_deck.py: do not edit here. -->
+<head>
+<meta charset="utf-8">
+<title>DRAFT · One dip, no repeat · final video</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="vendor/reveal/reset.css">
+<link rel="stylesheet" href="vendor/reveal/reveal.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  :root { --mdwarf: #ff9a5c; }
+  .notes-he { direction: rtl; text-align: right; }
+  .hero-canvas { position: absolute; top: 0; right: 0; width: 1920px; height: 1080px; pointer-events: none; }
+  .m { color: var(--mdwarf); }
+  .media.lc { background: #070a11; }
+  .media.lc img { width: 100%; }
+  .media.lc .tag { left: auto; right: 16px; }
+  .stage { display: flex; align-items: stretch; gap: 0; }
+  .blk { background: var(--panel); border: 1px solid var(--edge); border-radius: 16px; padding: 22px 18px; display: flex; flex-direction: column; justify-content: center; gap: 8px; text-align: center; }
+  .blk .t { font-family: var(--head); font-weight: 600; font-size: 29px; }
+  .blk .s { font-size: 20px; color: var(--dim); line-height: 1.35; }
+  .blk.on { border-color: rgba(127,208,255,.6); box-shadow: 0 0 40px rgba(127,208,255,.10) inset; }
+  .blk.hot { border-color: rgba(255,207,127,.55); box-shadow: 0 0 40px rgba(255,207,127,.08) inset; }
+  .open { font-family: var(--mono); font-size: 17px; letter-spacing: .1em; color: var(--warm); border: 1px dashed rgba(255,207,127,.5); border-radius: 6px; padding: 2px 8px; }
+  .tline.wide { grid-template-columns: 230px repeat(12, 1fr); }
+  .seg.d { background: rgba(125,255,176,.75); }
+  .mini { font-size: 22px; color: var(--dim); line-height: 1.4; }
+  .stat.m { color: var(--mdwarf); }
+  /* AI-assisted (Claude), 13 Dec: WebGL layers (webgl.js). The starfield sits behind every slide. */
+  .gl-starfield { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; }
+  .reveal { z-index: 1; }
+</style>
+</head>
+<body>
+<div class="reveal"><div class="slides">
+
+<!-- 1 -->
+<section>
+<canvas class="hero-canvas" id="hero1" width="1920" height="1080"></canvas>
+  <div class="scrim"></div>
+  <div class="title-wrap">
+    <div class="kicker">DRAFT <span class="n">·</span> Final project <span class="n">·</span> Deep Learning 60311</div>
+    <h1>One dip,<br><span class="m">no repeat</span></h1>
+    <p class="lede">Can a neural network find a planet from a single dip in the light of a star?</p>
+    <div class="names"><span><b>Adir Buskila</b></span><span>HIT · lecturer Idan Tobis</span><span>2027</span></div>
+  </div>
+<aside class="notes"><p><b>DRAFT, slide 1</b></p><p>When a planet passes in front of its star, the star gets a little dimmer for a few hours. This is called a transit. The space telescope TESS watches a patch of sky for about 27 days. If a planet needs 60 days for one orbit, TESS sees its transit once, or not at all. My question is: can a neural network find a planet from one single dip?</p><p>[ADIR: one or two sentences on why you chose this.]</p></aside>
+</section>
+
+<!-- 2 -->
+<section>
+<div class="frame">
+    <div class="kicker"> The gap</div>
+    <h2>Standard pipelines <span class="x">fold</span> on the period. A planet with <span class="hl">one</span> dip has no period to fold.</h2>
+    <div class="body" style="top:330px">
+      <figure class="chart" style="margin:0">
+        <svg viewBox="0 0 1960 430" width="100%" role="img" aria-label="Transits of three planets during one 27-day sector">
+          <title>What one 27-day sector catches for three orbital periods</title>
+          <rect x="883" y="20" width="53" height="360" fill="rgba(143,166,196,0.07)"/>
+          <text class="sub" x="909" y="408" text-anchor="middle">data gap</text>
+          <g class="tick" text-anchor="middle"><text x="200" y="408">day 0</text><text x="1640" y="408">day 27</text></g>
+          <!-- row 1: P = 3.6 d -->
+          <g>
+            <path fill="none" stroke="#7fd0ff" stroke-width="3" d="M200,70 L258,70 L263,98 L273,98 L278,70 L447,70 L452,98 L462,98 L467,70 L642,70 L647,98 L657,98 L662,70 L831,70 L836,98 L846,98 L851,70 L883,70 M936,70 L1020,70 L1025,98 L1035,98 L1040,70 L1209,70 L1214,98 L1224,98 L1229,70 L1404,70 L1409,98 L1419,98 L1424,70 L1593,70 L1598,98 L1608,98 L1613,70 L1640,70"/>
+            <text class="lbl" x="180" y="78" text-anchor="end">P = 3.6 d</text>
+            <text class="sub" x="1660" y="78" style="fill:#7dffb0">a dip every 3.6 d · fold ✓</text>
+          </g>
+          <!-- row 2: P = 21 d -->
+          <g class="fragment rise">
+            <path fill="none" stroke="#ffcf7f" stroke-width="3" d="M200,200 L663,200 L668,236 L678,236 L683,200 L883,200 M936,200 L1640,200"/>
+            <text class="lbl" x="180" y="208" text-anchor="end">P = 21 d</text>
+            <text class="sub" x="1660" y="208" style="fill:#ffcf7f">1 dip · nothing to fold</text>
+          </g>
+          <!-- row 3: P = 90 d -->
+          <g class="fragment rise">
+            <path fill="none" stroke="#ffcf7f" stroke-width="3" d="M200,330 L883,330 M936,330 L1083,330 L1088,372 L1098,372 L1103,330 L1640,330"/>
+            <text class="lbl" x="180" y="338" text-anchor="end">P = 90 d</text>
+            <text class="sub" x="1660" y="338" style="fill:#ffcf7f">1 dip here, 0 in most sectors</text>
+          </g>
+        </svg>
+      </figure>
+      <p class="lede fragment rise" style="margin-top:14px !important">Planet Hunters TESS: <span class="hl">73 of its 90</span> best candidates were single transits the main pipelines had missed.</p>
+      <p class="foot">Folding = stacking the light curve at a trial period so repeated dips add up. TESS's main search wants at least two transits. Planet Hunters TESS: Eisner et al. 2021, arXiv:2011.13944.</p>
+    </div>
+  </div>
+<aside class="notes"><p><b>DRAFT, slide 2</b></p><p>The usual method looks for a dip that repeats. It folds the light curve on the period, so that all dips lie on top of each other and the noise averages out. With one dip there is no period, and nothing to fold. The dip has to be recognised by its shape and by how it differs from everything around it.</p><p>I look at M dwarfs: small, cool, red stars. The same planet hides a bigger part of a small star, so the dip is deeper.</p></aside>
+</section>
+
+<!-- 3 -->
+<section>
+<div class="frame">
+    <div class="kicker"> Training data</div>
+    <h2>Real noise, <span class="hl">fake planets</span>: inject transits we know the answer to.</h2>
+    <div class="body" style="top:280px">
+      <div class="cols c55-45" style="align-items:start">
+        <div class="media lc"><img src="img/inject.png" alt="One window without and with an injected transit"><span class="tag">same window · empty / + 2.4 R⊕ planet</span></div>
+        <div>
+          <ul class="bul">
+            <li><b>batman</b> draws a physically correct transit, with limb darkening.</li>
+            <li>Each star gets planets sized for <b>its own</b> radius and density (from TIC).</li>
+            <li>0.8–12 Earth radii, periods 20–400 days, random impact and timing.</li>
+            <li class="fragment rise"><b>Augmentation for free:</b> new planets every epoch, half the windows empty.</li>
+            <li class="fragment rise">Real systematics stay in: note the <span class="hl">ramp after the gap</span> at day 5.</li>
+          </ul>
+        </div>
+      </div>
+      <p class="foot">Shown: TIC 162809834, sector 100 (test split). Injected planet 2.41 R⊕, depth 1,622 ppm, 8.2 h, impact 0.49, expected SNR 14.7. Duration follows from the star's density: ρ = M / R³.</p>
+    </div>
+  </div>
+<aside class="notes"><p><b>DRAFT, slide 3</b></p><p>I use 17,284 light curves of M dwarfs from ten TESS sectors, 99 to 108. Every light curve is cleaned, averaged to one point every ten minutes, and the slow changes of the star are removed. Then it is cut into windows of about seven days.</p><p>There are far too few real single transits to learn from. So I take real light curves, with their real noise, and put in artificial planets with a physical transit model. The size of the dip fits each star&#x27;s own radius and density. That way I know the correct answer for every example. The split is by star: no star is in both training and test.</p></aside>
+</section>
+
+<!-- 4 -->
+<section>
+<div class="frame"><div class="kicker">The network</div><h2>TransitUNet: local shapes, the <span class='x'>whole window</span>, and a little <span class='hl'>physics</span>.</h2><div class="body" style="top:300px">
+      <div class="stage">
+        <div class="blk" style="flex:.8"><div class="t">Window</div><div class="s">1,024 points<br>7.1 days</div></div><div class="arrow">→</div>
+        <div class="blk" style="flex:1"><div class="t">Encoder</div><div class="s">1D convolutions<br>1,024 → 64 tokens</div></div><div class="arrow">→</div>
+        <div class="blk on" style="flex:1.1"><div class="t x">Transformer</div><div class="s">4 layers: every part of the window looks at every other part</div></div><div class="arrow">→</div>
+        <div style="flex:2.1;display:flex;flex-direction:column;gap:18px">
+          <div class="blk"><div class="t">Is there a transit?</div><div class="s">one score per window</div></div>
+          <div class="blk"><div class="t">Where?</div><div class="s">decoder: one score per point</div></div>
+          <div class="blk hot"><div class="t hl">Physics head</div><div class="s">planet size, length and time of the dip; a transit formula draws the dip again</div></div>
+        </div>
+      </div>
+      <p class="lede">One dip has no second dip to compare with, so the network compares it with the rest of the star's light.</p><p class="foot">1.6 million parameters.</p></div></div>
+<aside class="notes"><p><b>DRAFT, slide 4</b></p><p>I call it TransitUNet. It has three parts. An encoder with convolutions finds local shapes and shrinks the window from 1,024 points to 64 tokens. A transformer with four layers then lets every part of the window look at every other part. This matters here: one dip has no second dip to compare with, so the network has to compare it with the rest of the star&#x27;s light. A decoder goes back to full length.</p><p>There are three outputs: is there a transit in this window, at which points, and a physics head. The physics head estimates the planet&#x27;s size and the length of the dip, and draws the dip again with a transit formula that gradients can flow through.</p><p>[ADIR: explain in your own words why a U-Net, why attention, and what &quot;gradients can flow through&quot; means. The lecturer may ask exactly this.]</p></aside>
+</section>
+
+<!-- 5 -->
+<section>
+<div class="frame"><div class="kicker">Results · artificial planets</div><h2>The lead is real, but small: <span class='x'>89.7%</span> against 86.2%.</h2><div class="body" style="top:340px">
+      <div class="cols c3" style="align-items:start"><div><div class="stat x">89.7%</div><div class="stat-l">of the clear dips found by TransitUNet</div></div><div><div class="stat ">86.2%</div><div class="stat-l">by the strongest of three AstroNet versions</div></div>
+      <div><div class="stat hl">+3.6</div><div class="stat-l">points; 95% range 1.4 to 5.7</div></div></div>
+      <p class="lede" style="margin-top:70px !important">Clear = at least 7 times stronger than the noise. Found = scored above the level that only 1 in 100 empty windows passes.</p><p class="foot">Test stars that no network trained on. 5 trainings per network, same training data. The lead is 3.6 before rounding the two numbers. Source: results/model_results_2026-11-29.md</p></div></div>
+<aside class="notes"><p><b>DRAFT, slide 5</b></p><p>I measure one main number: how many of the clear dips are found when only one in a hundred empty windows gives a false alarm. &quot;Clear&quot; means a signal-to-noise ratio of at least 7.</p><p>There are two baselines. The first is a box search, the classical method. The second is AstroNet, a known convolutional network. It got the same training data as my network, and I tried three versions of it, to be sure that it was not weak by accident.</p></aside>
+</section>
+
+<!-- 6 -->
+<section>
+<div class="frame"><div class="kicker">Results · where the lead comes from</div><h2>The difference is in the <span class='hl'>faint</span> dips.</h2><div class="body" style="top:230px"><figure class="chart" style="margin:0"><svg viewBox="0 0 1680 560" width="100%" role="img" aria-label="Share of artificial transits found, by strength of the dip"><line class="grid" x1="70" x2="1430" y1="480" y2="480"/><text class="tick" x="58" y="486" text-anchor="end">0%</text><line class="grid" x1="70" x2="1430" y1="368" y2="368"/><text class="tick" x="58" y="374" text-anchor="end">25%</text><line class="grid" x1="70" x2="1430" y1="255" y2="255"/><text class="tick" x="58" y="261" text-anchor="end">50%</text><line class="grid" x1="70" x2="1430" y1="142" y2="142"/><text class="tick" x="58" y="148" text-anchor="end">75%</text><line class="grid" x1="70" x2="1430" y1="30" y2="30"/><text class="tick" x="58" y="36" text-anchor="end">100%</text><text class="tick" x="120" y="512" text-anchor="middle">0-4</text><text class="tick" x="333" y="512" text-anchor="middle">4-6</text><text class="tick" x="547" y="512" text-anchor="middle">6-8</text><text class="tick" x="760" y="512" text-anchor="middle">8-10</text><text class="tick" x="973" y="512" text-anchor="middle">10-15</text><text class="tick" x="1187" y="512" text-anchor="middle">15-25</text><text class="tick" x="1400" y="512" text-anchor="middle">&gt; 25</text><text class="sub" x="750" y="546" text-anchor="middle">strength of the dip (signal-to-noise ratio)</text><polyline fill="none" stroke="#3f9fe0" stroke-width="3" points="120,469.6 333,390.0 547,201.0 760,146.1 973,90.3 1187,43.5 1400,31.4"/><circle cx="120" cy="469.6" r="7" fill="#3f9fe0" stroke="#05070b" stroke-width="2"><title>TransitUNet (ours), strength 0-4: 2%</title></circle><circle cx="333" cy="390.0" r="7" fill="#3f9fe0" stroke="#05070b" stroke-width="2"><title>TransitUNet (ours), strength 4-6: 20%</title></circle><circle cx="547" cy="201.0" r="7" fill="#3f9fe0" stroke="#05070b" stroke-width="2"><title>TransitUNet (ours), strength 6-8: 62%</title></circle><circle cx="760" cy="146.1" r="7" fill="#3f9fe0" stroke="#05070b" stroke-width="2"><title>TransitUNet (ours), strength 8-10: 74%</title></circle><circle cx="973" cy="90.3" r="7" fill="#3f9fe0" stroke="#05070b" stroke-width="2"><title>TransitUNet (ours), strength 10-15: 87%</title></circle><circle cx="1187" cy="43.5" r="7" fill="#3f9fe0" stroke="#05070b" stroke-width="2"><title>TransitUNet (ours), strength 15-25: 97%</title></circle><circle cx="1400" cy="31.4" r="7" fill="#3f9fe0" stroke="#05070b" stroke-width="2"><title>TransitUNet (ours), strength &gt; 25: 100%</title></circle><text class="lbl" x="312" y="183">TransitUNet (ours)</text><polyline fill="none" stroke="#c97f22" stroke-width="3" points="120,473.7 333,418.4 547,278.9 760,173.5 973,110.6 1187,49.8 1400,31.4"/><circle cx="120" cy="473.7" r="7" fill="#c97f22" stroke="#05070b" stroke-width="2"><title>AstroNet, strength 0-4: 1%</title></circle><circle cx="333" cy="418.4" r="7" fill="#c97f22" stroke="#05070b" stroke-width="2"><title>AstroNet, strength 4-6: 14%</title></circle><circle cx="547" cy="278.9" r="7" fill="#c97f22" stroke="#05070b" stroke-width="2"><title>AstroNet, strength 6-8: 45%</title></circle><circle cx="760" cy="173.5" r="7" fill="#c97f22" stroke="#05070b" stroke-width="2"><title>AstroNet, strength 8-10: 68%</title></circle><circle cx="973" cy="110.6" r="7" fill="#c97f22" stroke="#05070b" stroke-width="2"><title>AstroNet, strength 10-15: 82%</title></circle><circle cx="1187" cy="49.8" r="7" fill="#c97f22" stroke="#05070b" stroke-width="2"><title>AstroNet, strength 15-25: 96%</title></circle><circle cx="1400" cy="31.4" r="7" fill="#c97f22" stroke="#05070b" stroke-width="2"><title>AstroNet, strength &gt; 25: 100%</title></circle><text class="lbl" x="563" y="313">AstroNet</text><polyline fill="none" stroke="#8fa6c4" stroke-width="3" points="120,473.7 333,476.9 547,471.4 760,464.7 973,431.4 1187,150.1 1400,32.7"/><circle cx="120" cy="473.7" r="7" fill="#8fa6c4" stroke="#05070b" stroke-width="2"><title>Box search, strength 0-4: 1%</title></circle><circle cx="333" cy="476.9" r="7" fill="#8fa6c4" stroke="#05070b" stroke-width="2"><title>Box search, strength 4-6: 1%</title></circle><circle cx="547" cy="471.4" r="7" fill="#8fa6c4" stroke="#05070b" stroke-width="2"><title>Box search, strength 6-8: 2%</title></circle><circle cx="760" cy="464.7" r="7" fill="#8fa6c4" stroke="#05070b" stroke-width="2"><title>Box search, strength 8-10: 3%</title></circle><circle cx="973" cy="431.4" r="7" fill="#8fa6c4" stroke="#05070b" stroke-width="2"><title>Box search, strength 10-15: 11%</title></circle><circle cx="1187" cy="150.1" r="7" fill="#8fa6c4" stroke="#05070b" stroke-width="2"><title>Box search, strength 15-25: 73%</title></circle><circle cx="1400" cy="32.7" r="7" fill="#8fa6c4" stroke="#05070b" stroke-width="2"><title>Box search, strength &gt; 25: 99%</title></circle><text class="lbl" x="989" y="461">Box search</text></svg></figure><p class="foot">Share of artificial transits found at 1% false alarms. Source: results/model_results_2026-11-29.md, results/baseline_mdwarf.json</p></div></div>
+<aside class="notes"><p><b>DRAFT, slide 6</b></p><p>TransitUNet finds 89.7 percent. The best AstroNet finds 86.2 percent. The difference is 3.6 points, with a 95 percent range of 1.4 to 5.7. So the lead is real, but small. The figure shows where it comes from: for faint dips, between 6 and 8, my network finds 62 percent, AstroNet 45, and the box search 2. For strong dips the two networks do about the same. In false alarms my network has no advantage.</p></aside>
+</section>
+
+<!-- 7 -->
+<section>
+<div class="frame"><div class="kicker">Results · real planets</div><h2>On real transits found by other teams: <span class='hl'>no measurable lead</span>.</h2><div class="body" style="top:300px"><figure class="chart" style="margin:0"><svg viewBox="0 0 1680 490" width="100%" role="img" aria-label="Share of real single transits found"><line class="grid" x1="70" x2="1680" y1="420" y2="420"/><text class="tick" x="58" y="426" text-anchor="end">0%</text><line class="grid" x1="70" x2="1680" y1="332" y2="332"/><text class="tick" x="58" y="338" text-anchor="end">25%</text><line class="grid" x1="70" x2="1680" y1="245" y2="245"/><text class="tick" x="58" y="251" text-anchor="end">50%</text><line class="grid" x1="70" x2="1680" y1="158" y2="158"/><text class="tick" x="58" y="164" text-anchor="end">75%</text><line class="grid" x1="70" x2="1680" y1="70" y2="70"/><text class="tick" x="58" y="76" text-anchor="end">100%</text><path fill="#3f9fe0" d="M337.5,420 v-274.2 q0,-4.0 4.0,-4.0 h76.0 q4.0,0 4.0,4.0 v274.2 z"><title>TransitUNet (ours), up to 9.2 hours (217 transits): 79.5%</title></path><text class="val" x="379.5" y="130" text-anchor="middle">80%</text><path fill="#c97f22" d="M427.5,420 v-287.6 q0,-4.0 4.0,-4.0 h76.0 q4.0,0 4.0,4.0 v287.6 z"><title>AstroNet, up to 9.2 hours (217 transits): 83.3%</title></path><text class="val" x="469.5" y="116" text-anchor="middle">83%</text><path fill="#8fa6c4" d="M517.5,420 v-123.4 q0,-4.0 4.0,-4.0 h76.0 q4.0,0 4.0,4.0 v123.4 z"><title>Box search, up to 9.2 hours (217 transits): 36.4%</title></path><text class="val" x="559.5" y="281" text-anchor="middle">36%</text><text class="lbl" x="472.5" y="462" text-anchor="middle">up to 9.2 hours (217 transits)</text><path fill="#3f9fe0" d="M1142.5,420 v-55.9 q0,-4.0 4.0,-4.0 h76.0 q4.0,0 4.0,4.0 v55.9 z"><title>TransitUNet (ours), longer (55 transits): 17.1%</title></path><text class="val" x="1184.5" y="348" text-anchor="middle">17%</text><path fill="#c97f22" d="M1232.5,420 v-95.4 q0,-4.0 4.0,-4.0 h76.0 q4.0,0 4.0,4.0 v95.4 z"><title>AstroNet, longer (55 transits): 28.4%</title></path><text class="val" x="1274.5" y="309" text-anchor="middle">28%</text><path fill="#8fa6c4" d="M1322.5,420 v-155.2 q0,-4.0 4.0,-4.0 h76.0 q4.0,0 4.0,4.0 v155.2 z"><title>Box search, longer (55 transits): 45.5%</title></path><text class="val" x="1364.5" y="249" text-anchor="middle">46%</text><text class="lbl" x="1277.5" y="462" text-anchor="middle">longer (55 transits)</text></svg></figure><div class="legend"><span style="--c:#3f9fe0">TransitUNet (ours)</span><span style="--c:#c97f22">AstroNet</span><span style="--c:#8fa6c4">Box search</span></div><p class="foot">272 clear single transits, mostly of Sun-like stars. Threshold: 1% of upside-down windows. 95% range of our lead, short ones: -11 to +6 points. Source: results/known_single_transits_2026-12-16.md</p></div></div>
+<aside class="notes"><p><b>DRAFT, slide 7</b></p><p>Those transits are artificial. So I also tested real ones: 272 clear single transits that other teams had already found, mostly around stars like the Sun. Here my network has no measurable lead. For transits up to about nine hours it finds 80 percent, AstroNet 83, and the box search 36. Longer ones are mostly missed, because the training had almost none. If the network looks a second time, with two points averaged into one, it finds half of the long ones, without new training. On small stars that costs three points, so I did not use it there. So both networks work on real planets, but my lead over AstroNet is only shown for small stars and artificial planets.</p></aside>
+</section>
+
+<!-- 8 -->
+<section>
+<div class="frame"><div class="kicker">Take one part out, train again</div><h2>Of the parts tested, only the <span class='x'>transformer</span> helps.</h2><div class="body" style="top:230px">
+      <table class="tbl"><tr><th>Without</th><th>Clear dips found</th><th>Overlap with the true dip</th><th>Reading</th></tr>
+      <tr><td>nothing (chosen network)</td><td>90.6%</td><td>0.931</td><td></td></tr>
+      <tr><td>transformer</td><td>88.6%</td><td>0.892</td><td class="hl">places the dip less exactly; probably finds fewer</td></tr>
+      <tr><td>transformer, other layers made wider</td><td>88.8%</td><td>0.891</td><td class="hl">size does not repair it</td></tr>
+      <tr><td>loss for drawing the dip again</td><td>91.3%</td><td>0.931</td><td>no benefit measured</td></tr>
+      <tr><td>artificial flares, spots, time reversal</td><td>90.5%</td><td>0.928</td><td>no benefit measured</td></tr></table><p class="foot">Overlap = Dice score (1 = perfect). Trained without upside-down noise, so the first row differs a little from the results slide. Source: results/model_results_2026-11-29.md</p></div></div>
+<aside class="notes"><p><b>DRAFT, slide 8</b></p><p>I also removed parts of the network and trained again. Without the transformer it finds about two points less and marks the place of the dip less exactly. A bigger network without the transformer does not repair that. The loss for drawing the dip again, and the artificial flares, gave no benefit that I could measure.</p></aside>
+</section>
+
+<!-- 9 -->
+<section>
+<div class="frame"><div class="kicker">What went wrong · 1</div><h2>The physics head made detection <span class='hl'>worse</span>.</h2><div class="body" style="top:300px"><div class="cols c55-45" style="align-items:start"><figure class="chart" style="margin:0"><svg viewBox="0 0 900 480" width="100%" role="img" aria-label="Clear dips found"><line class="grid" x1="70" x2="900" y1="410" y2="410"/><text class="tick" x="58" y="416" text-anchor="end">0%</text><line class="grid" x1="70" x2="900" y1="325" y2="325"/><text class="tick" x="58" y="331" text-anchor="end">25%</text><line class="grid" x1="70" x2="900" y1="240" y2="240"/><text class="tick" x="58" y="246" text-anchor="end">50%</text><line class="grid" x1="70" x2="900" y1="155" y2="155"/><text class="tick" x="58" y="161" text-anchor="end">75%</text><line class="grid" x1="70" x2="900" y1="70" y2="70"/><text class="tick" x="58" y="76" text-anchor="end">100%</text><path fill="#3f9fe0" d="M163.3,410 v-304.7 q0,-4.0 4.0,-4.0 h76.0 q4.0,0 4.0,4.0 v304.7 z"><title>TransitUNet, no physics head: 90.8%</title></path><text class="val" x="205.3" y="89" text-anchor="middle">90.8%</text><text class="lbl" x="208.3" y="452" text-anchor="middle">no physics head</text><path fill="#3f9fe0" d="M440.0,410 v-290.8 q0,-4.0 4.0,-4.0 h76.0 q4.0,0 4.0,4.0 v290.8 z"><title>TransitUNet, trained together: 86.7%</title></path><text class="val" x="482.0" y="103" text-anchor="middle">86.7%</text><text class="lbl" x="485.0" y="452" text-anchor="middle">trained together</text><path fill="#3f9fe0" d="M716.7,410 v-304.0 q0,-4.0 4.0,-4.0 h76.0 q4.0,0 4.0,4.0 v304.0 z"><title>TransitUNet, one path cut: 90.6%</title></path><text class="val" x="758.7" y="90" text-anchor="middle">90.6%</text><text class="lbl" x="761.7" y="452" text-anchor="middle">one path cut</text></svg></figure><ul class="bul">
+        <li>Both tasks trained together: <b>4 points lost</b>.</li><li>Cause: its gradients changed the point-by-point output.</li>
+        <li>Fix: stop the gradient <b>only there</b>.</li><li>The length of the dip got more exact too: error 9.3% → <b>6.9%</b>.</li></ul></div><p class="foot">Clear dips found at 1% false alarms, 5 trainings each. Source: results/model_results_2026-11-29.md (2 Dec)</p></div></div>
+<aside class="notes"><p><b>DRAFT, slide 9</b></p><p>The physics head made detection worse. Trained together, detection fell from about 91 to 87 percent. The reason was the path of its gradients into the point-by-point output. I stopped the gradient only there. Detection came back, and the estimates of the length and time of the dip got better as well.</p></aside>
+</section>
+
+<!-- 10 -->
+<section>
+<div class="frame"><div class="kicker">What went wrong · 2</div><h2>Upside down, no planet is possible. The network still <span class='hl'>raised alarms</span>.</h2><div class="body" style="top:330px">
+      <div class="cols c2" style="gap:80px;align-items:start"><div class="card"><h3>First search</h3><div class="stat hl" style="margin:24px 0 10px">3,230</div>
+      <p>strong alarms on upside-down light curves of clean stars, against 174 on the real ones</p></div>
+      <div class="card on"><h3>After training with upside-down noise</h3><div class="stat x" style="margin:24px 0 10px">314</div><p>strong alarms, against 130 on the real ones. Clear dips found: about one point fewer.</p></div></div>
+      <p class="lede">The score on the test set did not show this problem. Only the whole search did.</p><p class="foot">Score of at least 0.9; 14,437 light curves. Source: results/search_2026-12-09.md, results/search_2026-12-15.md</p></div></div>
+<aside class="notes"><p><b>DRAFT, slide 10</b></p><p>The network raised alarms on noise. To test the search I turned every light curve upside down. A planet cannot make a bump, so every alarm there is false. The first version gave 3,230 strong alarms on the upside-down curves of clean stars and only 174 on the real ones. The network had never seen such noise. I trained again with upside-down noise labelled &quot;no transit&quot;: 314 were left, and the detection of clear dips fell by only about one point.</p></aside>
+</section>
+
+<!-- 11 -->
+<section>
+<div class="frame"><div class="kicker">What went wrong · 3</div><h2>Our rival did not always <span class='hl'>start to learn</span>.</h2><div class="body" style="top:300px">
+      <div class="cols c3" style="align-items:stretch"><div class="card "><h3>Problem</h3><p>In small trainings AstroNet often stayed at chance level.</p></div><div class="card "><h3>Cause</h3><p>The difference between two light curves shrank to about 0.00001 on its way through the untrained network.</p></div>
+      <div class="card on"><h3>Fix</h3><p>Other starting weights (“He”), or batch normalization: it learned every time.</p></div></div>
+      <p class="lede">A lead over a broken baseline means nothing, so the report uses the strongest AstroNet.</p><p class="foot">Source: docs/AUTO_DECISIONS.md (16 Dec)</p></div></div>
+<aside class="notes"><p><b>DRAFT, slide 11</b></p><p>The baseline did not start. In small trainings AstroNet often learned nothing. The difference between two light curves shrank to about 0.00001 on its way through the untrained network. With other starting weights it always learned. Without this check my lead might have come from a broken rival.</p><p>[ADIR: which of these was the hardest for you, and what did you learn from it?]</p></aside>
+</section>
+
+<!-- 12 -->
+<section>
+<div class="frame"><div class="kicker">The real search</div><h2>From 17,284 light curves to <span class='hl'>one promising star</span>.</h2><div class="body" style="top:300px"><div class="funnel"><div class="fun"><div class="bar " style="width:1000px">173 dips</div><div class="lab">above the score limit, on 97 stars</div></div><div class="fun"><div class="bar " style="width:750px">105</div><div class="lab">after removing known planets and known binary stars</div></div><div class="fun"><div class="bar " style="width:330px">11</div><div class="lab">pass every automatic check, on 10 stars</div></div><div class="fun"><div class="bar last" style="width:230px">1 + 4</div><div class="lab">stars by eye: one looks good, four are unclear</div></div></div><p class="lede">Candidates, not discoveries. Another telescope has to confirm them.</p><p class="foot">Bars are not to scale. Fifteen networks; no star was scored by a network that had trained on it. Source: results/candidates_search_2026-12-15_2026-12-15.md</p></div></div>
+<aside class="notes"><p><b>DRAFT, slide 12</b></p><p>Fifteen networks searched the light curves. No star was scored by a network that had trained on it. Above the score limit, 173 events were left. Then came the checks. Is it a known planet or a known binary star? Is the object too big for a planet? Do many stars dim at the same moment? Then it is the telescope. Do the pixels show that the light is missing on another star? Does the star fade without rhythm in other sectors?</p><p>11 dips on 10 stars pass the automatic checks. After looking at each one by eye, one star looks good and four are unclear.</p></aside>
+</section>
+
+<!-- 13 -->
+<section>
+<div class="frame"><div class="kicker">The real search</div><h2>Passing <span class='hl'>asteroids</span> look like planets.</h2><div class="body" style="top:250px">
+      <div class="cols c3" style="align-items:stretch"><div class="card "><h3>What happens</h3><p>An asteroid lights up the sky near the star. The software subtracts too much light, and the star seems to dim for hours.</p></div>
+      <div class="card "><h3>The check</h3><p>Is the same light also missing in the empty pixels around the star?</p></div><div class="card on"><h3>The evidence</h3><p>19 of the 29 rejected stars lie close to the plane of the planets, against 5 of 40 others.</p></div></div>
+      <div class="cols c3" style="margin-top:60px;align-items:start"><div><div class="stat ok">0 of 1,191</div><div class="stat-l">dips of confirmed planets rejected</div></div><div><div class="stat ">7 of 40</div><div class="stat-l">dips rejected in sectors 99-108</div></div><div><div class="stat hl">22 of 35</div><div class="stat-l">dips rejected in sectors 89-98</div></div></div><p class="foot">Source: results/background_known_2026-12-16.md, results/background_ecliptic_2026-12-16.md</p></div></div>
+<aside class="notes"><p><b>DRAFT, slide 13</b></p><p>One false alarm surprised me. A passing asteroid lights up the sky next to the star. The software subtracts too much light, and the star seems to dim for a few hours. Upside-down light curves cannot show this, because asteroids only make dips. In the older sectors this was 22 of the 35 dips that had passed all other checks. They lie close to the plane of the planets&#x27; orbits, where asteroids are.</p></aside>
+</section>
+
+<!-- 14 -->
+<section>
+<div class="frame"><div class="kicker">How many should there be?</div><h2>About what the <span class='x'>statistics</span> allow.</h2><div class="body" style="top:300px">
+      <div class="cols c3" style="align-items:start"><div><div class="stat x">~4</div><div class="stat-l">planets expected in this search, from how common they are around small stars</div></div><div><div class="stat ">2</div><div class="stat-l">known ones among those it found</div></div><div><div class="stat hl">1 + 4</div><div class="stat-l">new stars: one good, four unclear</div></div></div>
+      <p class="lede" style="margin-top:60px !important">But noise passes the light-curve checks more often than real dips do. The list as a whole proves nothing.</p>
+      <p class="lede">Ten older sectors (14,811 light curves): no good new candidate, one unclear star.</p><p class="foot">Source: results/expected_yield_2026-12-16.md, results/candidates_search_2026-12-16_older_2026-12-16.md</p></div></div>
+<aside class="notes"><p><b>DRAFT, slide 14</b></p><p>Is that a lot or a little? From how common planets are around small stars I expect about four planets in this search, and two known ones were among the ones it found. So about two new ones were possible. But upside-down noise passes the light-curve checks more often than real dips do, so the list as a whole is not proof of anything. They are candidates, not discoveries. Another telescope has to confirm them.</p><p>I also searched the ten sectors before, 89 to 98: 14,811 more light curves. 8 dips were left after all automatic checks. By eye, seven are rejected and one is unclear. No good new candidate there.</p><p>[Do not show star names before the candidates are on ExoFOP.]</p></aside>
+</section>
+
+<!-- 15 -->
+<section>
+<div class="frame"><div class="kicker">Limits, next steps, use of AI</div><h2>What I would do next.</h2><div class="body" style="top:300px">
+      <div class="cols c3" style="align-items:stretch"><div class="card "><h3>Limits</h3><p>Planets with periods under three days are mostly missed. So are transits longer than nine hours, unless the network looks a second time at half the resolution (17% → 50%).</p></div>
+      <div class="card on"><h3>Next</h3><p>Give the network the pixel images as a second input: they show when a dip comes from a neighbour star.</p></div>
+      <div class="card warm"><h3>Use of AI</h3><p>Claude wrote the code and ran many experiments on its own. Every decision is logged in the repository. [ADIR: what you decided and checked]</p></div></div>
+      <p class="lede">Notebook and code: github.com/AdirBuskila/exoplanet-hunter</p></div></div>
+<aside class="notes"><p><b>DRAFT, slide 15</b></p><p>Planets with periods under three days are mostly missed, because their dips are too short for this search. Stars that rotate in about a day are still difficult. The most useful next step is to give the network the pixel images as a second input, because they show when a dip comes from a neighbour star.</p><p>The code was written with the AI tool Claude, which also ran many experiments on its own. Every decision is logged in the repository. [ADIR: say honestly what you decided, what you checked, and what you would do differently.]</p><p>Thank you for watching. The notebook and all the code are public; the link is below the video.</p></aside>
+</section>
+
+</div></div>
+
+<script>
+  // PDF export (headless Chrome, virtual time) never delivers animation frames to a page with nothing
+  // playing, and reveal.js waits for three before laying out the print pages. Use a timer instead.
+  if (/print-pdf/.test(location.search)) window.requestAnimationFrame = cb => setTimeout(() => cb(performance.now()), 16);
+</script>
+<script src="vendor/reveal/reveal.js"></script>
+<script src="vendor/reveal/notes/notes.js"></script>
+<script src="webgl.js"></script>
+<script>
+  const shot = new URLSearchParams(location.search).has("shot"); // screenshot mode: all fragments shown
+  Reveal.initialize({
+    fragments: !shot,
+    width: 1920, height: 1080, margin: 0, minScale: 0.2, maxScale: 2,
+    hash: true, controls: false, progress: true, slideNumber: "c/t", center: false,
+    transition: "fade", transitionSpeed: "default", backgroundTransition: "fade",
+    autoPlayMedia: null, pdfSeparateFragments: false, showNotes: false,
+    plugins: [RevealNotes],
+  });
+
+  // Hero animation: an M dwarf, one planet crossing, and the light curve it leaves. Physically shaped:
+  // limb-darkened disc (quadratic law), dip = blocked area x local brightness.
+  function hero(id, cx, cy, R, still) {
+    const cv = document.getElementById(id), g = cv.getContext("2d");
+    const rp = R * 0.16, b = 0.3, u1 = 0.35, u2 = 0.25;
+    const I = mu => 1 - u1 * (1 - mu) - u2 * (1 - mu) ** 2;
+    const norm = Math.PI * (1 - u1 / 3 - u2 / 6);
+    const lc = { x0: Math.max(1230, cx - R * 1.4), x1: 1840, y: cy + R + 190, h: 200 };
+    const period = 15000, lead = 1800, cross = 3600;   // ms: quiet, one transit, then a long quiet stretch
+    const noise = Array.from({ length: 400 }, () => (Math.random() + Math.random() + Math.random() - 1.5) * 0.004);
+    const pts = [];
+    // AI-assisted (Claude), 13 Dec: the star, its glow and the planet are drawn by WebGL when available
+    // (webgl.js); this 2D canvas then draws only the light curve on top.
+    const glStar = window.DeckGL ? DeckGL.star(cv, { cx, cy, R, seed: id === "hero2" ? 4.0 : 0.0 }) : null;
+    const slide = cv.closest("section");
+    function flux(px, py) {
+      const d = Math.hypot(px - cx, py - cy) / R, p = rp / R;
+      if (d >= 1 + p) return 1;
+      let a;   // overlap area (unit star) of two circles
+      if (d <= 1 - p) a = Math.PI * p * p;
+      else {
+        const k0 = Math.acos((p * p + d * d - 1) / (2 * p * d)), k1 = Math.acos((1 - p * p + d * d) / (2 * d));
+        a = p * p * k0 + k1 - 0.5 * Math.sqrt(Math.max(0, 4 * d * d - (1 + d * d - p * p) ** 2));
+      }
+      const mu = Math.sqrt(Math.max(0, 1 - Math.min(d, 1) ** 2));
+      return 1 - a * I(mu) / norm;
+    }
+    function draw(ms) {
+      const ph = (ms % period) / period, s = Math.min(Math.max(((ms % period) - lead) / cross, 0), 1);
+      g.clearRect(0, 0, cv.width, cv.height);
+      const px = cx - R - rp * 2 + s * (2 * R + rp * 4), py = cy + b * R;
+      if (glStar) glStar(ms, s > 0 && s < 1 ? [px, py, rp] : null);
+      else {
+      // glow + limb-darkened disc
+      const glow = g.createRadialGradient(cx, cy, R * 0.8, cx, cy, R * 2.1);
+      glow.addColorStop(0, "rgba(255,120,60,0.28)"); glow.addColorStop(1, "rgba(255,120,60,0)");
+      g.fillStyle = glow; g.fillRect(0, 0, cv.width, cv.height);
+      const disc = g.createRadialGradient(cx, cy, 0, cx, cy, R);
+      for (let k = 0; k <= 10; k++) {
+        const r = k / 10, mu = Math.sqrt(1 - r * r), v = I(mu);
+        disc.addColorStop(r, `rgb(${Math.round(255 * Math.min(1, 0.55 + 0.5 * v))},${Math.round(70 + 120 * v ** 1.6)},${Math.round(25 + 70 * v ** 3)})`);
+      }
+      g.fillStyle = disc; g.beginPath(); g.arc(cx, cy, R, 0, 2 * Math.PI); g.fill();
+      // planet
+      if (s > 0 && s < 1) { g.fillStyle = "#05070b"; g.beginPath(); g.arc(px, py, rp, 0, 2 * Math.PI); g.fill(); }
+      }
+      // light curve: time runs across the whole period; the transit sits in the first part
+      const n = Math.floor(ph * 400);
+      g.strokeStyle = "rgba(143,166,196,0.25)"; g.lineWidth = 1;
+      g.beginPath(); g.moveTo(lc.x0, lc.y); g.lineTo(lc.x1, lc.y); g.stroke();
+      for (let k = 0; k <= n; k++) {
+        const kms = (k / 400) * period, ks = Math.min(Math.max((kms - lead) / cross, 0), 1);
+        const kx = cx - R - rp * 2 + ks * (2 * R + rp * 4);
+        const f = (ks > 0 && ks < 1 ? flux(kx, py) : 1) + noise[k];
+        const x = lc.x0 + (k / 400) * (lc.x1 - lc.x0), y = lc.y - (f - 1) * lc.h * 11;
+        g.fillStyle = f < 0.99 ? "#ffcf7f" : "#7fd0ff";
+        g.fillRect(x - 2.5, y - 2.5, 5, 5);
+      }
+      g.font = "20px 'JetBrains Mono', monospace"; g.fillStyle = "#5d6f88";
+      g.fillText("BRIGHTNESS vs TIME", lc.x0, lc.y - 34);
+      if (ph > 0.6) { g.fillStyle = "#ffcf7f"; g.fillText("…and no second dip", lc.x1 - 270, lc.y + 60); }
+    }
+    if (still) { draw(period * 0.999); return; }
+    // AI-assisted (Claude), 13 Dec: ?t=<ms> freezes the animation at that moment (README screenshots)
+    const freeze = new URLSearchParams(location.search).get("t");
+    if (freeze !== null) { draw(Number(freeze)); return; }
+    const t0 = performance.now();
+    draw(0);
+    // only animate while this slide is on screen (two hero slides would otherwise both run all the time)
+    (function loop(now) { if (slide.classList.contains("present")) draw(now - t0); requestAnimationFrame(loop); })(t0);
+  }
+  const print = /print-pdf/.test(location.search);
+  hero("hero1", 1450, 340, 230, print);
+  if (window.DeckGL && !print) DeckGL.starfield();
+</script>
+</body>
+</html>

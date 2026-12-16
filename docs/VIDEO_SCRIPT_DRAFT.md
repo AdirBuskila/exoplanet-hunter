@@ -65,13 +65,14 @@ box search 2. For strong dips the two networks do about the same. In false alarm
 
 Those transits are artificial. So I also tested real ones: 272 clear single transits that other teams had already found, mostly around stars like the Sun. Here my
 network has no measurable lead. For transits up to about nine hours it finds 80 percent, AstroNet 83, and the box search 36. Longer ones are mostly missed, because the
-training had almost none. So both networks work on real planets, but my lead over AstroNet is only shown for small stars and artificial planets.
+training had almost none. If the network looks a second time, with two points averaged into one, it finds half of the long ones, without new training. On small stars that costs three points, so I
+did not use it there. So both networks work on real planets, but my lead over AstroNet is only shown for small stars and artificial planets.
 
 I also removed parts of the network and trained again. Without the transformer it finds about two points less and marks the place of the dip less
 exactly. A bigger network without the transformer does not repair that. The loss for drawing the dip again, and the artificial flares, gave no
 benefit that I could measure.
 
-Source: `results/model_results_2026-11-29.md`, `results/known_single_transits_2026-12-16.md`, notebook section 7.
+Source: `results/model_results_2026-11-29.md`, `results/known_single_transits_2026-12-16.md`, `results/two_scales_2026-12-16.md`, notebook section 7.
 
 ## 6. What went wrong
 **The physics head made detection worse.** Trained together, detection fell from about 91 to 87 percent. The reason was the path of its gradients into the
