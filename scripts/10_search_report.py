@@ -186,7 +186,12 @@ def main(argv=None):
     ap.add_argument("--rules", type=float, nargs=2, metavar=("STEP_THR", "MIN_DUR_MIN"),   # AI-assisted (Claude), 16 Dec
                     help="use these event rules (a small new sector uses the ones chosen on the big search)")
     ap.add_argument("--no-tune", action="store_true", help="use the starting event rules")
+    ap.add_argument("--events-only", action="store_true",   # AI-assisted (Claude), 16 Dec
+                    help="write only the private event tables, from the real and flipped runs; vetting can start while "
+                         "the injected run is still going (needs --rules or --no-tune; no committed summary)")
     args = ap.parse_args(argv)
+    if args.events_only and not (args.rules or args.no_tune):
+        ap.error("--events-only cannot tune the event rules: give --rules or --no-tune")
 
     outputs, cat = Path(args.outputs), Path(args.catalog_dir)
     md_path = Path(args.md or RESULTS_DIR / f"search_{args.date}.md")
@@ -206,11 +211,12 @@ def main(argv=None):
     base = {int(r.lc_id): load_binned(Path(args.lc_dir) / r.file, cfg) for r in lcs.itertuples()}
     print(f"{len(lcs)} light curves loaded; window limit {cfg.max_nan_frac:.0%} missing")
     var = {v: Variant(v, outputs / v, base, cfg, settings["seed"], stars)
-           for v in ("real", "inverted", "injected") if (outputs / v).exists()}
+           for v in ("real", "inverted", "injected") if (outputs / v).exists()
+           and not (args.events_only and v == "injected")}
 
     tune = np.zeros(len(lcs), bool) if args.rules else tuning_mask(lcs, folds)   # given rules: nothing is tuned here
     tune_ids, report_ids = set(lcs.loc[tune, "lc_id"]), set(lcs.loc[~tune, "lc_id"])
-    inj = var["injected"].injections.merge(lcs[["lc_id", "group"]], on="lc_id")
+    inj = None if args.events_only else var["injected"].injections.merge(lcs[["lc_id", "group"]], on="lc_id")
     rules, grid = EventRules(), None
     if args.rules:
         rules = EventRules(step_thr=args.rules[0], min_dur_min=args.rules[1])
@@ -238,16 +244,18 @@ def main(argv=None):
     real = flag_duos(pd.concat(flagged, ignore_index=True)) if flagged else real.assign(
         known_toi=False, is_eb=False, deep_dip=False, known_object=False, near_gap=False, duo=False)
     inverted = var["inverted"].events(rules, cfg, base)
-    injected = var["injected"].events(rules, cfg, base)
-    inj["recovered"] = recovered(inj, injected)
-    inj["tuning"] = inj["lc_id"].isin(tune_ids)
+    if not args.events_only:
+        injected = var["injected"].events(rules, cfg, base)
+        inj["recovered"] = recovered(inj, injected)
+        inj["tuning"] = inj["lc_id"].isin(tune_ids)
 
     # private tables and plots
     private.mkdir(parents=True, exist_ok=True)
     real.sort_values("score", ascending=False).to_csv(private / "events.csv", index=False)
     inverted.to_csv(private / "inverted_events.csv", index=False)
-    injected.to_csv(private / "injected_events.csv", index=False)
-    inj.to_csv(private / "injections_recovered.csv", index=False)
+    if not args.events_only:
+        injected.to_csv(private / "injected_events.csv", index=False)
+        inj.to_csv(private / "injections_recovered.csv", index=False)
     per_lc = lcs.merge(real.groupby("lc_id").agg(n_events=("score", "size"), max_score=("score", "max")),
                        on="lc_id", how="left").fillna({"n_events": 0})
     stars_tab = per_lc.groupby("tic").agg(group=("group", "first"), sectors=("sector", lambda s: " ".join(map(str, s))),
@@ -256,6 +264,11 @@ def main(argv=None):
     stars_tab.to_csv(private / "stars.csv", index=False)
     if args.plots and len(real):
         plot_events(real, var["real"], base, cfg, private / "plots", args.plots)
+
+    if args.events_only:
+        print(false_alarm_curve(inverted, lcs, CUT_GRID).to_string(index=False))
+        print(f"events only: wrote {private}; no committed summary")
+        return 0
 
     # measurements (aggregate only)
     fa = false_alarm_curve(inverted, lcs, SCORES)

@@ -31,8 +31,8 @@ import numpy as np
 import pandas as pd
 
 from transit_hunter.bursts import add_burst_flag
-from transit_hunter.candidates import (CANDIDATE_TIERS, CAUTIONS, CENTROID_FLAG, DIPPER_FLAG, SOURCE_FLAG, add_centroid,
-                                        add_dipper, add_source, add_tiers, add_vsx, star_table, summary)
+from transit_hunter.candidates import (CANDIDATE_TIERS, CAUTIONS, PIXEL_FLAGS, add_background, add_centroid, add_dipper,
+                                        add_source, add_tiers, add_vsx, star_table, summary)
 from transit_hunter.config import LC_DIR, RESULTS_DIR, PipelineConfig
 from transit_hunter.exofop import add_nearby_flag, crossmatch, fetch_tables, load_ephemerides
 from transit_hunter.neighbours import fetch_neighbours
@@ -55,6 +55,12 @@ def _md(df: pd.DataFrame) -> list[str]:
     return lines + ["| " + " | ".join(str(v) for v in r) + " |" for r in df.itertuples(index=False)]
 
 
+def _only_pixel_flags(flags) -> bool:
+    """True when the event failed only checks that the flipped events never get (AI-assisted (Claude), 16 Dec: also when it
+    failed two of them; before, such an event was left out of the comparison with the flipped ones)."""
+    return isinstance(flags, str) and flags != "" and set(flags.split(";")) <= PIXEL_FLAGS
+
+
 def noise_table(table: pd.DataFrame, flipped: pd.DataFrame) -> pd.DataFrame:
     """Per star group: real events, real candidates, flipped events and flipped events that pass the checks."""
     rows = []
@@ -69,7 +75,7 @@ def noise_table(table: pd.DataFrame, flipped: pd.DataFrame) -> pd.DataFrame:
         n_pass = int(f["passed"].sum())
         n_cand = int(r["tier"].isin(CANDIDATE_TIERS).sum())
         # AI-assisted (Claude), 15 Dec: flipped events get no pixel test, so compare them with the real events BEFORE it
-        n_before = n_cand + int(((r["tier"] == "failed_vetting") & r["flags"].isin([CENTROID_FLAG, SOURCE_FLAG, DIPPER_FLAG])).sum())
+        n_before = n_cand + int(((r["tier"] == "failed_vetting") & r["flags"].map(_only_pixel_flags)).sum())
         rows.append({"stars": g, "real events": len(r), "real passing before the pixel test": n_before,
                      "real candidates": n_cand, "flipped events": len(f),
                      "flipped passing the checks": n_pass,
@@ -92,6 +98,10 @@ def report(table: pd.DataFrame, date: str, min_score: float, search: str, n_lc: 
         n = table["cen_status"].value_counts()
         lines += ["Centroid test (pixel data; run on the events that passed every other check): "
                   + ", ".join(f"{k.replace('_', ' ')} {int(v)}" for k, v in n.items()) + ".", ""]
+    if "bkg_status" in table:
+        n = table["bkg_status"].value_counts()
+        lines += ["Background test (`background.py`; same events; 'background' = a passing asteroid or another jump of the sky "
+                  "made the dip): " + ", ".join(f"{k.replace('_', ' ')} {int(v)}" for k, v in n.items()) + ".", ""]
     if "src_status" in table:
         n = table["src_status"].value_counts()
         lines += ["Which Gaia star fits the missing light (`source_star.py`; events that passed the centroid test): "
@@ -191,6 +201,8 @@ def main(argv=None):
         sub = out.loc[rows]
         res = cen.centroid_table(sub, cen.fetch_tpfs(zip(sub["tic"], sub["sector"])), args.centroid_min_snr)
         out = add_centroid(out, res)
+        # AI-assisted (Claude), 16 Dec: did the sky background jump (an asteroid in the stamp) instead of the star dimming?
+        out = add_background(out, _script("36_background_check.py").background_table(sub))
         table = add_tiers(out)
         # AI-assisted (Claude), 15 Dec: name the Gaia stars that fit the place of the missing light
         src = _script("22_source_star.py")

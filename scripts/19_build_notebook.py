@@ -251,7 +251,7 @@ long must the orbit be; does the brightness jump across the dip; is there a seco
 never deletes an event, it adds a *flag* with a reason. Good vetting keeps the injected planets and flags the
 false alarms.
 
-The full project adds checks that need other data: the pixel images (is the dip on our star or a neighbour?),
+The full project adds checks that need other data: the pixel images (is the dip on our star, on a neighbour, or only a passing asteroid?),
 catalogues of eclipsing binaries, and the public ExoFOP lists of known candidates."""),
     (CODE, """ev = found["injected"]["events"]
 good = inj[inj.recovered & (inj.snr >= 7)]
@@ -277,6 +277,10 @@ been looked at.
   network look better than it is, so we repaired it first.
 - **Dips that fool the eye.** Two of the best-looking candidates came from stars that dim irregularly in other sectors. And a
   second dip of the same depth proves little: noise alone gave one to 17-42% of control stars.
+- **Asteroids that look like planets.** An asteroid that drifts past a star makes the sky around it brighter. The telescope's software then
+  subtracts too much light from the star, which leaves a smooth dip of a few hours. In the older sectors 22 of the 35 dips that had passed all
+  other checks were such cases. Flipped light curves cannot show this noise, because asteroids only make dips. We now test whether the empty pixels
+  around the star lost the same light; this flags none of 1,191 dips of confirmed planets.
 - **Few planets to find.** From how common planets are around small stars we expect that the search finds about 4 planets with one or two transits, and 2 of
   those it found were already known. More upside-down dips than real ones (92 against 40) pass the light-curve checks, so the
   list as a whole is not a detection: each candidate needs its own evidence.
