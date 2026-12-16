@@ -1,6 +1,7 @@
 # AI-assisted (Claude): fetch a TESS sector that was published after the project's star list was made. 16 Dec 2026.
 """Usage:
     python scripts/34_new_sector.py --sector 109
+    python scripts/34_new_sector.py --merge 98 97 96 --name older      several fetched sectors as one search
 
 Same star choice, download and dip screen as scripts 04-06, but everything goes to folders of its own, because the main list
 (data/catalogs/mdwarf_targets.csv) and the fold table define what the models were trained on and must not change:
@@ -8,9 +9,11 @@ Same star choice, download and dip screen as scripts 04-06, but everything goes 
     data/processed/lc_s109/   the light curves
 A star that is in the fold table is later searched only by the models that never trained on it; a new star by all 15.
 Search:  python scripts/20_search_local.py --catalog-dir data/catalogs_s109 --lc-dir data/processed/lc_s109 --models ... --out ...
+--merge writes data/catalogs_<name>/ and data/processed/lc_<name>/ (hard links, no extra disk space) from sectors that are complete.
 Safe to stop and start again.
 """
 import argparse
+import os
 import shutil
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -46,11 +49,41 @@ def build_targets(sector: int, cat: Path) -> pd.DataFrame:
     return add_flags(out, set(load_toi_table()["tic"]), fetch_ctoi_tics(), fetch_known_planet_tics(), fetch_eb_tics())
 
 
+def merge(sectors, name: str, dirs=sector_dirs) -> pd.DataFrame:
+    """One star list and one light-curve folder for several fetched sectors. A star with a deep dip or a known object in one
+    sector keeps that flag on its own row only, as in the main list (the search report joins the flags per star)."""
+    found = [dirs(s) for s in sectors]
+    for s, (cat, _) in zip(sectors, found):
+        if not (cat / "complete.txt").exists():
+            raise SystemExit(f"sector {s} is not complete yet: run --sector {s} first")
+    cat_out, lc_out = found[0][0].with_name(f"catalogs_{name}"), found[0][1].with_name(f"lc_{name}")
+    cat_out.mkdir(parents=True, exist_ok=True)
+    lc_out.mkdir(parents=True, exist_ok=True)
+    t = pd.concat([pd.read_csv(cat / "mdwarf_targets.csv") for cat, _ in found], ignore_index=True).sort_values(["tic", "sector"])
+    t.to_csv(cat_out / "mdwarf_targets.csv", index=False)
+    for f in (FOLD_CSV_NAME, "exofop_toi.csv"):
+        shutil.copy2(found[0][0] / f, cat_out / f)
+    for _, lcs in found:
+        for p in lcs.glob("TIC*_SPOC.npz"):
+            if not (lc_out / p.name).exists():
+                os.link(p, lc_out / p.name)
+    return t
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("--sector", type=int, required=True)
+    what = ap.add_mutually_exclusive_group(required=True)
+    what.add_argument("--sector", type=int)
+    what.add_argument("--merge", type=int, nargs="+", metavar="SECTOR")
+    ap.add_argument("--name", help="folder name for --merge")
     ap.add_argument("--threads", type=int, default=8)
     a = ap.parse_args(argv)
+    if a.merge:
+        if not a.name:
+            ap.error("--merge needs --name")
+        t = merge(a.merge, a.name)
+        print(f"{t['tic'].nunique()} stars, {len(t)} (star, sector) rows in data/catalogs_{a.name} and data/processed/lc_{a.name}")
+        return
     cat, lcs = sector_dirs(a.sector)
     cat.mkdir(parents=True, exist_ok=True)
     lcs.mkdir(parents=True, exist_ok=True)
@@ -82,6 +115,11 @@ def main(argv=None):
     t["has_deep_dip"] = [snr.get(int(x), 0.0) > DEEP_DIP_SNR for x in t["tic"]]
     t[COLUMNS].to_csv(path, index=False)
     print(f"{len(have)} light curves in {lcs}; {int(t['has_deep_dip'].sum())} with a deep dip (SNR > {DEEP_DIP_SNR:g})")
+    missing = len(jobs) - sum(is_valid_npz(lc_path(x, a.sector, out_dir=lcs)) for x, _ in jobs)
+    if missing == 0:   # written last: --merge only takes complete sectors
+        (cat / "complete.txt").write_text(f"{len(have)} light curves\n")
+    else:
+        print(f"{missing} light curves are still missing: run again")
 
 
 if __name__ == "__main__":
