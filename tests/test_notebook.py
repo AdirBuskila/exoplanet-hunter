@@ -107,10 +107,34 @@ def test_equal_terms_numbers_match_results_file():   # AI-assisted (Claude), 15 
     text = (REPO / "results" / "model_results_2026-11-29.md").read_text(encoding="utf-8")
     part = text[text.index("## Update 15 Dec 2026 (evening)"):text.index("## Update 15 Dec 2026 (night)")]
     cells = {ln.split("|")[1].strip(): [c.strip() for c in ln.split("|")[2:6]] for ln in part.splitlines() if ln.startswith("| ")}
-    for k, r in enumerate(demo.EQUAL_TERMS.itertuples()):       # same order as the table's columns
+    for k, r in enumerate(demo.EQUAL_TERMS.iloc[:4].itertuples()):       # same order as the table's columns
         assert cells["Findable R@1%"][k].startswith(f"{r.findable_recall_at_1pct:.3f}")
         assert cells["Flipped noise windows that pass"][k].startswith(f"{100 * r.flipped_windows_pass:.1f}%")
         assert cells["Flare windows that pass"][k] == f"{100 * r.flare_windows_pass:.2f}%"
+
+
+def test_stronger_baseline_numbers_match_results_file():   # AI-assisted (Claude), 16 Dec (run 17)
+    if not (REPO / "results" / "model_results_2026-11-29.md").exists():
+        pytest.skip("results/ is not shipped here (e.g. the Kaggle health check)")
+    text = (REPO / "results" / "model_results_2026-11-29.md").read_text(encoding="utf-8")
+    part = text[text.index("## Update 16 Dec 2026 (run 17)"):]
+    cells = {}
+    for ln in part.splitlines():
+        if ln.startswith("| "):
+            cells.setdefault(ln.split("|")[1].strip(), [c.strip() for c in ln.split("|")[2:-1]])
+    for k, r in zip((2, 3), demo.EQUAL_TERMS.iloc[4:].itertuples()):      # columns: detector, standard, He, batch norm
+        assert cells["Findable R@1% (test)"][k].startswith(f"{r.findable_recall_at_1pct:.3f}")
+        assert cells["Flipped noise windows that pass"][k].startswith(f"{100 * r.flipped_windows_pass:.1f}%")
+        assert cells["Flare windows that pass"][k].startswith(f"{100 * r.flare_windows_pass:.2f}%")
+    for r in demo.RECOVERY_BY_SNR.itertuples():
+        assert cells[f"SNR {r.snr}"][:3] == [f"{100 * v:.1f}%" for v in (r.transit_unet, r.astronet_best, r.box_search)]
+
+
+def test_recovery_plot_has_the_three_methods():   # AI-assisted (Claude), 16 Dec
+    import matplotlib
+    matplotlib.use("Agg")
+    ax = demo.plot_recovery_by_snr()
+    assert len(ax.lines) == 3 and len(ax.lines[0].get_ydata()) == 7
 
 
 def _notebook():

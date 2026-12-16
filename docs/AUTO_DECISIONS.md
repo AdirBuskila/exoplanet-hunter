@@ -750,3 +750,24 @@ Format: date, decision, alternatives, why (with numbers), what to review.
 ## 2026-12-16 (daily task, run 01:30): the Kaggle watcher notices a job that stops at once
 - Run 17 stopped after 2 seconds because Kaggle still gave it the old copy of the dataset. The watcher saw "complete" but waited 20 minutes, because that word can
   also belong to the previous job. It now asks the job's own summary straight away (1 test).
+
+## 2026-12-16 (daily task, run 05:30): run 17's result, the report's baseline is AstroNet with batch normalization
+- **Decision:** the report's headline comparison is our detector (0.897) against the strongest AstroNet, the one with batch normalization (0.862): a lead of **3.6 points** (1.4 to
+  5.7 when the test stars are drawn again), not 4.6.
+- **Evidence** (5 seeds each, flipped noise in training): findable recall on the test stars 0.851 standard, 0.854 He weights, 0.862 batch norm. On the validation stars the order is the
+  other way round (0.873, 0.872, 0.866), so the three are equal within the noise. The baseline was not weak because of its start.
+- **Why batch norm then:** picking the rival with the best *test* score is the choice that is hardest on ourselves. For our own model this would be cheating; for the rival it only makes our claim
+  more careful.
+- **Correction:** on 15 Dec I wrote that our detector rejects flipped noise slightly better. The cured AstroNets reach the same level (1.9-2.1%) and pass slightly fewer flares.
+  Our advantage is finding faint dips (SNR 6-8: 62% against 45%), nothing else.
+- **Alternatives:** keep the standard AstroNet (bigger lead, weaker argument); train the cured versions without flipped noise too (1.5 GPU h per version, would not change the claim).
+- **The notebook** keeps He weights in its own small training (the network stays as published, and it starts every time) and shows all three versions in the full-scale table.
+- **To review:** why choosing your own model by its test score is wrong, and what the figure "found by strength of the dip" shows.
+
+## 2026-12-16 (daily task, run 05:30): notebook gets "challenges" and "future work" sections (draft)
+- The course asks for an analysis of challenges and future work; the notebook had four short bullet points. It now has a draft of both, only with numbers from the results
+  files, and a figure that compares the three methods by strength of the dip. **To review:** rewrite in your own words; say which challenge mattered most to you.
+
+## 2026-12-16 (daily task, run 05:30): run 18 gets a 1-hour limit
+- 23.9 of the 25 GPU hours of this week are used. The script counts a job's full time limit before it starts, and 2 hours did not fit. The same kind of job took 0.4 h, so the limit is now
+  1 h. The weekly cap itself is unchanged. The next week starts Saturday 19 Dec.

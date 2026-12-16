@@ -142,7 +142,37 @@ EQUAL_TERMS = pd.DataFrame([
          flare_windows_pass=0.0132),
     dict(model="AstroNet-style CNN", flipped_noise_in_training=True, findable_recall_at_1pct=0.851, flipped_windows_pass=0.029,
          flare_windows_pass=0.0143),
+    # run 17 (16 Dec): two cures for AstroNet's vanishing signal; results file, "Update 16 Dec 2026 (run 17)"
+    dict(model="AstroNet, He starting weights", flipped_noise_in_training=True, findable_recall_at_1pct=0.854,
+         flipped_windows_pass=0.019, flare_windows_pass=0.0103),
+    dict(model="AstroNet, batch normalization (strongest baseline)", flipped_noise_in_training=True, findable_recall_at_1pct=0.862,
+         flipped_windows_pass=0.021, flare_windows_pass=0.0108),
 ])
+
+# AI-assisted (Claude), 16 Dec: share of injected transits found at 1% false alarms, by strength of the dip (SNR). Networks: mean of
+# 5 seeds, both trained with flipped noise (runs 11 and 17); box search: results/baseline_mdwarf.json. Same test stars.
+RECOVERY_BY_SNR = pd.DataFrame(dict(
+    snr=["0-4", "4-6", "6-8", "8-10", "10-15", "15-25", "> 25"],
+    box_search=[0.014, 0.007, 0.019, 0.034, 0.108, 0.733, 0.994],
+    astronet_best=[0.014, 0.137, 0.447, 0.681, 0.821, 0.956, 0.997],
+    transit_unet=[0.023, 0.200, 0.620, 0.742, 0.866, 0.970, 0.997]))
+
+
+def plot_recovery_by_snr(ax=None):
+    """Full-scale recovery against the strength of the dip for the three methods."""
+    import matplotlib.pyplot as plt
+    ax = ax or plt.subplots(figsize=(8, 4))[1]
+    x = np.arange(len(RECOVERY_BY_SNR))
+    for col, label, color, marker in (("transit_unet", "TransitUNet (ours)", "#0072B2", "o"),
+                                      ("astronet_best", "AstroNet (strongest version)", "#D55E00", "s"),
+                                      ("box_search", "Box search", "#666666", "^")):
+        ax.plot(x, 100 * RECOVERY_BY_SNR[col], marker=marker, color=color, lw=2, label=label)
+    ax.set_xticks(x, RECOVERY_BY_SNR["snr"])
+    ax.set(xlabel="strength of the dip (signal-to-noise ratio)", ylabel="injected transits found [%]", ylim=(0, 102),
+           title="Found at 1% false alarms (project scale)")
+    ax.grid(axis="y", alpha=0.3)
+    ax.legend(loc="upper left", frameon=False)
+    return ax
 
 
 # ---------------------------------------------------------------- part 2 (AI-assisted (Claude), 15 Dec): search + vetting

@@ -269,3 +269,40 @@ CPU trial (`scripts/31_astronet_start.py`, 457 light curves of sector 108, 23 fi
 | Batch normalization | 1, 2, 2, 1 | 0.61, 0.70, 0.52, 0.57 |
 
 Both cures make the start reliable. Whether they also make the full-scale baseline better is not known yet.
+
+## Update 16 Dec 2026 (run 17): the strongest AstroNet we can train
+
+AI-assisted (Claude): runs, numbers and this summary. Files: `results/kaggle/2026-12-16/outputs/astronet_{he,norm}_inv_s*`; scripts 26 and 27.
+Two cures for AstroNet's vanishing signal, at full scale: He starting weights, and batch normalization after every convolution. Everything else is as in run 11
+(both networks trained with flipped noise, 40 epochs, 5 seeds, test split). Mean (range), p against the detector (Welch, over seeds).
+
+| | Detector | AstroNet, standard start | AstroNet, He weights | AstroNet, batch norm |
+|---|---|---|---|---|
+| Findable R@1% (test) | 0.897 (0.892-0.906) | 0.851 (0.846-0.862), p = 4e-6 | 0.854 (0.844-0.864), p = 8e-6 | 0.862 (0.850-0.882), p = 0.001 |
+| Findable R@1% (validation) | 0.918 | 0.873 | 0.872 | 0.866 |
+| Detector's lead, test stars drawn again (95%) | reference | +2.4 to +7.0 points | +2.4 to +6.8 points | +1.4 to +5.7 points |
+| Findable AUC | 0.977 | 0.970 | 0.962 | 0.968 |
+| Flipped noise windows that pass | 2.1% | 2.9%, p = 0.02 | 1.9% | 2.1%, p = 0.85 |
+| Flare windows that pass | 1.32% | 1.43%, p = 0.35 | 1.03%, p = 0.03 | 1.08%, p = 0.10 |
+
+Share of injected transits found at 1% false alarms, by strength of the dip (mean of 5 seeds; box search from `results/baseline_mdwarf.json`, same test stars, more
+windows per star):
+
+| Strength of the dip | Detector | AstroNet, batch norm | Box search |
+|---|---|---|---|
+| SNR 0-4 | 2.3% | 1.4% | 1.4% |
+| SNR 4-6 | 20.0% | 13.7% | 0.7% |
+| SNR 6-8 | 62.0% | 44.7% | 1.9% |
+| SNR 8-10 | 74.2% | 68.1% | 3.4% |
+| SNR 10-15 | 86.6% | 82.1% | 10.8% |
+| SNR 15-25 | 97.0% | 95.6% | 73.3% |
+| SNR > 25 | 99.7% | 99.7% | 99.4% |
+
+Findings:
+1. **The cures do not clearly make AstroNet find more.** Batch norm is 1.0 point better on the test stars (p = 0.14; -1.2 to +3.6 points over stars) and 0.7 points
+   *worse* on the validation stars. At full scale even the standard start wakes up in time. So our baseline was not weak because of its start.
+2. **The report compares with the batch-norm version anyway**, because it has the highest test score. Choosing the rival by its test score favours the rival,
+   so the lead of **3.6 points (1.4 to 5.7)** is the careful number. Against the standard start it was 4.6.
+3. **Correction to the 15 Dec update:** there our detector looked slightly better at rejecting flipped noise (2.1% vs 2.9%). That advantage is gone: both cured AstroNets reach
+   1.9-2.1%, and they pass slightly fewer flares. Our advantage is finding dips, not rejecting noise.
+4. **The lead sits at faint dips**: SNR 6-8 (81 transits): 62% against 45%. From SNR 15 on, both networks find nearly everything.
