@@ -32,6 +32,21 @@ def sector_dirs(sector: int) -> tuple[Path, Path]:
     return CATALOG_DIR.with_name(f"catalogs_s{sector:03d}"), LC_DIR.with_name(f"lc_s{sector:03d}")
 
 
+def known_lists(folder: Path = CATALOG_DIR) -> tuple[set, set, set]:
+    """Stars with a community candidate, a known planet or an eclipsing binary. The newest dated copy we have is enough here (the
+    candidate table asks ExoFOP again later) and keeps ten sectors from failing when a server is down (16 Dec: ExoFOP 503)."""
+    def newest(pattern, column, fetch, name):
+        files = sorted(folder.glob(pattern))
+        if not files:
+            files = [folder / name]
+            pd.DataFrame({column: sorted(fetch())}).to_csv(files[0], index=False)
+        return set(pd.to_numeric(pd.read_csv(files[-1], low_memory=False)[column], errors="coerce").dropna().astype("int64"))
+    day = pd.Timestamp.now().strftime("%Y-%m-%d")
+    return (newest("exofop_ctoi_*.csv", "TIC ID", fetch_ctoi_tics, "exofop_ctoi_0_stars_only.csv"),
+            newest("planet_tics_*.csv", "tic", fetch_known_planet_tics, f"planet_tics_{day}.csv"),
+            newest("eb_tics_*.csv", "tic", fetch_eb_tics, f"eb_tics_{day}.csv"))
+
+
 def build_targets(sector: int, cat: Path) -> pd.DataFrame:
     """The sector's M dwarfs with the known-object flags. Star values already looked up for the main list are used again."""
     pairs = fetch_sector_targets([sector])
@@ -46,7 +61,7 @@ def build_targets(sector: int, cat: Path) -> pd.DataFrame:
         params = pd.concat([old, fetch_tic_params(todo)], ignore_index=True)
         params.to_csv(cache, index=False)
     out = pairs.merge(select_mdwarfs(params), on="tic", how="inner")
-    return add_flags(out, set(load_toi_table()["tic"]), fetch_ctoi_tics(), fetch_known_planet_tics(), fetch_eb_tics())
+    return add_flags(out, set(load_toi_table()["tic"]), *known_lists())
 
 
 def merge(sectors, name: str, dirs=sector_dirs) -> pd.DataFrame:

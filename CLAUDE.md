@@ -308,8 +308,8 @@ confirmation needs follow-up by other teams.
   SECTOR 109 (new at MAST; S110 not yet): `scripts/34_new_sector.py --sector N` puts a sector in `data/catalogs_sNNN` + `data/processed/lc_sNNN` (the main list
   and folds never change); searched on the CPU (`20_search_local.py --lc-dir --catalog-dir`, 5 min; models in `data/processed/models_cf_inv`), then
   `10_search_report.py --rules 0.5 45 --lc-dir --catalog-dir --md --private`, `15_candidate_table.py --lc-dir --targets`: 0 new candidates of 404 stars.
-  SECTORS 89-98: download started 16 Dec ~02:20, one sector after the other (`results/daily/older_sectors_2026-12-16.log`); it may stop when the run ends.
-  Run `--sector N` again for each until `data/catalogs_sNNN/complete.txt` exists (S98 needs one more quick run for that file), then
+  SECTORS 89-98: download started 16 Dec ~02:20, one sector after the other (`results/daily/older_sectors_2026-12-16_0335.log`; S97 and S98 complete); it may stop when the run ends.
+  Run `--sector N` again for each until `data/catalogs_sNNN/complete.txt` exists, then
   `34_new_sector.py --merge 98 ... 89 --name older`, search on the CPU (~3-4 h, background), report and vet as for S109 with the cut 0.96.
   The dipper check and script 23 look for the 2-minute data only in the main folder; harmless, they also use the full-frame light curves.
 - Prior work to stay clear of: ExoMiner++ (arXiv:2502.09790), ExoMiner++ 2.0 (arXiv:2601.14877),

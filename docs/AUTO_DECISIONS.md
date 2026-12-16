@@ -734,7 +734,7 @@ Format: date, decision, alternatives, why (with numbers), what to review.
   4 Earth radii that crossed their star once or twice, at the 0.96 cut. 2 already known planets or candidates are among the ones it found, so about 2 new ones were possible; we have one
   star that looks good and 4 unclear. At a cut of 0.9: 5.8 expected, 5 known. So a lower cut mainly brings back planets that are already known, plus noise.
 - **Decision 1:** the cut stays at 0.96.
-- **Decision 2:** the way to more candidates is more light curves. I started to download the M dwarfs of sectors 89-98 (the ten sectors before ours; about 2,000-2,500
+- **Decision 2:** the way to more candidates is more light curves. I started to download the M dwarfs of sectors 89-98 (the ten sectors before ours; about 1,600-2,500
   stars each) into folders of their own. The trained models, folds and star list do not change. This widens the sample Adir chose on 25 Nov (99-108); the main
   results of the report stay on 99-108.
 - **Limits:** bigger planets and periods above 200 days are not counted; the known planets are a lucky sample, because TESS often watches a star *because* a planet is

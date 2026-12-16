@@ -28,3 +28,19 @@ def test_merge_joins_complete_sectors_only(tmp_path):
     assert len(t) == 3 and t["tic"].nunique() == 2
     assert len(list((tmp_path / "processed" / "lc_older").glob("*.npz"))) == 3
     assert (tmp_path / "catalogs_older" / FOLD_CSV_NAME).exists()
+
+
+def test_known_lists_use_the_newest_copy_and_survive_a_dead_server(tmp_path, monkeypatch):
+    mod = load_script("34_new_sector.py", "new_sector_lists_under_test")
+
+    def dead():
+        raise RuntimeError("503")
+    monkeypatch.setattr(mod, "fetch_ctoi_tics", dead)
+    monkeypatch.setattr(mod, "fetch_eb_tics", dead)
+    monkeypatch.setattr(mod, "fetch_known_planet_tics", lambda: {7, 8})
+    pd.DataFrame({"TIC ID": [1]}).to_csv(tmp_path / "exofop_ctoi_2026-12-14.csv", index=False)
+    pd.DataFrame({"TIC ID": [2, 3]}).to_csv(tmp_path / "exofop_ctoi_2026-12-15.csv", index=False)
+    pd.DataFrame({"tic": [5]}).to_csv(tmp_path / "eb_tics_2026-12-15.csv", index=False)
+    assert mod.known_lists(tmp_path) == ({2, 3}, {7, 8}, {5})
+    monkeypatch.setattr(mod, "fetch_known_planet_tics", dead)   # second time: from the copy just written
+    assert mod.known_lists(tmp_path)[1] == {7, 8}
