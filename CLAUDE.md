@@ -295,6 +295,23 @@ confirmation needs follow-up by other teams.
   vs 3e-4, 4 seeds each (metrics_Astro_lr*_s*.json): if 3e-4 learns more often, use it for AstroNet in `19_build_notebook.py` and fix the two text cells. Not yet tried on Colab. `second_dip.py` + `scripts/30_second_dip_chance.py`: noise alone gives a star a matching second dip in 17-42% of
   cases (`results/second_dip_chance_2026-12-15.md`), so the kept star's second dip is NOT evidence. Open in vetting: VSX; a pixel test on the control
   matches. Job fingerprints ignore line ends now.
+- 16 Dec 01:30 (daily task): run 16 COLLECTED: a lower learning rate does not help AstroNet (1 of 4 learned with either). Cause: with PyTorch's standard
+  starting weights the signal shrinks to ~1e-5 through the untrained network. New switches `model_kw: {init: he}` / `{norm: true}` (off by default, old
+  checkpoints still load); CPU trial `scripts/31_astronet_start.py`: both cures start every time. The notebook uses He weights.
+  RUN 17 (running since 02:32 local; pushed after a data sync): `astronet_{he,norm}_inv_s0-4` at full scale. When collected: scripts 26 + 27 against
+  `astronet_inv_s0-4` (findable R@1% 0.851) and `unet_detloc_inv_s0-4` (0.897); the BEST AstroNet becomes the report's baseline (update
+  `demo.FULL_SCALE` / `EQUAL_TERMS` and the notebook text). RUN 18 (already in job.yaml) = the public notebook with 4 He seeds, goes out after it.
+  Vetting: VSX check (`vsx.py`, `scripts/32_vsx_check.py`, inside `15_candidate_table.py`; Harvard's VizieR mirror works): only an eclipsing type on our own star
+  rejects; 0 of 52 planet stars, 5 of 27 EBs; search 2's list unchanged (14 dips, 13 stars).
+  EXPECTED YIELD (`yields.py`, `scripts/33_expected_yield.py`, `results/expected_yield_2026-12-16.md`): search 2 should find ~3.9 planets (<= 4 R_earth) with one
+  or two transits at the 0.96 cut, 2 of the found ones are already known; at 0.9: 5.8 expected, 5 known. So don't lower the cut; more light curves help.
+  SECTOR 109 (new at MAST; S110 not yet): `scripts/34_new_sector.py --sector N` puts a sector in `data/catalogs_sNNN` + `data/processed/lc_sNNN` (the main list
+  and folds never change); searched on the CPU (`20_search_local.py --lc-dir --catalog-dir`, 5 min; models in `data/processed/models_cf_inv`), then
+  `10_search_report.py --rules 0.5 45 --lc-dir --catalog-dir --md --private`, `15_candidate_table.py --lc-dir --targets`: 0 new candidates of 404 stars.
+  SECTORS 89-98: download started 16 Dec ~02:20, one sector after the other (`results/daily/older_sectors_2026-12-16.log`); it may stop when the run ends.
+  Run `--sector N` again for each until `data/catalogs_sNNN/complete.txt` exists (S98 needs one more quick run for that file), then
+  `34_new_sector.py --merge 98 ... 89 --name older`, search on the CPU (~3-4 h, background), report and vet as for S109 with the cut 0.96.
+  The dipper check and script 23 look for the 2-minute data only in the main folder; harmless, they also use the full-frame light curves.
 - Prior work to stay clear of: ExoMiner++ (arXiv:2502.09790), ExoMiner++ 2.0 (arXiv:2601.14877),
   Salinas et al. transformer without phase folding (arXiv:2502.07542), Planet Hunters TESS
   (arXiv:2011.13944). Our niche must be narrower: a stellar population and/or the newest sectors.

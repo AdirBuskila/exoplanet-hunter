@@ -137,8 +137,13 @@ rate, mixed precision, an SNR curriculum (early epochs only see strong transits,
 synthetic flares and star spots as negatives, time reversal, and the checkpoint with the best validation
 recall at 1% false alarms on findable transits. Here: 40 short epochs (8,000 windows each) on ~400 training light curves
 (the project: 30-40 epochs of 60,000 windows on ~10,000). On a free T4 GPU the whole notebook takes about 10 minutes. On a CPU, lower
-`EPOCHS` and `EPOCH_WINDOWS`. With so little data the AstroNet CNN sometimes never starts to learn: its loss stays at 0.693, a coin toss.
-We saw both outcomes with the same seed, because GPU arithmetic is not exactly repeatable. At full scale all 5 trainings learned."""),
+`EPOCHS` and `EPOCH_WINDOWS`.
+
+**A lesson about starting weights.** With PyTorch's standard starting weights the AstroNet CNN often never started to learn here: its loss
+stayed at 0.693, a coin toss. The reason: in the untrained network the difference between two windows shrinks at every layer, to about
+0.00001 at the output, so all windows look the same to it. *He starting weights* (`init="he"`) keep the signal at its size through ReLU
+layers, and the same network then learned in 4 of 4 trials. The full-scale table below still shows the standard start, which did learn in all
+5 trainings there, thanks to many more training steps."""),
     (CODE, """from transit_hunter.train import run
 
 EPOCHS, EPOCH_WINDOWS = 40, 8000
@@ -148,15 +153,14 @@ empty_catalogs = DEMO / "catalogs"; empty_catalogs.mkdir(parents=True, exist_ok=
 metrics = {}
 for name, conf in {
     "TransitUNet (detach_locator)": dict(model="unet", model_kw=dict(detach_locator=True), **common),
-    "AstroNet CNN": dict(model="astronet", amp=False, **common),   # AstroNet diverges in fp16
+    "AstroNet CNN": dict(model="astronet", model_kw=dict(init="he"), amp=False, **common),   # AstroNet diverges in fp16
 }.items():
     print("===", name)
     metrics[name] = run(conf, lc_dir=LC, catalog_dir=empty_catalogs, out_dir=DEMO / "runs" / name.split()[0])"""),
     (MD, """## 7. Results: demo next to full scale
 The demo numbers come from ~600 stars and one training per network (only
 ~150 empty test windows, so "recall at 1% false alarms" rests on 1-2 windows): they are noisy and lower than the
-full-scale ones. TransitUNet should beat the box search clearly; AstroNet does so only when its training
-starts to learn (see above). The gap between the two networks is not reliable here; at full scale AstroNet finds 87% of the findable transits, about 4 points behind TransitUNet. The fair comparison is the full-scale table: the project's test split
+full-scale ones. Both networks should beat the box search clearly. The gap between the two networks is not reliable here; at full scale AstroNet finds 87% of the findable transits, about 4 points behind TransitUNet. The fair comparison is the full-scale table: the project's test split
 (1,376 clean M dwarfs, 5 seeds per network)."""),
     (CODE, """rows += [demo.metrics_row(k, v) for k, v in metrics.items()]
 print("Demo (this notebook):")

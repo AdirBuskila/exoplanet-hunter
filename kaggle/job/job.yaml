@@ -79,16 +79,13 @@
 #   he:   He starting weights;   norm: batch normalization after every convolution.
 # The report must compare against the BEST baseline, so if one of them is better, it becomes the baseline, also if our lead shrinks.
 # About 0.28 h each on a T4: ~3 GPU h. Needs a data sync (model.py: AstroNetCNN init / norm).
-job: train
-time_limit_h: 4
-runs:
-  - {name: astronet_he_inv_s0, model: astronet, model_kw: {init: he}, loss: {seg_weight: 0.0, lambda_phys: 0.0}, pipeline: {p_neg_invert: 0.25}, amp: false, epochs: 40, time_budget_h: 0.6, seed: 0}
-  - {name: astronet_norm_inv_s0, model: astronet, model_kw: {norm: true}, loss: {seg_weight: 0.0, lambda_phys: 0.0}, pipeline: {p_neg_invert: 0.25}, amp: false, epochs: 40, time_budget_h: 0.6, seed: 0}
-  - {name: astronet_he_inv_s1, model: astronet, model_kw: {init: he}, loss: {seg_weight: 0.0, lambda_phys: 0.0}, pipeline: {p_neg_invert: 0.25}, amp: false, epochs: 40, time_budget_h: 0.6, seed: 1}
-  - {name: astronet_norm_inv_s1, model: astronet, model_kw: {norm: true}, loss: {seg_weight: 0.0, lambda_phys: 0.0}, pipeline: {p_neg_invert: 0.25}, amp: false, epochs: 40, time_budget_h: 0.6, seed: 1}
-  - {name: astronet_he_inv_s2, model: astronet, model_kw: {init: he}, loss: {seg_weight: 0.0, lambda_phys: 0.0}, pipeline: {p_neg_invert: 0.25}, amp: false, epochs: 40, time_budget_h: 0.6, seed: 2}
-  - {name: astronet_norm_inv_s2, model: astronet, model_kw: {norm: true}, loss: {seg_weight: 0.0, lambda_phys: 0.0}, pipeline: {p_neg_invert: 0.25}, amp: false, epochs: 40, time_budget_h: 0.6, seed: 2}
-  - {name: astronet_he_inv_s3, model: astronet, model_kw: {init: he}, loss: {seg_weight: 0.0, lambda_phys: 0.0}, pipeline: {p_neg_invert: 0.25}, amp: false, epochs: 40, time_budget_h: 0.6, seed: 3}
-  - {name: astronet_norm_inv_s3, model: astronet, model_kw: {norm: true}, loss: {seg_weight: 0.0, lambda_phys: 0.0}, pipeline: {p_neg_invert: 0.25}, amp: false, epochs: 40, time_budget_h: 0.6, seed: 3}
-  - {name: astronet_he_inv_s4, model: astronet, model_kw: {init: he}, loss: {seg_weight: 0.0, lambda_phys: 0.0}, pipeline: {p_neg_invert: 0.25}, amp: false, epochs: 40, time_budget_h: 0.6, seed: 4}
-  - {name: astronet_norm_inv_s4, model: astronet, model_kw: {norm: true}, loss: {seg_weight: 0.0, lambda_phys: 0.0}, pipeline: {p_neg_invert: 0.25}, amp: false, epochs: 40, time_budget_h: 0.6, seed: 4}
+# 16 Dec 02:02: run 17 stopped after 2 s on Kaggle's old copy of the dataset; the watcher pushed it again, running since 02:32.
+#
+# Run 18 (written 16 Dec 03:05 while run 17 trains; pushed by the first run after run 17 is collected): the public course notebook again, now with
+# He starting weights for AstroNet (4 of 4 small trainings learned on the CPU; with the standard start 3 of 4 there, 1 of 4 in run 16 on the GPU).
+# AstroNet is trained with seeds 0-3 here; "learned" = findable recall at 1% false alarms above 0.3. Expected ~0.3 GPU h. No data sync needed.
+job: notebook
+time_limit_h: 2
+repo: https://github.com/AdirBuskila/exoplanet-hunter
+replace:
+  '"AstroNet CNN": dict(model="astronet", model_kw=dict(init="he"), amp=False, **common),': '**{f"Astro_he_s{s}": dict(common, model="astronet", model_kw=dict(init="he"), amp=False, seed=s) for s in range(4)},'
