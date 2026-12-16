@@ -7,6 +7,7 @@ __pycache__/
 data/raw/
 data/processed/
 data/catalogs/
+data/catalogs_s*/
 # model checkpoints
 *.pt
 *.pth

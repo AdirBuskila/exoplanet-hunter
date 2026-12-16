@@ -269,6 +269,26 @@ def test_wait_stops_when_the_summary_says_finished_despite_queued_status(monkeyp
     assert rows[0]["hours"] < 0.1
 
 
+def test_job_that_stops_within_seconds_is_noticed_at_once(monkeypatch, tmp_path):
+    # AI-assisted (Claude), 16 Dec: never seen queued or running, Kaggle says "complete" from the first look
+    import types
+    mod, rows = _load_kaggle_run(monkeypatch, tmp_path)
+    monkeypatch.setattr(mod, "SUMMARY_CHECK_EVERY", 1000)
+    summ = {"job": "train", "started": "2026-12-16 00:01:53 UTC", "finished": "2026-12-16 00:01:55 UTC", "error": "stale dataset"}
+    old = {**summ, "started": "2026-12-15 20:20:00 UTC", "finished": "2026-12-15 20:39:00 UTC"}
+    api = _StuckQueueApi(old)
+
+    def status(kernel):      # the first three looks still show the previous run and its summary
+        api.status_calls += 1
+        if api.status_calls == 4:
+            api.summary = summ
+        assert api.status_calls < 10, "kept polling a finished job"
+        return types.SimpleNamespace(status="complete")
+    api.kernels_status = status
+    got, summary = mod.wait_and_collect(api, "u/k", 4.0, "fp", datetime(2026, 12, 16, 0, 1, 37, tzinfo=UTC))
+    assert api.status_calls == 4 and summary == summ and got == "job_error"
+
+
 def test_wait_for_dataset_ready(monkeypatch, tmp_path):
     mod, _ = _load_kaggle_run(monkeypatch, tmp_path)
     answers = iter(["pending", "pending", "ready"])
