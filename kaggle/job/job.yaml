@@ -81,11 +81,14 @@
 # About 0.28 h each on a T4: ~3 GPU h. Needs a data sync (model.py: AstroNetCNN init / norm).
 # 16 Dec 02:02: run 17 stopped after 2 s on Kaggle's old copy of the dataset; the watcher pushed it again, running since 02:32.
 #
+# Run 17 finished 16 Dec 05:35 (3.1 GPU h): AstroNet findable recall 0.854 (he) and 0.862 (norm) against 0.851; details in the results file.
+#
 # Run 18 (written 16 Dec 03:05 while run 17 trains; pushed by the first run after run 17 is collected): the public course notebook again, now with
 # He starting weights for AstroNet (4 of 4 small trainings learned on the CPU; with the standard start 3 of 4 there, 1 of 4 in run 16 on the GPU).
 # AstroNet is trained with seeds 0-3 here; "learned" = findable recall at 1% false alarms above 0.3. Expected ~0.3 GPU h. No data sync needed.
+# 16 Dec 06:30: time limit 2 h -> 1 h (the same kind of job took 0.4 h): with 23.9 h used, 2 h more could pass the 25 h weekly budget, 1 h cannot.
 job: notebook
-time_limit_h: 2
+time_limit_h: 1
 repo: https://github.com/AdirBuskila/exoplanet-hunter
 replace:
   '"AstroNet CNN": dict(model="astronet", model_kw=dict(init="he"), amp=False, **common),': '**{f"Astro_he_s{s}": dict(common, model="astronet", model_kw=dict(init="he"), amp=False, seed=s) for s in range(4)},'

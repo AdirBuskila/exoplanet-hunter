@@ -8,6 +8,7 @@ Usage (CPU, about a minute per model):
     python scripts/27_star_bootstrap.py --group "detloc=results/kaggle/2026-12-02/outputs/unet_detloc_s*" \
         --group "no transformer=results/kaggle/2026-12-15/outputs/unet_detloc_notrans_s*" --cache <scores.npz>
 The first group is the reference. Prints Markdown.
+--reuse <older cache>: groups with the same name and number of models are read from it instead of scored again (16 Dec).
 """
 import argparse
 import glob
@@ -84,17 +85,34 @@ def score_models(groups: dict, log=print):
     return res, p["y"], p["snr"], tic
 
 
+# AI-assisted (Claude), 16 Dec
+def split_reuse(groups: dict, old) -> tuple[dict, dict]:
+    """(scores found in an older cache, groups that still have to be scored)."""
+    have = {n: old[f"scores_{n}"] for n, runs in groups.items()
+            if f"scores_{n}" in old and len(old[f"scores_{n}"]) == len(runs)}
+    return have, {n: r for n, r in groups.items() if n not in have}
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--group", action="append", required=True, help="name=glob of run folders; the first is the reference")
     ap.add_argument("--n-boot", type=int, default=2000)
     ap.add_argument("--cache", required=True, help="npz file for the window scores (git-ignored place)")
+    ap.add_argument("--reuse", help="cache of an earlier comparison on the same test split")
     a = ap.parse_args(argv)
     groups = {g.split("=", 1)[0]: sorted(r for r in glob.glob(g.split("=", 1)[1]) if (Path(r) / "model.pt").exists())
               for g in a.group}
     if not all(groups.values()):
         raise SystemExit("a group has no models")
-    scores, y, snr, tic = score_models(groups)
+    old = dict(np.load(a.reuse)) if a.reuse else {}
+    have, todo = split_reuse(groups, old)
+    if todo:
+        new, y, snr, tic = score_models(todo)
+        if have and not (np.array_equal(y, old["y"]) and np.array_equal(tic, old["tic"])):
+            raise SystemExit("the older cache was made on another test split")
+    else:
+        new, y, snr, tic = {}, old["y"], old["snr"], old["tic"]
+    scores = {n: have[n] if n in have else new[n] for n in groups}
     np.savez_compressed(a.cache, y=y, snr=snr, tic=tic, **{f"scores_{k}": v for k, v in scores.items()})
     table = star_bootstrap(scores, y, snr, tic, a.n_boot)
     print(f"\n{len(np.unique(tic))} test stars, {int(((y > 0.5) & (snr >= FINDABLE_SNR)).sum())} findable transits, "

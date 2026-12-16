@@ -41,3 +41,10 @@ def test_bootstrap_sees_a_real_difference_and_not_a_missing_one():
     t = sb.star_bootstrap(dict(ref=good, same=same, worse=worse), y, np.full(n, 10.0), np.arange(n) // 6, n_boot=200)
     assert t["same"][2] < 0 < t["same"][3]
     assert t["worse"][3] < 0
+
+
+def test_reuse_takes_only_groups_with_the_same_number_of_models():
+    mod = load_script("27_star_bootstrap.py")
+    old = {"scores_a": np.zeros((2, 4)), "scores_b": np.zeros((3, 4))}
+    have, todo = mod.split_reuse({"a": ["r0", "r1"], "b": ["r0", "r1"], "c": ["r0"]}, old)
+    assert list(have) == ["a"] and list(todo) == ["b", "c"]

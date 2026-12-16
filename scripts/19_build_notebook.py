@@ -142,8 +142,8 @@ recall at 1% false alarms on findable transits. Here: 40 short epochs (8,000 win
 **A lesson about starting weights.** With PyTorch's standard starting weights the AstroNet CNN often never started to learn here: its loss
 stayed at 0.693, a coin toss. The reason: in the untrained network the difference between two windows shrinks at every layer, to about
 0.00001 at the output, so all windows look the same to it. *He starting weights* (`init="he"`) keep the signal at its size through ReLU
-layers, and the same network then learned in 4 of 4 trials. The full-scale table below still shows the standard start, which did learn in all
-5 trainings there, thanks to many more training steps."""),
+layers, and the same network then learned in 4 of 4 trials. At full scale the standard start learned in all 5 trainings, thanks to many more
+training steps; the fair comparison below shows AstroNet with and without this cure."""),
     (CODE, """from transit_hunter.train import run
 
 EPOCHS, EPOCH_WINDOWS = 40, 8000
@@ -182,14 +182,19 @@ includes zero means: not proven.
     (CODE, """display(demo.ABLATIONS)"""),
     (MD, """### A fair comparison with the baseline
 The networks that search the real data were also trained on noise turned upside down (next section explains why). To compare
-fairly, the baseline got the same training data. Full scale, 5 seeds per row; `flipped_windows_pass` and
+fairly, the baseline got the same training data. We also tried to make the baseline as strong as we could: He starting weights, and
+batch normalization (rescaling the signal after every layer). Full scale, 5 seeds per row; `flipped_windows_pass` and
 `flare_windows_pass` are false alarms, so lower is better.
 
-- On equal terms TransitUNet finds 4.6 points more clear dips than the AstroNet-style CNN (2.5 to 7.1 points when the test stars
-  are drawn again).
+- On equal terms TransitUNet finds 3.6 points more clear dips than the strongest AstroNet (1.4 to 5.7 points when the test stars are drawn
+  again). The three AstroNet versions are too close to rank; we compare with the one that did best on the test stars, which is the
+  choice that favours the baseline.
+- The lead comes from faint dips (figure): between SNR 6 and 8 TransitUNet finds 62%, AstroNet 45%, the box search 2%.
+- TransitUNet has **no** advantage in false alarms: the improved AstroNets pass about as many flipped windows and slightly fewer flares.
 - The big drop in upside-down false alarms comes from the **training data**, not from our network: the baseline gains as well.
-- It has a price: both networks then react a little more to flares."""),
-    (CODE, """display(demo.EQUAL_TERMS)"""),
+  It has a price: more flares pass than before."""),
+    (CODE, """display(demo.EQUAL_TERMS)
+demo.plot_recovery_by_snr(); plt.tight_layout(); plt.show()"""),
     (MD, """## 8. Searching whole light curves
 Windows are for training; the real job is to search a whole light curve. The trained network slides over it in
 overlapping windows, its per-step transit probabilities are averaged where windows overlap, and every run of steps
@@ -262,11 +267,29 @@ real.drop(columns="lc").head(10).round(3)      # events on the real light curves
 project's own list uses 15 networks, 17,284 light curves and all the checks, and stays private until every dip has
 been looked at.
 
-## 11. Limits and next steps
+## 11. Challenges, and what we did about them
+- **Noise that looks like a planet.** In the first full search the networks raised 3,230 strong alarms on upside-down light curves and
+  174 on the real ones (clean stars, score 0.9 or more). They had never seen such noise. Training again with flipped noise labelled
+  "no transit" cut the 3,230 to 314 and cost about 1 point of recall.
+- **A loss that hurt.** The physics head lowered detection from 91% to 87% when it was trained together with the rest. Stopping its
+  gradient before the per-step output gave the detection back and kept the planet's size and duration.
+- **A baseline that did not start.** AstroNet's signal vanished in the untrained network (section 6). A weak baseline would have made our
+  network look better than it is, so we repaired it first.
+- **Dips that fool the eye.** Two of the best-looking candidates came from stars that dim irregularly in other sectors. And a
+  second dip of the same depth proves little: noise alone gave one to 17-42% of control stars.
+- **Few planets to find.** From how common planets are around small stars we expect that the search finds about 4 planets with one or two transits, and 2 of
+  those it found were already known. More upside-down dips than real ones (92 against 40) pass the light-curve checks, so the
+  list as a whole is not a detection: each candidate needs its own evidence.
+
+## 12. Limits and future work
 - The 2-day detrending does not remove the spots of stars that rotate in about a day.
+- Planets with periods under 3 days are mostly missed: their transits are too short for this search. Other pipelines cover them.
 - Flipped light curves are a strict noise test: real light curves have more upward bumps (flare leftovers) than dips.
 - One dip gives a poor period: follow-up observations must confirm any candidate.
-- Next: see `docs/` and `results/` in the repository for the full-scale search, its vetting and its measurements."""),
+- Next: search more sectors (each adds stars, so adds chances); give the network the pixel images as a second input, because they
+  show when a dip comes from another star; train on real instrument glitches instead of synthetic flares, which showed no benefit.
+
+See `docs/` and `results/` in the repository for the full-scale search, its vetting and its measurements."""),
 ]
 
 
