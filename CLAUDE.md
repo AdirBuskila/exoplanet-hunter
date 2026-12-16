@@ -332,9 +332,9 @@ confirmation needs follow-up by other teams.
   SECTORS 89-98 VETTED: cut 0.97 by Adir's 0.01 rule (0.96 gives 0.014 flipped events per light curve), 153 dips -> 8 pass -> by eye 7 reject, 1 unclear, 0 keep
   (private `results/candidates/search_2026-12-16_older/`, `by_eye_2026-12-16.csv`; counts `results/candidates_search_2026-12-16_older_2026-12-16.md`). One of the 8 is a listed single-transit CTOI that is
   really an eclipsing binary (P = 138.2 d): Adir decides about telling ExoFOP. Weak pairs on both searches: dropped.
-  STILL TO DO for S89-98: the injected pass of `20_search_local.py` was running (started 09:13, ~1.8 h; same restart command as above if `injected/` stays empty). Then
-  `10_search_report.py --outputs results/kaggle/2026-12-16/local_search_older --date 2026-12-16 --rules 0.5 45 --lc-dir data/processed/lc_older --catalog-dir data/catalogs_older --md
-  results/search_2026-12-16_older.md --private results/candidates/search_2026-12-16_older --plots 0` and `33_expected_yield.py` (cuts 0.97 0.9).
+  S89-98 REPORT DONE (16 Dec ~11:30, `results/search_2026-12-16_older.md`, `results/expected_yield_2026-12-16_older.md`; event list identical to the vetted one): flipped events at 0.97 = 133 in
+  14,811 light curves (0.009); injected planets with SNR 7-10 become events in 89-90% (any score >= 0.1). Expected planets with 1-2 transits at 0.97: 6.6 (5.8-7.5); 3 already known ones are found. Cut
+  kept at 0.97: at 0.9 there are 565 real against 551 flipped events. Nothing is left to do for S89-98. Both searches together: ~10.5 expected (2,287 shared stars counted twice), 5 known + 1 good + 5 unclear.
   `docs/VIDEO_SCRIPT_DRAFT.md` = draft for Adir. Always look at a star in ALL its sectors (2-minute data of both searches + full-frame) before believing a dip.
 - Prior work to stay clear of: ExoMiner++ (arXiv:2502.09790), ExoMiner++ 2.0 (arXiv:2601.14877),
   Salinas et al. transformer without phase folding (arXiv:2502.07542), Planet Hunters TESS

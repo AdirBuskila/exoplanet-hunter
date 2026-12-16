@@ -820,3 +820,14 @@ Format: date, decision, alternatives, why (with numbers), what to review.
 ## 2026-12-16 (daily task, run 09:30): first draft of the video script
 - `docs/VIDEO_SCRIPT_DRAFT.md`: eight parts, about 9 minutes of text plus the parts only Adir can say, with the source file of every number. In simple English; the deck's speaker notes are in Hebrew, so
   the language is open. **To review:** rewrite it in your own words; choose the language.
+
+## 2026-12-16 (11:30): sectors 89-98, the score cut stays 0.97
+- **Decision:** keep the cut at 0.97 and don't look at weaker dips of this search.
+- **Alternatives:** lower it to 0.9, where 11.8 instead of 6.6 planets with one or two transits are expected.
+- **Why:** at 0.9 there are 565 events in the real light curves and 551 in the flipped ones, so almost everything added is noise; at 0.97 it is 133 flipped events in 14,811 light curves (0.009, inside
+  Adir's 0.01 rule). Numbers: `results/search_2026-12-16_older.md`, `results/expected_yield_2026-12-16_older.md`.
+- **Is the yield plausible?** 6.6 expected, 3 known ones found plus 1 unclear star. If 6.6 is right, 3 or fewer happens by chance in 11% of cases, 4 or fewer in 21%. So the search may find a bit less than
+  calculated, but this is no proof. Likely reasons the estimate is too high: the pixel, background and catalogue checks are not in it, and the pass rate of the checks below SNR 7 was not measured.
+- **Checked:** the noise is 2.75 times lower than in the main search (5.8 against 16 parts per thousand). Real: these stars are brighter (median Tmag 13.3 against 14.2), and the 2,287 stars in both have the
+  same noise (median ratio 0.96).
+- **To review:** why more expected planets does not mean a lower cut is better.
