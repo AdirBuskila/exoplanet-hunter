@@ -36,7 +36,7 @@ from transit_hunter.candidates import (CANDIDATE_TIERS, CAUTIONS, CENTROID_FLAG,
 from transit_hunter.config import LC_DIR, RESULTS_DIR, PipelineConfig
 from transit_hunter.exofop import add_nearby_flag, crossmatch, fetch_tables, load_ephemerides
 from transit_hunter.neighbours import fetch_neighbours
-from transit_hunter.targets import load_targets
+from transit_hunter.targets import TARGETS_CSV, load_targets
 from transit_hunter.vsx import lookup, star_verdicts
 
 HERE = Path(__file__).resolve().parent
@@ -145,6 +145,8 @@ def main(argv=None):
     ap.add_argument("--min-score", type=float, default=0.9)
     ap.add_argument("--date", default=pd.Timestamp.now().strftime("%Y-%m-%d"))
     ap.add_argument("--lc-dir", type=Path, default=LC_DIR)
+    ap.add_argument("--targets", type=Path, default=TARGETS_CSV, help="star list; data/catalogs_s109/mdwarf_targets.csv "
+                    "for a sector of its own (16 Dec)")
     ap.add_argument("--max-nan-frac", type=float, default=0.25)   # the cross-fit models' search setting
     ap.add_argument("--no-flipped", action="store_true", help="skip vetting the flipped-run events")
     ap.add_argument("--centroid", action="store_true", help="run the centroid test (pixel data, ~45 MB download "
@@ -159,7 +161,7 @@ def main(argv=None):
     ev = all_ev = pd.read_csv(args.events)
     ev = ev[ev["score"] >= args.min_score].reset_index(drop=True)
     print(f"{len(ev)} events with score >= {args.min_score:g}; light-curve checks ...", flush=True)
-    out = vet.vet_events(ev, vet.star_table(load_targets()), PipelineConfig(max_nan_frac=args.max_nan_frac),
+    out = vet.vet_events(ev, vet.star_table(load_targets(args.targets)), PipelineConfig(max_nan_frac=args.max_nan_frac),
                          args.lc_dir)
     out = add_burst_flag(out, all_ev)   # AI-assisted (Claude), 15 Dec: many stars dipping at once = spacecraft
     out.to_csv(folder / "vetted.csv", index=False)
@@ -181,7 +183,7 @@ def main(argv=None):
     out = add_vsx(out, star_verdicts(lookup(out["tic"].unique(), _script("32_vsx_check.py").CACHE)))
 
     table = add_tiers(out)
-    if args.centroid:   # AI-assisted (Claude), 14 Dec: the pixel test, only on what passed everything else
+    if args.centroid and table["tier"].isin(CANDIDATE_TIERS).any():   # AI-assisted (Claude), 14 Dec: pixel test on what passed the rest
         cen = _script("17_centroid_check.py")
         tiers = add_tiers(out.assign(_row=out.index))
         rows = tiers.loc[tiers["tier"].isin(CANDIDATE_TIERS), "_row"].to_numpy()
@@ -192,7 +194,7 @@ def main(argv=None):
         table = add_tiers(out)
         # AI-assisted (Claude), 15 Dec: name the Gaia stars that fit the place of the missing light
         src = _script("22_source_star.py")
-        tmag = load_targets().drop_duplicates("tic").set_index("tic")["tmag"].to_dict()
+        tmag = load_targets(args.targets).drop_duplicates("tic").set_index("tic")["tmag"].to_dict()
         found, lists = src.run(table[table["tier"].isin(CANDIDATE_TIERS)], tmag)
         if len(found):
             (folder / "source").mkdir(exist_ok=True)
@@ -217,7 +219,7 @@ def main(argv=None):
         n_flip = len(inv)
         if not args.no_flipped:
             print(f"light-curve checks on {n_flip} flipped events ...", flush=True)
-            flipped = vet.vet_events(inv, vet.star_table(load_targets()),
+            flipped = vet.vet_events(inv, vet.star_table(load_targets(args.targets)),
                                      PipelineConfig(max_nan_frac=args.max_nan_frac), args.lc_dir, flipped=True)
             if "t_mid" in flipped:
                 flipped = add_burst_flag(flipped, all_inv)   # 15 Dec: against the flipped run's own events

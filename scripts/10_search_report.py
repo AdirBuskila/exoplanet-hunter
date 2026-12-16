@@ -183,6 +183,8 @@ def main(argv=None):
     ap.add_argument("--private", help="private folder (default results/candidates/search_<date>)")
     ap.add_argument("--runs", help="glob of the cf_* run folders (for the cross-validated metrics)")
     ap.add_argument("--plots", type=int, default=200)
+    ap.add_argument("--rules", type=float, nargs=2, metavar=("STEP_THR", "MIN_DUR_MIN"),   # AI-assisted (Claude), 16 Dec
+                    help="use these event rules (a small new sector uses the ones chosen on the big search)")
     ap.add_argument("--no-tune", action="store_true", help="use the starting event rules")
     args = ap.parse_args(argv)
 
@@ -206,11 +208,13 @@ def main(argv=None):
     var = {v: Variant(v, outputs / v, base, cfg, settings["seed"], stars)
            for v in ("real", "inverted", "injected") if (outputs / v).exists()}
 
-    tune = tuning_mask(lcs, folds)
+    tune = np.zeros(len(lcs), bool) if args.rules else tuning_mask(lcs, folds)   # given rules: nothing is tuned here
     tune_ids, report_ids = set(lcs.loc[tune, "lc_id"]), set(lcs.loc[~tune, "lc_id"])
     inj = var["injected"].injections.merge(lcs[["lc_id", "group"]], on="lc_id")
     rules, grid = EventRules(), None
-    if not args.no_tune:
+    if args.rules:
+        rules = EventRules(step_thr=args.rules[0], min_dur_min=args.rules[1])
+    elif not args.no_tune:
         inj_t = inj[inj["lc_id"].isin(tune_ids) & (inj["snr"] >= FINDABLE_SNR)]
         n_tune = max(len(tune_ids), 1)
 
