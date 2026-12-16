@@ -20,7 +20,7 @@ Main number: how many clear transits (signal-to-noise ratio of at least 7) are f
 | AstroNet-style CNN (strongest of 3 versions) | 86.2% | 83.3% | 28% |
 | Box search (classical) | 11% at signal-to-noise 10-15 | 36.4% | 45% |
 
-- The lead over AstroNet is 3.6 points (95% range 1.4 to 5.7) on artificial transits. On real transits found by other teams, mostly around Sun-like stars, there is
+- The lead over AstroNet is 3.6 points (95% range 1.4 to 5.7) on artificial transits (2.2 points, 0.2 to 4.6, when 5 trainings of each vote together). On real transits found by other teams, mostly around Sun-like stars, there is
   **no measurable lead**. Details: [`model_results`](results/model_results_2026-11-29.md), [`known_single_transits`](results/known_single_transits_2026-12-16.md).
 - The search of 17,284 light curves (sectors 99-108) ends with 10 stars that pass all automatic checks; by eye, 1 is promising and 4 are unclear. About 4 planets were
   expected, 2 already known ones were found. Candidates are not discoveries; no names are published here. Sectors 89-98 (14,811 light curves) gave no promising new candidate.

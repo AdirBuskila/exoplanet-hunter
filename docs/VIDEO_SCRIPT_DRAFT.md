@@ -2,7 +2,7 @@ DRAFT by Claude (AI), 16 Dec 2026, for Adir to check, correct and rewrite in his
 
 # Video script: One dip, no repeat
 
-Course: the video must be 10-15 minutes. This draft has about 1,250 words to speak, about 9 minutes at a calm pace; your own parts bring it to 10-12. Every number comes from the
+Course: the video must be 10-15 minutes. This draft has about 1,300 words to speak, about 9 minutes at a calm pace; your own parts bring it to 10-12. Every number comes from the
 file named under "Source": open it before you say the number. `[ADIR: ...]` marks what only you can say.
 
 | # | Part | Minutes | On screen |
@@ -48,7 +48,7 @@ compare with, so the network has to compare it with the rest of the star's light
 There are three outputs: is there a transit in this window, at which points, and a physics head. The physics head estimates the planet's size and the
 length of the dip, and draws the dip again with a transit formula that gradients can flow through.
 
-[ADIR: explain in your own words why a U-Net, why attention, and what "gradients can flow through" means. The lecturer may ask exactly this.]
+[ADIR: explain in your own words why a U-Net, why attention, and what "gradients can flow through" means. This is the part where the video must show that you understand the network.]
 
 Source: `src/transit_hunter/model.py`, `docs/superpowers/specs/2026-11-29-model-architecture-design.md`.
 
@@ -60,7 +60,7 @@ There are two baselines. The first is a box search, the classical method. The se
 training data as my network, and I tried three versions of it, to be sure that it was not weak by accident.
 
 TransitUNet finds 89.7 percent. The best AstroNet finds 86.2 percent. The difference is 3.6 points, with a 95 percent range of 1.4 to 5.7.
-So the lead is real, but small. The figure shows where it comes from: for faint dips, between 6 and 8, my network finds 62 percent, AstroNet 45, and the
+So the lead is real, but small. If five trainings of each network vote together, AstroNet gains and mine does not: the lead is then 2.2 points. The figure shows where it comes from: for faint dips, between 6 and 8, my network finds 62 percent, AstroNet 45, and the
 box search 2. For strong dips the two networks do about the same. In false alarms my network has no advantage.
 
 Those transits are artificial. So I also tested real ones: 272 clear single transits that other teams had already found, mostly around stars like the Sun. Here my
@@ -72,7 +72,8 @@ I also removed parts of the network and trained again. Without the transformer i
 exactly. A bigger network without the transformer does not repair that. The loss for drawing the dip again, and the artificial flares, gave no
 benefit that I could measure.
 
-Source: `results/model_results_2026-11-29.md`, `results/known_single_transits_2026-12-16.md`, `results/two_scales_2026-12-16.md`, notebook section 7.
+Source: `results/model_results_2026-11-29.md`, `results/known_single_transits_2026-12-16.md`, `results/two_scales_2026-12-16.md`,
+`results/calibration_2026-12-16.md`, notebook section 7.
 
 ## 6. What went wrong
 **The physics head made detection worse.** Trained together, detection fell from about 91 to 87 percent. The reason was the path of its gradients into the
@@ -101,7 +102,8 @@ other checks. They lie close to the plane of the planets' orbits, where asteroid
 11 dips on 10 stars pass the automatic checks. After looking at each one by eye, one star looks good and four are unclear.
 
 Is that a lot or a little? From how common planets are around small stars I expect about four planets in this search, and two known ones were among the ones it found. So
-about two new ones were possible. But upside-down noise passes the light-curve checks more often than real dips do, so the list as a whole is not proof of anything. They are
+about two new ones were possible. A score of 0.96 also does not mean 96 percent planet: the network learned in a world where every second window has a transit, and in the sky it is about
+one in 170. But upside-down noise passes the light-curve checks more often than real dips do, so the list as a whole is not proof of anything. They are
 candidates, not discoveries. Another telescope has to confirm them.
 
 I also searched the ten sectors before, 89 to 98: 14,811 more light curves. 8 dips were left after all automatic checks. By eye, seven are rejected and one is
@@ -110,7 +112,8 @@ unclear. No good new candidate there.
 [Do not show star names before the candidates are on ExoFOP.]
 
 Source: `results/candidates_search_2026-12-15_2026-12-15.md`, `results/candidates_search_2026-12-16_older_2026-12-16.md`,
-`results/background_known_2026-12-16.md`, `results/background_ecliptic_2026-12-16.md`, `results/expected_yield_2026-12-16.md`.
+`results/background_known_2026-12-16.md`, `results/background_ecliptic_2026-12-16.md`, `results/expected_yield_2026-12-16.md`,
+`results/calibration_2026-12-16.md`.
 
 ## 8. Limits, next steps, use of AI
 Planets with periods under three days are mostly missed, because their dips are too short for this search. Stars that rotate in about a day are still difficult. The most
