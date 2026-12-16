@@ -52,6 +52,11 @@ class PipelineConfig:
     # upside down (as the search's false-alarm test does), labelled 'no transit'. 0 = off (all models up to
     # run 7b); > 0 teaches the detector that flipped bumps/ramps are noise (option (c) of the 10 Dec noise test).
     p_neg_invert: float = 0.0
+    # AI-assisted (Claude), 16 Dec: fraction of the TRAINING transits whose length is drawn as if the star had another density
+    # (solar units, log-uniform), from red dwarfs to evolved Sun-like stars. Depth still comes from the star itself. 0 = off
+    # (all models up to run 17): those hardly ever saw a transit longer than 9 hours and miss such real ones.
+    p_wide_rho: float = 0.0
+    wide_rho_range: tuple = (0.1, 5.0)
 
     @property
     def cadence_days(self) -> float:
