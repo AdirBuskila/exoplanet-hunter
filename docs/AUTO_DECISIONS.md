@@ -831,3 +831,18 @@ Format: date, decision, alternatives, why (with numbers), what to review.
 - **Checked:** the noise is 2.75 times lower than in the main search (5.8 against 16 parts per thousand). Real: these stars are brighter (median Tmag 13.3 against 14.2), and the 2,287 stars in both have the
   same noise (median ratio 0.96).
 - **To review:** why more expected planets does not mean a lower cut is better.
+
+## 2026-12-16 (daily task, run 13:30): tested on real known single transits; no lead over AstroNet there
+- **Why:** all our numbers came from artificial transits. The plan always had "recover known single-transit TOIs", and it was never done.
+- **Set-up:** every TOI (official TESS candidate) with one known transit or a period of at least 27 days, not rejected by follow-up, not in our training: 455. 354 have 2-minute data, 318 fall in
+  a searchable window, 272 are clear (strength >= 7 from the catalogue depth). One transit per TOI; 5 TransitUNets, 5 batch-norm AstroNets, box search.
+- **Result** (`results/known_single_transits_2026-12-16.md`): transits up to 9.2 hours: TransitUNet 79.5%, AstroNet 83.3%, box search 36.4% at the threshold that 1% of upside-down windows pass.
+  TransitUNet against AstroNet: -3.8 points (-11.2 to +6.4). Longer transits: 17%, 28%, 45%.
+- **Decision 1:** the report must say both: a lead of 3.6 points on artificial transits of M dwarfs, and no measurable lead on real transits of mostly Sun-like stars. Notebook and
+  video draft changed.
+- **Honest note:** I fixed the rules before any score. The main rule (1% of these stars' other windows as false alarms) gave 56.5% against 60.8% and turned out to be poor: three stars have strong dips
+  that the catalogue does not list, and those set the threshold. The upside-down threshold and the 9.2-hour split were added after seeing that. The first table stays in the report. The conclusion is the same with both.
+- **Decision 2:** run 19, training with longer transits (`p_wide_rho` 0.3: 30% of the training transits get the length they would have around a less dense star), detector and AstroNet, 5 seeds each.
+  **Rule:** it becomes the recommended training only if more real transits above 9.2 hours are found AND the M dwarf recall falls by at most 1 point. The finished searches are not repeated.
+- **Alternatives:** leave the test out (hides a weakness); test only on M dwarfs (17 clear transits, too few to say anything).
+- **To review:** why a model can win on its own test set and not elsewhere (the training and test transits come from the same recipe), and why transits of bigger stars last longer.

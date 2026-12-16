@@ -225,6 +225,9 @@ class InjectionDataset(Dataset):
                     lu = lambda a, b: float(np.exp(rng.uniform(np.log(a), np.log(b))))
                     star = (lu(*cfg.fallback_rstar_range), lu(*cfg.fallback_rho_range))
                 r_star, rho_used = star
+                # AI-assisted (Claude), 16 Dec: longer transits (the draw happens only when switched on)
+                if self.augment and cfg.p_wide_rho > 0 and rng.random() < cfg.p_wide_rho:
+                    rho_used = float(np.exp(rng.uniform(*np.log(cfg.wide_rho_range))))
                 p, rp_earth = sample_transit_params_for_star(rng, t[lo] + margin, t[hi - 1] - margin, r_star,
                                                              rho_used, cfg.rp_earth_range, cfg.period_range,
                                                              cfg.b_max, cfg.max_rp_rs)

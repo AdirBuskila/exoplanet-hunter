@@ -190,6 +190,9 @@ batch normalization (rescaling the signal after every layer). Full scale, 5 seed
   again). The three AstroNet versions are too close to rank; we compare with the one that did best on the test stars, which is the
   choice that favours the baseline.
 - The lead comes from faint dips (figure): between SNR 6 and 8 TransitUNet finds 62%, AstroNet 45%, the box search 2%.
+- That lead is measured on artificial transits of small stars. On 272 clear **real** single transits that other teams found, mostly around
+  Sun-like stars, there is no measurable lead: up to 9.2 hours TransitUNet finds 80%, AstroNet 83%, the box search 36%. Both networks miss most
+  transits longer than that (17% and 28% found), because the training had almost none (`results/known_single_transits_2026-12-16.md`).
 - TransitUNet has **no** advantage in false alarms: the improved AstroNets pass about as many flipped windows and slightly fewer flares.
 - The big drop in upside-down false alarms comes from the **training data**, not from our network: the baseline gains as well.
   It has a price: more flares pass than before."""),
@@ -288,6 +291,8 @@ been looked at.
 ## 12. Limits and future work
 - The 2-day detrending does not remove the spots of stars that rotate in about a day.
 - Planets with periods under 3 days are mostly missed: their transits are too short for this search. Other pipelines cover them.
+- The networks are made for small stars. Transits of bigger stars last longer, and those over about 9 hours are mostly missed. A training run with
+  longer transits is planned.
 - Flipped light curves are a strict noise test: real light curves have more upward bumps (flare leftovers) than dips.
 - One dip gives a poor period: follow-up observations must confirm any candidate.
 - Next: search more sectors (each adds stars, so adds chances); give the network the pixel images as a second input, because they

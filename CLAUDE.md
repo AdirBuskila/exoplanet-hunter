@@ -336,6 +336,13 @@ confirmation needs follow-up by other teams.
   14,811 light curves (0.009); injected planets with SNR 7-10 become events in 89-90% (any score >= 0.1). Expected planets with 1-2 transits at 0.97: 6.6 (5.8-7.5); 3 already known ones are found. Cut
   kept at 0.97: at 0.9 there are 565 real against 551 flipped events. Nothing is left to do for S89-98. Both searches together: ~10.5 expected (2,287 shared stars counted twice), 5 known + 1 good + 5 unclear.
   `docs/VIDEO_SCRIPT_DRAFT.md` = draft for Adir. Always look at a star in ALL its sectors (2-minute data of both searches + full-frame) before believing a dip.
+- 16 Dec 13:30 (daily task): REAL KNOWN SINGLE TRANSITS: `known_transits.py` + `scripts/38_known_single_transits.py` (`--download` first; data in `data/processed/known_transits`, TOI table of 16 Dec),
+  `results/known_single_transits_2026-12-16.md`. 272 clear transits of TOIs with one transit or P >= 27 d, mostly Sun-like stars. Up to 9.2 h: TransitUNet 79.5%, AstroNet batch norm 83.3%, box 36.4%
+  (threshold = 1% of flipped windows): NO measurable lead over AstroNet (-11 to +6 points); longer than 9.2 h: 17% / 28% / 45%. The 3.6-point lead holds only for injected transits on M dwarfs: say both.
+  The "empty" windows of these stars are contaminated by unlisted dips (private note `results/candidates/known_toi_notes_2026-12-16.md`).
+  RUN 19 (in job.yaml; the budget lets it out Sat 19 Dec, ~3.2 GPU h; dataset synced 16 Dec ~14:45): new switch `p_wide_rho` 0.3 (longer training transits), `unet_detloc_wide_s0-4` + `astronet_norm_wide_s0-4`.
+  When collected: script 38 with `--detector`/`--astronet` on the new runs and `--md` to a new file, scripts 26 + 27 against `unet_detloc_inv` (0.897) and `astronet_norm_inv` (0.862); rule in job.yaml. Note that the
+  M dwarf thresholds in script 38 come from `--mdwarf-scores` (old models): pass a cache of the new models with the same group names, or ignore that table.
 - Prior work to stay clear of: ExoMiner++ (arXiv:2502.09790), ExoMiner++ 2.0 (arXiv:2601.14877),
   Salinas et al. transformer without phase folding (arXiv:2502.07542), Planet Hunters TESS
   (arXiv:2011.13944). Our niche must be narrower: a stellar population and/or the newest sectors.

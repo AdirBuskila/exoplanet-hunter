@@ -100,3 +100,23 @@ def test_inverted_fpr():
     y = np.zeros(10000)
     assert abs(inverted_fpr(rng.normal(size=10000), test, y) - 0.01) < 0.004   # same noise -> ~1%
     assert inverted_fpr(rng.normal(size=10000) + 3, test, y) > 0.4             # flipped noise looks like transits
+
+
+# AI-assisted (Claude), 16 Dec: longer training transits (p_wide_rho)
+def test_wide_rho_gives_long_transits_in_training_only(lc_files):
+    import pandas as pd
+    from transit_hunter.dataset import tic_of
+    stars = pd.DataFrame([dict(tic=tic_of(p), radius=0.3, mass=0.3) for p in lc_files])     # density 11 x solar
+
+    def hours(p_wide, augment=True):
+        cfg = PipelineConfig(p_inject=1.0, p_flare=0.0, p_spot=0.0, p_flip=0.0, p_wide_rho=p_wide)
+        ds = InjectionDataset(lc_files, cfg, seed=3, star_table=stars, augment=augment, deterministic=not augment)
+        out = []
+        for epoch in range(1 if not augment else 12):
+            ds.set_epoch(epoch)
+            out += [ds.get_numpy(i)["params"][1] * 24 for i in range(len(ds))]
+        return np.array(out)
+
+    narrow, wide = hours(0.0), hours(1.0)
+    assert np.median(wide) > 1.8 * np.median(narrow) and wide.max() > 12 > narrow.max()
+    assert np.array_equal(hours(0.0, augment=False), hours(1.0, augment=False))      # validation and test sets do not change

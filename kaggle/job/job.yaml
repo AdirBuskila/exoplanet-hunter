@@ -87,8 +87,25 @@
 # He starting weights for AstroNet (4 of 4 small trainings learned on the CPU; with the standard start 3 of 4 there, 1 of 4 in run 16 on the GPU).
 # AstroNet is trained with seeds 0-3 here; "learned" = findable recall at 1% false alarms above 0.3. Expected ~0.3 GPU h. No data sync needed.
 # 16 Dec 06:30: time limit 2 h -> 1 h (the same kind of job took 0.4 h): with 23.9 h used, 2 h more could pass the 25 h weekly budget, 1 h cannot.
-job: notebook
-time_limit_h: 1
-repo: https://github.com/AdirBuskila/exoplanet-hunter
-replace:
-  '"AstroNet CNN": dict(model="astronet", model_kw=dict(init="he"), amp=False, **common),': '**{f"Astro_he_s{s}": dict(common, model="astronet", model_kw=dict(init="he"), amp=False, seed=s) for s in range(4)},'
+# Run 18 finished 16 Dec 06:04 (0.36 GPU h): all cells ran, AstroNet learned in 4 of 4 trainings.
+#
+# Run 19 (written 16 Dec 14:40; the weekly GPU budget lets it out on Saturday 19 Dec): longer transits in the training. On 272 clear REAL single
+# transits (results/known_single_transits_2026-12-16.md) both networks miss most transits longer than 9.2 hours (found: 17% detector, 28% AstroNet), and the
+# detector has no lead. Our training transits belong to small dense stars: 99% are shorter than 9.2 hours. Here 30% of the training transits get the length
+# they would have around less dense stars (p_wide_rho 0.3). Detector and the batch-norm AstroNet, 5 seeds each, all else as in runs 11 and 17.
+# Compare: script 38 on the real transits (all and > 9.2 h), scripts 26 + 27 on the M dwarf test set (0.897 and 0.862 now).
+# Rule, fixed now: the wide training becomes the recommended one only if more long real transits are found AND the M dwarf recall falls by at
+# most 1 point. The finished searches are not repeated either way (M dwarf transits are short). About 3.2 GPU h. Needs a data sync (config.py, dataset.py).
+job: train
+time_limit_h: 4.5
+runs:
+  - {name: unet_detloc_wide_s0, model_kw: {detach_locator: true}, pipeline: {p_neg_invert: 0.25, p_wide_rho: 0.3}, epochs: 30, time_budget_h: 0.6, seed: 0}
+  - {name: astronet_norm_wide_s0, model: astronet, model_kw: {norm: true}, loss: {seg_weight: 0.0, lambda_phys: 0.0}, pipeline: {p_neg_invert: 0.25, p_wide_rho: 0.3}, amp: false, epochs: 40, time_budget_h: 0.6, seed: 0}
+  - {name: unet_detloc_wide_s1, model_kw: {detach_locator: true}, pipeline: {p_neg_invert: 0.25, p_wide_rho: 0.3}, epochs: 30, time_budget_h: 0.6, seed: 1}
+  - {name: astronet_norm_wide_s1, model: astronet, model_kw: {norm: true}, loss: {seg_weight: 0.0, lambda_phys: 0.0}, pipeline: {p_neg_invert: 0.25, p_wide_rho: 0.3}, amp: false, epochs: 40, time_budget_h: 0.6, seed: 1}
+  - {name: unet_detloc_wide_s2, model_kw: {detach_locator: true}, pipeline: {p_neg_invert: 0.25, p_wide_rho: 0.3}, epochs: 30, time_budget_h: 0.6, seed: 2}
+  - {name: astronet_norm_wide_s2, model: astronet, model_kw: {norm: true}, loss: {seg_weight: 0.0, lambda_phys: 0.0}, pipeline: {p_neg_invert: 0.25, p_wide_rho: 0.3}, amp: false, epochs: 40, time_budget_h: 0.6, seed: 2}
+  - {name: unet_detloc_wide_s3, model_kw: {detach_locator: true}, pipeline: {p_neg_invert: 0.25, p_wide_rho: 0.3}, epochs: 30, time_budget_h: 0.6, seed: 3}
+  - {name: astronet_norm_wide_s3, model: astronet, model_kw: {norm: true}, loss: {seg_weight: 0.0, lambda_phys: 0.0}, pipeline: {p_neg_invert: 0.25, p_wide_rho: 0.3}, amp: false, epochs: 40, time_budget_h: 0.6, seed: 3}
+  - {name: unet_detloc_wide_s4, model_kw: {detach_locator: true}, pipeline: {p_neg_invert: 0.25, p_wide_rho: 0.3}, epochs: 30, time_budget_h: 0.6, seed: 4}
+  - {name: astronet_norm_wide_s4, model: astronet, model_kw: {norm: true}, loss: {seg_weight: 0.0, lambda_phys: 0.0}, pipeline: {p_neg_invert: 0.25, p_wide_rho: 0.3}, amp: false, epochs: 40, time_budget_h: 0.6, seed: 4}
