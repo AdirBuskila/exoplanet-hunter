@@ -706,3 +706,47 @@ Format: date, decision, alternatives, why (with numbers), what to review.
 ## 2026-12-15 (daily task, run 21:30): line ends no longer change a job's fingerprint
 - **What I saw:** git on Windows rewrites line ends when it checks files out. The fingerprint that decides "is this job new?" counted those bytes, so
   an unchanged job could have been pushed and paid for again. It has not happened as far as I can see. Fixed, with a test.
+
+## 2026-12-16 (daily task, run 01:30): why AstroNet gets stuck, and a stronger baseline test (run 17)
+- **What I found:** run 16 says a lower learning rate does not help: 1 of 4 trainings learned at 0.001 and 1 of 4 at 0.0003 (one of those two only
+  weakly, 0.25 on the test stars). The cause is the start: with PyTorch's standard starting weights the difference between two windows shrinks to about
+  0.00001 on its way through the untrained network, so it gives every window the same answer.
+- **Decision 1:** two OFF-by-default switches in `AstroNetCNN`: He starting weights (`init="he"`) and batch normalization (`norm=True`). The course notebook
+  uses He weights, because they leave the network itself as published.
+- **Evidence** (`scripts/31_astronet_start.py`, 457 light curves of sector 108, CPU, 40 epochs): training leaves the coin-toss loss after 4-8 epochs or never (1 of 4) with
+  the standard start, after 2-3 with He, after 1-2 with batch normalization. Findable recall on 23 test dips: standard
+  0.61 / 0.00 / 0.74 / 0.48, He 0.61 / 0.57 / 0.61 / 0.61, normalization 0.61 / 0.70 / 0.52 / 0.57. So they make the start reliable; they do not clearly make the result better.
+- **Decision 2 (run 17, ~3 GPU h):** both variants at full scale, 5 seeds each, same training as run 11. If one is better than 0.851, it becomes the baseline
+  of the report, also if our lead of 4.6 points shrinks. **Run 18** then tests the notebook on the GPU with 4 seeds.
+- **Alternatives:** only fix the notebook and keep the old baseline; that would leave the question "was your baseline weak?" open.
+- **To review:** why a signal can vanish in a deep network, and why comparing with the strongest baseline is the honest choice.
+
+## 2026-12-16 (daily task, run 01:30): VSX, the list of known variable stars, is part of the vetting
+- **Decision:** a star that VSX lists as an eclipsing binary is rejected (flag `vsx_eclipsing`). A listed young star, or an eclipsing binary within
+  3 TESS pixels, is only a caution.
+- **Evidence:** 0 of 52 stars with confirmed planets are rejected; 5 of 27 known eclipsing binaries are in VSX as such (`results/vsx_known_2026-12-16.md`). On
+  search 2 nothing changes: still 14 dips on 13 stars. One of the two "dippers" found on 15 Dec is listed as a young star, which supports that reading. The
+  eclipsing neighbour of one unclear star is the same Gaia entry we already knew, so it is not new evidence.
+- **To review:** why "not in VSX" proves nothing.
+
+## 2026-12-16 (daily task, run 01:30): how many planets should we have found? Keep the 0.96 cut, search more sectors
+- **Evidence** (`results/expected_yield_2026-12-16.md`): with planets as common as around Kepler's M dwarfs, search 2 should find 3.9 (3.4-4.4) planets up to
+  4 Earth radii that crossed their star once or twice, at the 0.96 cut. 2 already known planets or candidates are among the ones it found, so about 2 new ones were possible; we have one
+  star that looks good and 4 unclear. At a cut of 0.9: 5.8 expected, 5 known. So a lower cut mainly brings back planets that are already known, plus noise.
+- **Decision 1:** the cut stays at 0.96.
+- **Decision 2:** the way to more candidates is more light curves. I started to download the M dwarfs of sectors 89-98 (the ten sectors before ours; about 1,600-2,500
+  stars each) into folders of their own. The trained models, folds and star list do not change. This widens the sample Adir chose on 25 Nov (99-108); the main
+  results of the report stay on 99-108.
+- **Limits:** bigger planets and periods above 200 days are not counted; the known planets are a lucky sample, because TESS often watches a star *because* a planet is
+  suspected; the numbers are small (2 against 3.9).
+- **Alternatives:** stop searching and write; lower the cut.
+- **To review:** Adir may prefer to keep the sample at 99-108 only: say so and the older sectors are dropped. Be able to explain the three factors
+  (how common, does it cross while we watch, do we find it).
+
+## 2026-12-16 (daily task, run 01:30): sector 109 searched
+- Sector 109 was published after our star list was made. 404 M dwarfs, searched on the CPU in 5 minutes with search 2's models, rules and cut. 19 events: 7 known
+  planets or candidates, 9 on known eclipsing binaries, 3 fail a check, **0 new candidates** (about 0.1 expected).
+
+## 2026-12-16 (daily task, run 01:30): the Kaggle watcher notices a job that stops at once
+- Run 17 stopped after 2 seconds because Kaggle still gave it the old copy of the dataset. The watcher saw "complete" but waited 20 minutes, because that word can
+  also belong to the previous job. It now asks the job's own summary straight away (1 test).

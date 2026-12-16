@@ -70,8 +70,22 @@
 # Run 16 (written 15 Dec 22:25): does a lower learning rate make AstroNet learn reliably at the notebook's small scale? Same notebook; its
 # AstroNet line is replaced by 8 trainings: learning rate 0.001 (now) and 0.0003, seeds 0-3. A training "learned" if its findable recall at 1% false
 # alarms is above 0.3 (chance level gave 0.00 and 0.07). Output: outputs/notebook/metrics_Astro_lr*_s*.json. Expected ~0.4 GPU h. No data sync needed.
+# Run 16 finished 15 Dec 22:40 (0.4 GPU h): no. Only 1 of 4 trainings learned with either learning rate.
+#
+# Run 17 (written 16 Dec 01:50): is our AstroNet baseline as good as it can be? With PyTorch's standard starting weights the difference
+# between two windows shrinks to ~1e-5 on its way through the untrained network, so it starts as a constant and needs luck (notebook) or
+# many steps (full scale) to wake up. Two standard cures, 5 seeds each, all else as astronet_inv_s0-4 of run 11 (findable R@1% 0.851;
+# our detector on equal terms 0.897):
+#   he:   He starting weights;   norm: batch normalization after every convolution.
+# The report must compare against the BEST baseline, so if one of them is better, it becomes the baseline, also if our lead shrinks.
+# About 0.28 h each on a T4: ~3 GPU h. Needs a data sync (model.py: AstroNetCNN init / norm).
+# 16 Dec 02:02: run 17 stopped after 2 s on Kaggle's old copy of the dataset; the watcher pushed it again, running since 02:32.
+#
+# Run 18 (written 16 Dec 03:05 while run 17 trains; pushed by the first run after run 17 is collected): the public course notebook again, now with
+# He starting weights for AstroNet (4 of 4 small trainings learned on the CPU; with the standard start 3 of 4 there, 1 of 4 in run 16 on the GPU).
+# AstroNet is trained with seeds 0-3 here; "learned" = findable recall at 1% false alarms above 0.3. Expected ~0.3 GPU h. No data sync needed.
 job: notebook
 time_limit_h: 2
 repo: https://github.com/AdirBuskila/exoplanet-hunter
 replace:
-  '"AstroNet CNN": dict(model="astronet", amp=False, **common),': '**{f"Astro_lr{lr:g}_s{s}": dict(common, model="astronet", amp=False, lr=lr, seed=s) for lr in (1e-3, 3e-4) for s in range(4)},'
+  '"AstroNet CNN": dict(model="astronet", model_kw=dict(init="he"), amp=False, **common),': '**{f"Astro_he_s{s}": dict(common, model="astronet", model_kw=dict(init="he"), amp=False, seed=s) for s in range(4)},'

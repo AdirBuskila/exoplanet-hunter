@@ -250,3 +250,22 @@ Findings:
 2. **So the advantage of the full model comes from the transformer:** clear for marking where the dip is (Dice 0.93 vs 0.89), and about 2 points for detection.
    The detection part is still not certain for other test stars: both intervals just include zero. The two comparisons use the same full
    models and the same stars, so they are not two independent proofs.
+
+## Update 16 Dec 2026: why the AstroNet baseline sometimes does not start to learn (run 16 and a CPU trial)
+
+AI-assisted (Claude): code, runs, numbers and this summary. Small scale only (the course notebook's size); the full-scale answer is run 17.
+
+Run 16 (GPU, about 560 stars, 40 epochs): findable R@1% on the test stars, seeds 0-3. Learning rate 0.001: 0.66 / 0.00 / 0.00 / 0.02; 0.0003: 0.02 / 0.07 / 0.11 / 0.25.
+A lower learning rate is not the cure.
+
+Cause: the spread between windows shrinks from 0.08 after the first block to 0.0001 after the fourth and about 0.00001 at the output of the untrained network.
+
+CPU trial (`scripts/31_astronet_start.py`, 457 light curves of sector 108, 23 findable test dips, so one dip is 4 points):
+
+| Start | Epoch at which the loss leaves 0.693 (seeds 0-3) | Findable R@1% (seeds 0-3) |
+|---|---|---|
+| PyTorch standard | 5, never, 8, 4 | 0.61, 0.00, 0.74, 0.48 |
+| He weights | 3, 2, 2, 2 | 0.61, 0.57, 0.61, 0.61 |
+| Batch normalization | 1, 2, 2, 1 | 0.61, 0.70, 0.52, 0.57 |
+
+Both cures make the start reliable. Whether they also make the full-scale baseline better is not known yet.

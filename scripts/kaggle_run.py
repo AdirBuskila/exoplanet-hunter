@@ -230,9 +230,11 @@ def wait_and_collect(api, kernel, limit_h, fp, start, seen_active=False):
             if status == "running" and running_since is None:
                 running_since = time.time()
                 deadline = running_since + (limit_h + 0.5) * 3600
-        elif seen_active and status in ("complete", "error", "cancel_acknowledged", "cancelacknowledged",
-                                        "cancelled"):
-            break
+        elif status in ("complete", "error", "cancel_acknowledged", "cancelacknowledged", "cancelled"):
+            # AI-assisted (Claude), 16 Dec: a job that stops within seconds (old dataset copy) is never seen running. Its
+            # own summary.json says at once whether this "complete" belongs to this push or to the previous one.
+            if seen_active or _peek_summary(api, kernel, start) is not None:
+                break
         time.sleep(POLL_S)
     else:
         status = "timeout"

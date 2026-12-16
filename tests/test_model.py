@@ -2,6 +2,7 @@
 import json
 
 import numpy as np
+import pytest
 import torch
 
 from transit_hunter.losses import LossConfig, compute_loss
@@ -114,3 +115,32 @@ def test_unet_without_transformer_runs_and_trains():
     out = m(torch.randn(2, 2, 1024))
     (out["seg"].mean() + out["window"].mean()).backward()
     assert out["seg"].shape == (2, 1024) and all(torch.isfinite(p.grad).all() for p in m.parameters() if p.grad is not None)
+
+
+def test_astronet_start_keeps_the_signal():
+    # AI-assisted (Claude), 16 Dec: with PyTorch's standard starting weights all windows give the same output
+    # (why the small-scale training stays at a coin toss); He weights or batch normalization keep them apart.
+    x = torch.ones(64, 2, 1024)
+    x[:, 0] = torch.randn(64, 1024, generator=torch.Generator().manual_seed(0))
+
+    def spread(**kw):
+        torch.manual_seed(0)
+        m = build_model("astronet", **kw).eval() if not kw.get("norm") else build_model("astronet", **kw)
+        for d in m.modules():
+            if isinstance(d, torch.nn.Dropout):
+                d.p = 0.0
+        with torch.no_grad():
+            return m(x)["window"].std().item()
+
+    assert spread() < 1e-3
+    assert spread(init="he") > 100 * spread()
+    assert spread(norm=True) > 10 * spread()
+
+
+def test_astronet_default_still_loads_old_checkpoints():
+    # AI-assisted (Claude), 16 Dec: the new switches must not rename the layers of the trained baselines
+    keys = list(build_model("astronet").state_dict())
+    assert keys == list(build_model("astronet", init="he").state_dict())
+    assert keys[0] == "conv.0.weight" and len(keys) == 28
+    with pytest.raises(ValueError):
+        build_model("astronet", init="magic")
