@@ -771,3 +771,19 @@ Format: date, decision, alternatives, why (with numbers), what to review.
 ## 2026-12-16 (daily task, run 05:30): run 18 gets a 1-hour limit
 - 23.9 of the 25 GPU hours of this week are used. The script counts a job's full time limit before it starts, and 2 hours did not fit. The same kind of job took 0.4 h, so the limit is now
   1 h. The weekly cap itself is unchanged. The next week starts Saturday 19 Dec.
+
+## 2026-12-16 (daily task, run 05:30): pairs of weaker dips do not help
+- **Idea:** a planet that crossed twice leaves two matching dips. Two weak ones that match could count as much as one strong one, so planets below the 0.96 cut might come back.
+- **Rule, fixed before the final numbers:** both dips score >= 0.7, depths within 25%, lengths within 20%, both pass the light-curve checks; useful only if at least twice as many real
+  stars as flipped ones have such a pair with no dip above the cut. (I had seen the counts before the checks, 19 real stars against 29 flipped, when I wrote the rule.)
+- **Result** (`results/weak_pairs_2026-12-16.md`, search 2): 4 real stars against 14 flipped. Noise makes more matching pairs than the sky does. **Not used**; nobody looks at those 4 stars.
+- **Next:** the same script on both searches together (sectors 89-98 and 99-108) when the new one is finished. The gap between two dips can then be much longer.
+- **To review:** why matching is not proof: with thousands of weak noise dips, some match by chance (same lesson as the second dip of the kept star).
+
+## 2026-12-16 (daily task, run 05:30): sectors 89-98 are being searched on this PC
+- 14,811 light curves of 9,125 stars (2,048 light curves belong to stars the models trained on: those are scored only by the 3 models that never saw them). Same models, event rules and cut
+  (0.96) as search 2. About 4 hours on the CPU, because this week's GPU budget is used up. It can be stopped and continued after each of its three passes (real, flipped, injected).
+
+## 2026-12-16 (daily task, run 05:30): run 18, the notebook is checked with He weights
+- All 15 cells of the public notebook ran on a Kaggle GPU in 16 minutes (four AstroNet trainings instead of one). AstroNet learned in 4 of 4 trainings (0.50-0.68). He weights stay.
+- **To review:** in this small demo AstroNet can beat our network (0.68 against 0.64 in one of four trainings). The demo has too few stars to compare them; the notebook says so.

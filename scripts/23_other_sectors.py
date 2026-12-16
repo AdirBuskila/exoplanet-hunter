@@ -27,9 +27,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from transit_hunter.config import DATA, LC_DIR, RAW_DIR, PipelineConfig
+from transit_hunter.config import DATA, RAW_DIR, PipelineConfig
 from transit_hunter.dataset import load_binned
-from transit_hunter.download import save_npz_atomic
+from transit_hunter.download import save_npz_atomic, star_light_curves
 from transit_hunter.preprocess import detrend
 from transit_hunter.repeats import box_depths, find_repeats
 
@@ -145,8 +145,7 @@ def one_star(job):
     r, out_dir, n_random = job
     tic, dur = int(r["tic"]), r["duration_h"] / 24
     cfg = PipelineConfig(max_nan_frac=0.25)
-    lcs = {(int(p.name.split("_S")[1][:3]), "2min"): load_binned(p, cfg)
-           for p in sorted(LC_DIR.glob(f"TIC{tic}_S*_SPOC.npz"))}
+    lcs = {(s, "2min"): load_binned(p, cfg) for s, p in star_light_curves(tic).items()}   # 16 Dec: every sector we have
     own = {s for s, _ in lcs}
     for s, (src, p) in ffi_light_curves(tic, own).items():
         with np.load(p) as z:

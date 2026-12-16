@@ -312,6 +312,20 @@ confirmation needs follow-up by other teams.
   Run `--sector N` again for each until `data/catalogs_sNNN/complete.txt` exists, then
   `34_new_sector.py --merge 98 ... 89 --name older`, search on the CPU (~3-4 h, background), report and vet as for S109 with the cut 0.96.
   The dipper check and script 23 look for the 2-minute data only in the main folder; harmless, they also use the full-frame light curves.
+- 16 Dec 05:30 (daily task): run 17 COLLECTED (3.1 GPU h, `results/kaggle/2026-12-16/outputs/`). AstroNet with flipped noise, findable R@1% test / validation: standard
+  0.851 / 0.873, He 0.854 / 0.872, batch norm 0.862 / 0.866 (not distinguishable). The report's baseline = batch norm (best test score, hardest on us): the detector (0.897) leads by
+  3.6 points (1.4 to 5.7 over stars), NOT 4.6. Correction: no advantage in flipped noise (2.1% vs 1.9-2.1%) or flares. The lead sits at SNR 6-8 (62% vs 45%).
+  Notebook: `demo.EQUAL_TERMS` (3 AstroNets), `demo.RECOVERY_BY_SNR` + figure, draft sections 11 (challenges) and 12 (future work). RUN 18 = that public notebook, 4 He seeds: COLLECTED
+  (all cells ran, AstroNet learned 4 of 4). job.yaml still holds run 18: nothing new is queued.
+  GPU: about 24.2 of 25 h used; new week Sat 19 Dec 00:00 UTC.
+  SECTORS 89-98: all downloaded and merged (`data/catalogs_older`, `data/processed/lc_older`: 14,811 light curves, 9,125 stars). CPU search started 05:40 (~4 h, log
+  `results/daily/search_older_2026-12-16.log`, out `results/kaggle/2026-12-16/local_search_older`). If `summary_local.json` is missing and no python is running it, start the same
+  command again (finished variants are kept): `20_search_local.py --models data/processed/models_cf_inv --catalog-dir data/catalogs_older --lc-dir data/processed/lc_older
+  --fold-sha256 9df0...11e9b --out <out>`. Then `10_search_report.py --outputs <out> --rules 0.5 45 --lc-dir --catalog-dir --md results/search_<d>_older.md --private
+  results/candidates/search_<d>_older`, `15_candidate_table.py --events ... --min-score 0.96 --lc-dir --targets data/catalogs_older/mdwarf_targets.csv --centroid`,
+  `33_expected_yield.py` (new: `--lc-dir --targets --md`), and `35_weak_pairs.py` with BOTH searches (two `--search`).
+  Pairs of matching weaker dips (`pairs.py`, `scripts/35_weak_pairs.py`, `results/weak_pairs_2026-12-16.md`): not useful on search 2 (4 real stars vs 14 flipped).
+  Scripts 23 and 25 now read 2-minute data of every sector we have (`download.star_light_curves`); the 5 open candidate stars have none in 89-98.
 - Prior work to stay clear of: ExoMiner++ (arXiv:2502.09790), ExoMiner++ 2.0 (arXiv:2601.14877),
   Salinas et al. transformer without phase folding (arXiv:2502.07542), Planet Hunters TESS
   (arXiv:2011.13944). Our niche must be narrower: a stellar population and/or the newest sectors.
