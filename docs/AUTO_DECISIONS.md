@@ -863,3 +863,21 @@ Format: date, decision, alternatives, why (with numbers), what to review.
 - The README still described the project of November ("the notebook will live here") and called only the infrastructure AI-written. It now has the results with both sides, and says that Claude wrote the code
   and ran most experiments.
 - **To review:** everything on the slides is a draft: change the order, the words and the language (the notes are in simple English).
+
+## 2026-12-16 (daily task, run 21:30): five networks together, and what a score means
+- **Why:** the plan always had "ensemble" and "calibration" (are the probabilities honest?). Both were only done for the first model of November, not for the final detector.
+- **Result 1** (`results/calibration_2026-12-16.md`): five TransitUNets voting together find no more than one (0.0 points, -0.5 to +1.5); five AstroNets gain 1.4 points (0.2 to 3.0). Between the two
+  groups of five our lead is 2.2 points (0.2 to 4.6).
+- **Decision 1:** the report's main number stays one network against one network (3.6 points), as fixed before this test. The 2.2 points are written next to it everywhere (notebook, README, video draft).
+- **Alternatives:** leave the 2.2 out (hides a weakness, and our own search uses groups of networks); make it the main number (changing the measure after seeing the result).
+- **Result 2:** the probabilities are close to honest but do not pass the strict rule written beforehand (error 0.024, luck explains at most 0.021). AstroNet's pass. High scores are right: 99% said, 98% true.
+- **Decision 2:** nothing is changed in the search. Its score limit comes from upside-down light curves, not from the probability.
+- **Result 3:** a score of 0.96 does not mean "96% planet". In the test every second window has a transit, in the sky about 1 in 170. One window with 0.96 is then worth about 13%, less for small planets.
+  On the clean stars noise alone is expected to give about 80 (22 to 210) scores that high; the search has 39.
+- **Honest note:** the 1-in-170 rate is an estimate (345 expected transits of planets that cross once or twice, 56,500 windows). The figure first showed bins with 1 to 10 windows; I left those out of the picture, they
+  are still in the table.
+- **To review:** why the same network output means something else when planets are rare (like a medical test for a rare disease). This is worth a minute in the video.
+
+## 2026-12-16 (daily task, run 21:30): Adir's two answers from today, written into the hand-over
+- There is no oral exam, only the video: "to review" notes are now about what he says in the video. The rules about showing the use of AI stay.
+- The eclipsing binary: Adir will tell ExoFOP himself, around February 2027. The daily task reminds him then and sends nothing.

@@ -189,6 +189,8 @@ batch normalization (rescaling the signal after every layer). Full scale, 5 seed
 - On equal terms TransitUNet finds 3.6 points more clear dips than the strongest AstroNet (1.4 to 5.7 points when the test stars are drawn
   again). The three AstroNet versions are too close to rank; we compare with the one that did best on the test stars, which is the
   choice that favours the baseline.
+- If the 5 trainings of each network vote together, AstroNet gains 1.4 points and TransitUNet nothing: the lead is then 2.2 points (0.2 to 4.6),
+  `results/calibration_2026-12-16.md`.
 - The lead comes from faint dips (figure): between SNR 6 and 8 TransitUNet finds 62%, AstroNet 45%, the box search 2%.
 - That lead is measured on artificial transits of small stars. On 272 clear **real** single transits that other teams found, mostly around
   Sun-like stars, there is no measurable lead: up to 9.2 hours TransitUNet finds 80%, AstroNet 83%, the box search 36%. Both networks miss most
@@ -287,6 +289,11 @@ been looked at.
 - **Few planets to find.** From how common planets are around small stars we expect that the search finds about 4 planets with one or two transits, and 2 of
   those it found were already known. More upside-down dips than real ones (92 against 40) pass the light-curve checks, so the
   list as a whole is not a detection: each candidate needs its own evidence.
+
+- **A score is not the chance of a planet.** The networks learned with a transit in every second window. There, 98% of the windows with a score of
+  0.9 or more really have one. In the sky we expect a transit in about 1 of 170 windows, so most high scores are noise: a score of 0.96 on
+  one window is worth about 13%, and less for small planets (`results/calibration_2026-12-16.md`). That is why the score limit comes from upside-down light curves
+  and every dip is checked afterwards.
 
 ## 12. Limits and future work
 - The 2-day detrending does not remove the spots of stars that rotate in about a day.
