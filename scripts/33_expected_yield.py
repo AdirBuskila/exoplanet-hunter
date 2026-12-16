@@ -49,7 +49,7 @@ def binned_share(snr, hit) -> np.ndarray:
     return np.array([np.mean(hit[b == i]) if (b == i).any() else np.nan for i in range(len(SNR_EDGES) - 1)])
 
 
-def known_planets(search: Path, inj: pd.DataFrame, cuts, r_max: float = 4.0) -> pd.DataFrame:
+def known_planets(search: Path, inj: pd.DataFrame, cuts, lc_dir: Path = LC_DIR, r_max: float = 4.0) -> pd.DataFrame:
     """The check against reality: catalogued planets and open candidates (ExoFOP, up to r_max Earth radii) on our stars, by the number of
     their predicted transits that fall in our data, and how many of them have at least one transit above each cut."""
     events = pd.read_csv(search / "events.csv")
@@ -57,7 +57,7 @@ def known_planets(search: Path, inj: pd.DataFrame, cuts, r_max: float = 4.0) -> 
     toi = toi[toi["tic"].isin(set(inj["tic"])) & toi["disposition"].isin(["CP", "KP", "PC", "APC"]) & (toi["rp_earth"] <= r_max)]
     cfg, info = PipelineConfig(max_nan_frac=0.25), {}
     for x in inj[inj["tic"].isin(set(toi["tic"]))].itertuples():
-        t, f = load_binned(LC_DIR / f"TIC{x.tic}_S{int(x.sector):03d}_SPOC.npz", cfg)
+        t, f = load_binned(lc_dir / f"TIC{x.tic}_S{int(x.sector):03d}_SPOC.npz", cfg)
         info[x.lc_id] = (x.tic, t, np.isfinite(f))
     rec = {c: toi_recovery(events[events["score"] >= c], info, toi).groupby("toi")["recovered"] for c in cuts}
     n = rec[cuts[0]].size()
@@ -72,10 +72,13 @@ def main(argv=None):
     ap.add_argument("--date", required=True)
     ap.add_argument("--cuts", type=float, nargs="+", default=[0.96, 0.9, 0.7, 0.5])
     ap.add_argument("--n", type=int, default=40)
+    ap.add_argument("--lc-dir", type=Path, default=LC_DIR)      # 16 Dec: another search, e.g. data/processed/lc_older
+    ap.add_argument("--targets", type=Path, help="its star list (default: the main one)")
+    ap.add_argument("--md", type=Path, help="output file (default results/expected_yield_<date>.md)")
     a = ap.parse_args(argv)
     inj = pd.read_csv(a.search / "injections_recovered.csv")
     events = pd.read_csv(a.search / "injected_events.csv")
-    stars, lcs, n_all = light_curves(inj, pd.read_csv(a.search / "stars.csv"), load_targets(), LC_DIR)
+    stars, lcs, n_all = light_curves(inj, pd.read_csv(a.search / "stars.csv"), load_targets(a.targets) if a.targets else load_targets(), a.lc_dir)
     vet = pd.read_csv(a.vetting)
     vetted = binned_share(vet["snr"].to_numpy(), vet["flags"].isna().to_numpy())
     vetted = np.where(np.isfinite(vetted), vetted, np.nanmin(vetted))   # not measured below SNR 7: the lowest measured share
@@ -119,7 +122,7 @@ def main(argv=None):
     for k in KINDS:
         f = [total(out[c][f"found_{k}"]) for c in a.cuts]
         lines.append(f"| {k} | {total(first[f'seen_{k}'])[0]:.1f} | " + " | ".join(f"{x[0]:.2f} ({x[1]:.2f}-{x[2]:.2f})" for x in f) + " |")
-    known = known_planets(a.search, inj, a.cuts)
+    known = known_planets(a.search, inj, a.cuts, a.lc_dir)
     lines += ["", "Median, and in brackets the 68% range, over the errors of the planet frequencies alone.", "",
               "## Check against the planets already known", "",
               "Catalogued planets and open candidates (ExoFOP) up to 4 Earth radii on the same stars, by how many of their predicted transits fall "
@@ -146,7 +149,7 @@ def main(argv=None):
         lines.append(f"| {lo:g}-{hi:g} | " + " | ".join(f"{curves[c][i]:.2f}" for c in a.cuts) + f" | {vetted[i]:.2f} |")
     lines += ["", f"Median noise per 10-minute point: {np.median(lcs['sigma']) * 1e3:.1f} parts per thousand. Central transits are {factor:.2f} x (Rp/Rs)^2 deep. "
               "The share that passes the checks was not measured below SNR 7; the value at 7-10 is used there, which is probably too high."]
-    md = ROOT / "results" / f"expected_yield_{a.date}.md"
+    md = a.md or ROOT / "results" / f"expected_yield_{a.date}.md"
     md.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(md.read_text(encoding="utf-8"))
 

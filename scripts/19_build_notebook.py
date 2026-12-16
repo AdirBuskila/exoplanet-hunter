@@ -142,7 +142,7 @@ recall at 1% false alarms on findable transits. Here: 40 short epochs (8,000 win
 **A lesson about starting weights.** With PyTorch's standard starting weights the AstroNet CNN often never started to learn here: its loss
 stayed at 0.693, a coin toss. The reason: in the untrained network the difference between two windows shrinks at every layer, to about
 0.00001 at the output, so all windows look the same to it. *He starting weights* (`init="he"`) keep the signal at its size through ReLU
-layers, and the same network then learned in 4 of 4 trials. At full scale the standard start learned in all 5 trainings, thanks to many more
+layers, and the same network then learned in 8 of 8 trials. At full scale the standard start learned in all 5 trainings, thanks to many more
 training steps; the fair comparison below shows AstroNet with and without this cure."""),
     (CODE, """from transit_hunter.train import run
 

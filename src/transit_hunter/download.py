@@ -23,6 +23,17 @@ def lc_path(tic: int, sector: int, author: str = "SPOC", out_dir: Path = LC_DIR)
     return out_dir / f"TIC{int(tic)}_S{int(sector):03d}_{author}.npz"
 
 
+# AI-assisted (Claude), 16 Dec 2026
+def star_light_curves(tic: int, main: Path = LC_DIR) -> dict[int, Path]:
+    """sector -> 2-minute light curve of one star, from the main folder and from the folders of single sectors next to it
+    (lc_s089, lc_s109, ...; scripts/34_new_sector.py). Merged folders like lc_older hold the same files and are not read."""
+    out = {}
+    for d in (*sorted(main.parent.glob(f"{main.name}_s[0-9][0-9][0-9]")), main):      # the main folder wins
+        for p in d.glob(f"TIC{int(tic)}_S*_SPOC.npz"):
+            out[int(p.name.split("_S")[1][:3])] = p
+    return dict(sorted(out.items()))
+
+
 def is_valid_npz(path: Path) -> bool:
     """True only if the file opens and holds `time` and `flux` (a half-written file is not valid)."""
     try:

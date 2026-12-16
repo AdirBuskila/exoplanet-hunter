@@ -14,9 +14,10 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from transit_hunter.config import LC_DIR, PipelineConfig
+from transit_hunter.config import PipelineConfig
 from transit_hunter.dataset import load_binned
 from transit_hunter.dippers import is_dipper, sector_stats
+from transit_hunter.download import star_light_curves
 
 
 def _other_sectors():
@@ -30,7 +31,7 @@ def _other_sectors():
 
 def star_rows(tic: int, ffi) -> list[dict]:
     cfg, rows = PipelineConfig(max_nan_frac=0.25), []
-    own = {int(p.name.split("_S")[1][:3]): p for p in sorted(LC_DIR.glob(f"TIC{tic}_S*_SPOC.npz"))}
+    own = star_light_curves(tic)      # 16 Dec: also sectors 89-98 and 109, where we have them
     for s, p in own.items():
         rows.append(dict(tic=tic, sector=s, source="2min", **sector_stats(*load_binned(p, cfg))))
     try:

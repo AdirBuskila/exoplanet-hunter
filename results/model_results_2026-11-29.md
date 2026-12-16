@@ -306,3 +306,6 @@ Findings:
 3. **Correction to the 15 Dec update:** there our detector looked slightly better at rejecting flipped noise (2.1% vs 2.9%). That advantage is gone: both cured AstroNets reach
    1.9-2.1%, and they pass slightly fewer flares. Our advantage is finding dips, not rejecting noise.
 4. **The lead sits at faint dips**: SNR 6-8 (81 transits): 62% against 45%. From SNR 15 on, both networks find nearly everything.
+
+**Run 18 (16 Dec, the public course notebook on a Kaggle T4, 16 minutes):** all 15 code cells ran. AstroNet with He weights learned in 4 of 4 trainings: findable R@1% 0.57, 0.50, 0.68, 0.52
+(with the standard start 1 of 4 learned in run 16). TransitUNet, one training: 0.64; box search 0.14. With 84 test stars and 44 findable dips the two networks cannot be ranked there.
