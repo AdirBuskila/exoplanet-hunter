@@ -846,3 +846,20 @@ Format: date, decision, alternatives, why (with numbers), what to review.
   **Rule:** it becomes the recommended training only if more real transits above 9.2 hours are found AND the M dwarf recall falls by at most 1 point. The finished searches are not repeated.
 - **Alternatives:** leave the test out (hides a weakness); test only on M dwarfs (17 clear transits, too few to say anything).
 - **To review:** why a model can win on its own test set and not elsewhere (the training and test transits come from the same recipe), and why transits of bigger stars last longer.
+
+## 2026-12-16 (daily task, run 17:30): a second look at half the time resolution finds the long transits; not used for M dwarfs
+- **Why:** the networks miss most real transits above 9.2 hours. Run 19 (new training) has to wait for Saturday's GPU hours; this needs no training.
+- **Idea:** average the points in pairs. A 14-hour transit then looks like a 7-hour one. Same total number of false alarms: half for the normal look, half for the second one.
+- **Result** (`results/two_scales_2026-12-16.md`): long real transits 17% -> 50% (gain 33 points, 16 to 49); AstroNet 28% -> 57%. Artificial transits of M dwarfs: 85.9% -> 83.0% (-2.9 points, -8.1 to -0.2).
+- **Decision:** the rule, written before any score, allowed a loss of at most 1 point on M dwarfs. So the M dwarf search stays as it is. The report names the second look as the simple cure for bigger stars.
+- **Alternatives:** use it anyway (more long transits, but M dwarfs hardly have any: 9 of 502); give the second look less than half of the budget (not tried: choosing the split after seeing the result would be unfair).
+- **Also tried:** TransitUNet and AstroNet together: no better than two copies of one of them, dropped.
+- **To review:** why averaging two points helps a network that was never trained on long transits, and why a second look costs something.
+
+## 2026-12-16 (daily task, run 17:30): draft slides for the video, new README
+- **Decision:** the video gets its own deck, `presentation/video_DRAFT.html` (15 slides), in the look of the proposal deck. It is built by a script from the numbers in the code and the results, and the speaker
+  notes are taken from the script draft, so slides, script and results cannot drift apart unnoticed.
+- The slides also show what went wrong and that there is no lead on real transits. No candidate star is named.
+- The README still described the project of November ("the notebook will live here") and called only the infrastructure AI-written. It now has the results with both sides, and says that Claude wrote the code
+  and ran most experiments.
+- **To review:** everything on the slides is a draft: change the order, the words and the language (the notes are in simple English).

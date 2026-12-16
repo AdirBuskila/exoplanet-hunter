@@ -291,8 +291,9 @@ been looked at.
 ## 12. Limits and future work
 - The 2-day detrending does not remove the spots of stars that rotate in about a day.
 - Planets with periods under 3 days are mostly missed: their transits are too short for this search. Other pipelines cover them.
-- The networks are made for small stars. Transits of bigger stars last longer, and those over about 9 hours are mostly missed. A training run with
-  longer transits is planned.
+- The networks are made for small stars. Transits of bigger stars last longer, and those over about 9 hours are mostly missed. A second look with two
+  points averaged into one finds half of them (17% -> 50%) without new training, but costs 3 points on small stars, so the search does not use it
+  (`results/two_scales_2026-12-16.md`). A training run with longer transits is planned.
 - Flipped light curves are a strict noise test: real light curves have more upward bumps (flare leftovers) than dips.
 - One dip gives a poor period: follow-up observations must confirm any candidate.
 - Next: search more sectors (each adds stars, so adds chances); give the network the pixel images as a second input, because they

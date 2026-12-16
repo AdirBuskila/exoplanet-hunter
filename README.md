@@ -7,8 +7,25 @@ Deep Learning course final project (HIT 60311) — Adir Buskila.
 A neural network that searches TESS light curves for planets seen crossing their star only once.
 Standard planet searches need repeating dips, so long-period planets are often missed.
 
-> **AI use.** The infrastructure code in this repository was written with Claude (Anthropic) and is
-> marked `# AI-assisted (Claude)` at the top of each file. See `docs/AI_USAGE.md`.
+> **AI use.** The code in this repository (pipeline, networks, experiments, vetting) was written with Claude (Anthropic) and is
+> marked `# AI-assisted (Claude)`. Claude also ran most experiments on its own. What was done when: [`docs/AI_USAGE.md`](docs/AI_USAGE.md);
+> every decision with its reason: [`docs/AUTO_DECISIONS.md`](docs/AUTO_DECISIONS.md).
+
+## Results so far (16 Dec 2026)
+Main number: how many clear transits (signal-to-noise ratio of at least 7) are found when 1% of the empty windows give a false alarm.
+
+| Method | Artificial transits, unseen M dwarfs | Real single transits up to 9.2 h (217) | Longer real ones (55) |
+|---|---|---|---|
+| **TransitUNet** (ours) | **89.7%** | 79.5% | 17% |
+| AstroNet-style CNN (strongest of 3 versions) | 86.2% | 83.3% | 28% |
+| Box search (classical) | 11% at signal-to-noise 10-15 | 36.4% | 45% |
+
+- The lead over AstroNet is 3.6 points (95% range 1.4 to 5.7) on artificial transits. On real transits found by other teams, mostly around Sun-like stars, there is
+  **no measurable lead**. Details: [`model_results`](results/model_results_2026-11-29.md), [`known_single_transits`](results/known_single_transits_2026-12-16.md).
+- The search of 17,284 light curves (sectors 99-108) ends with 10 stars that pass all automatic checks; by eye, 1 is promising and 4 are unclear. About 4 planets were
+  expected, 2 already known ones were found. Candidates are not discoveries; no names are published here. Sectors 89-98 (14,811 light curves) gave no promising new candidate.
+- Try it: [`notebooks/transit_hunter.ipynb`](notebooks/transit_hunter.ipynb) downloads a small sample, trains both networks and runs a small search
+  (16 minutes on a Kaggle T4 GPU).
 
 ## The idea in five slides
 From the proposal deck in [`presentation/`](presentation/): reveal.js with WebGL graphics. Run `presentation/present.cmd` to show it, or open [`presentation/deck.pdf`](presentation/deck.pdf).
@@ -26,22 +43,20 @@ The numbers are from the proposal (25 Nov 2026); newer results are in [`results/
 ## Layout
 ```
 src/transit_hunter/   the Python package
-  config.py           paths and pipeline settings (cadence, window length, injection ranges)
-  catalog.py          ExoFOP TOI table; masks transits of already-known candidates
-  download.py         downloads TESS light curves (lightkurve) into small .npz files
-  preprocess.py       cleaning, binning, detrending, normalization
-  inject.py           synthetic transits (batman)
-  dataset.py          PyTorch dataset: real light-curve windows + injected transits
-  baseline.py         box-search baseline, BLS wrapper, metrics
-  targets.py          M-dwarf target list, known-object flags, deep-dip screen
-  kaggle_ops.py       Kaggle credentials, weekly GPU-hour budget, notebook conversion
-scripts/              numbered command-line steps
+  data                catalog, targets, download, preprocess, inject, augment, dataset
+  networks            model (TransitUNet, AstroNetCNN), torch_transit (differentiable transit), losses, metrics, train
+  baseline            baseline.py: box search
+  search              search.py: whole light curves, 15 cross-fitted networks, events; two_scales.py: second, coarser look
+  vetting             vetting, centroid, background (asteroids), source_star, neighbours, exofop, vsx, dippers, bursts,
+                      candidates, fpp (TRICERATOPS), yields (expected number of planets), known_transits (test on real ones)
+scripts/              numbered steps; each file starts with what it does and how to run it
+notebooks/            the course notebook (built by scripts/19_build_notebook.py)
 tests/                offline tests (no network)
-kaggle/job/           the GPU job: job.yaml (what to run) + job_notebook.py (the Kaggle notebook)
-notebooks/            the final course notebook will live here
+kaggle/job/           the GPU job: job.yaml (what to run, with the history of all runs) + job_notebook.py
+presentation/         proposal deck, and the draft deck of the final video
 data/                 downloaded data (not in git)
-results/              figures and metrics
-docs/                 plan, research report, AI-usage log
+results/              tables and figures
+docs/                 plan, research report, decisions, AI-usage log
 ```
 
 ## Setup
@@ -53,19 +68,17 @@ uv pip install --python .venv/Scripts/python.exe -e ".[dev]"
 ```
 
 ## Pipeline
-```powershell
-.venv/Scripts/python.exe scripts/01_fetch_catalog.py            # ExoFOP TOI table
-.venv/Scripts/python.exe scripts/02_download_lightcurves.py --n 20
-.venv/Scripts/python.exe scripts/03_baseline_check.py           # dataset + box-search baseline (test split)
-```
+All commands: `.venv/Scripts/python.exe scripts/<name>`; the options are explained at the top of each script.
 
-Real sample (M dwarfs, TESS sectors 99-108, SPOC 2-min):
-```powershell
-.venv/Scripts/python.exe scripts/04_build_target_list.py        # data/catalogs/mdwarf_targets.csv
-.venv/Scripts/python.exe scripts/05_download_targets.py         # hours; safe to stop and restart
-.venv/Scripts/python.exe scripts/06_screen_dips.py              # flag light curves with very deep dips
-.venv/Scripts/python.exe scripts/03_baseline_check.py --targets # baseline on clean M dwarfs
-```
+| Step | Scripts |
+|---|---|
+| Star list and light curves (hours; safe to stop and restart) | `01_fetch_catalog`, `04_build_target_list`, `05_download_targets`, `06_screen_dips` |
+| Box-search baseline | `03_baseline_check --targets` |
+| Training (GPU) and comparison of networks | `kaggle_run`, then `26_compare_runs`, `27_star_bootstrap` |
+| Search of whole light curves | `09_crossfit_folds`, GPU job `search` or `20_search_local`, then `10_search_report` |
+| Checks of the dips found | `15_candidate_table` (runs all automatic checks), `18_vetting_sheets`, `23_other_sectors` |
+| Expected number of planets | `33_expected_yield` |
+| Test on real known single transits | `38_known_single_transits`, `39_two_scales` |
 
 ## GPU on Kaggle
 Put your Kaggle username and API token in `.env` (copy `.env.example`; `.env` is never committed).
@@ -73,9 +86,8 @@ Put your Kaggle username and API token in `.env` (copy `.env.example`; `.env` is
 .venv/Scripts/python.exe scripts/kaggle_sync_data.py            # upload code + data to a private Kaggle dataset
 .venv/Scripts/python.exe scripts/kaggle_run.py                  # run kaggle/job on a Kaggle GPU, fetch results
 ```
-A Claude Code scheduled task (`kaggle-daily-gpu`) runs `kaggle_run.py` every day at 09:00 and writes
-`results/kaggle/<date>/report.md`. It skips the run when nothing changed and keeps the week under
-25 GPU-hours (Kaggle's week starts Saturday 00:00 UTC). The PC must be on at 09:00.
+A Claude Code scheduled task runs `kaggle_run.py` several times a day. It skips the run when nothing changed and keeps the week under
+25 GPU-hours (Kaggle's week starts Saturday 00:00 UTC).
 
 ## How one training example is made
 1. Cut a window from a real light curve (default: 1024 points at 10-minute cadence, about 7 days).
