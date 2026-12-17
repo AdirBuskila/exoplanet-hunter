@@ -950,3 +950,13 @@ Format: date, decision, alternatives, why (with numbers), what to review.
   7 known ones found, 1 good and 7 unclear stars. If only the known and the good one are real, that is 8 of 17, which happens by chance in under 2% of cases. So the calculation is probably too high, or our checks and eyes throw real planets away. The
   calculation leaves out the pixel checks and uses a pass rate that was not measured for weak dips. **Next step for this:** send injected planets through every check, the pixel ones too.
 - **To review:** why light curves turned upside down cannot warn about every kind of noise; whether "8 of 17" should be said in the video (Claude thinks yes).
+
+## 2026-12-17 (daily task, run 17:30): the automatic checks do not throw planets away
+- **Why:** the three big searches should have found about 17 planets with one or two transits, and found fewer. Either the estimate is too high or our checks reject real planets.
+- **Test** (`scripts/47_full_chain_injection.py`, `results/full_chain_2026-12-17.md`): 10,085 artificial planets that the searches found went through the light-curve checks; 225 of the survivors (up to 4 Earth radii) also through the
+  pixel and catalogue checks, with the same dip put into the pixel images (`pixel_injection.py`).
+- **Result:** 80% pass everything below SNR 7, 89% at 7-10, 91-92% above. The pixel and catalogue checks reject 7 of 225. The dips in the pixels are as strong as those of confirmed planets (0.69 against 0.62 of the light-curve strength).
+- **Conclusion:** the checks do not explain the missing planets. Left: the estimate, or the look by eye. 28% of these real dips are too weak to be placed in the pixels, so "no clear spot" alone is no reason to reject a weak dip.
+- **Not included:** checks that compare two dips, and the look by eye. A blind test for the eye is written (`scripts/48_blind_look.py`) but has not run.
+- **Stopped early:** Adir needed the PC, so the search of sectors 79-84, the blind test and the full test suite wait.
+- **To review:** why artificial planets must go through the same steps as a real candidate, with the start and end that the search gives them.

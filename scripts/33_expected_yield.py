@@ -49,6 +49,13 @@ def binned_share(snr, hit) -> np.ndarray:
     return np.array([np.mean(hit[b == i]) if (b == i).any() else np.nan for i in range(len(SNR_EDGES) - 1)])
 
 
+def full_chain_share(curve: pd.DataFrame) -> np.ndarray:
+    """AI-assisted (Claude), 17 Dec: the share of planets found by the search that pass ALL checks, the pixel ones too
+    (scripts/47_full_chain_injection.py --report), for each of our SNR ranges."""
+    i = np.searchsorted(curve["snr_lo"].to_numpy(), SNR_EDGES[:-1], side="right") - 1
+    return curve["both"].to_numpy()[i]
+
+
 def known_planets(search: Path, inj: pd.DataFrame, cuts, lc_dir: Path = LC_DIR, r_max: float = 4.0) -> pd.DataFrame:
     """The check against reality: catalogued planets and open candidates (ExoFOP, up to r_max Earth radii) on our stars, by the number of
     their predicted transits that fall in our data, and how many of them have at least one transit above each cut."""
@@ -68,7 +75,8 @@ def known_planets(search: Path, inj: pd.DataFrame, cuts, lc_dir: Path = LC_DIR, 
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--search", type=Path, required=True)
-    ap.add_argument("--vetting", type=Path, required=True)
+    ap.add_argument("--vetting", type=Path)
+    ap.add_argument("--pass-curve", type=Path, help="17 Dec: pass_curve.csv of script 47 instead of --vetting: all checks, not only the light-curve ones")
     ap.add_argument("--date", required=True)
     ap.add_argument("--cuts", type=float, nargs="+", default=[0.96, 0.9, 0.7, 0.5])
     ap.add_argument("--n", type=int, default=40)
@@ -76,12 +84,17 @@ def main(argv=None):
     ap.add_argument("--targets", type=Path, help="its star list (default: the main one)")
     ap.add_argument("--md", type=Path, help="output file (default results/expected_yield_<date>.md)")
     a = ap.parse_args(argv)
+    if not (a.vetting or a.pass_curve):
+        ap.error("give --vetting or --pass-curve")
     inj = pd.read_csv(a.search / "injections_recovered.csv")
     events = pd.read_csv(a.search / "injected_events.csv")
     stars, lcs, n_all = light_curves(inj, pd.read_csv(a.search / "stars.csv"), load_targets(a.targets) if a.targets else load_targets(), a.lc_dir)
-    vet = pd.read_csv(a.vetting)
-    vetted = binned_share(vet["snr"].to_numpy(), vet["flags"].isna().to_numpy())
-    vetted = np.where(np.isfinite(vetted), vetted, np.nanmin(vetted))   # not measured below SNR 7: the lowest measured share
+    if a.pass_curve:
+        vetted = full_chain_share(pd.read_csv(a.pass_curve))
+    else:
+        vet = pd.read_csv(a.vetting)
+        vetted = binned_share(vet["snr"].to_numpy(), vet["flags"].isna().to_numpy())
+        vetted = np.where(np.isfinite(vetted), vetted, np.nanmin(vetted))   # not measured below SNR 7: the lowest measured share
     rep = inj[~inj["tuning"]]
     mid = rep[rep["b"] < 0.5]
     factor = float((mid["depth"] / mid["rp"] ** 2).median())
@@ -116,7 +129,7 @@ def main(argv=None):
              "frequencies: Dressing & Charbonneau 2015 (Kepler M dwarfs), 0.5-4 Earth radii, periods 0.5-200 days. Larger planets "
              "and longer periods are not included.", "",
              "## Expected number of planets", "",
-             "`crossing`: planets that cross their star at least once in searched data. `found`: at least one transit above the score cut that also passes the light-curve checks.",
+             f"`crossing`: planets that cross their star at least once in searched data. `found`: at least one transit above the score cut that also passes the {'light-curve and pixel' if a.pass_curve else 'light-curve'} checks.",
              "", "| transits in our data | crossing | " + " | ".join(f"found, score >= {c:g}" for c in a.cuts) + " |",
              "|---|---|" + "---|" * len(a.cuts)]
     for k in KINDS:
@@ -148,7 +161,8 @@ def main(argv=None):
     for i, (lo, hi) in enumerate(zip(SNR_EDGES, SNR_EDGES[1:])):
         lines.append(f"| {lo:g}-{hi:g} | " + " | ".join(f"{curves[c][i]:.2f}" for c in a.cuts) + f" | {vetted[i]:.2f} |")
     lines += ["", f"Median noise per 10-minute point: {np.median(lcs['sigma']) * 1e3:.1f} parts per thousand. Central transits are {factor:.2f} x (Rp/Rs)^2 deep. "
-              "The share that passes the checks was not measured below SNR 7; the value at 7-10 is used there, which is probably too high."]
+              + ("The share that passes the checks is measured on artificial planets that the search found, with all checks (`scripts/47_full_chain_injection.py`)."
+                 if a.pass_curve else "The share that passes the checks was not measured below SNR 7; the value at 7-10 is used there, which is probably too high.")]
     md = a.md or ROOT / "results" / f"expected_yield_{a.date}.md"
     md.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(md.read_text(encoding="utf-8"))
