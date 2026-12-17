@@ -3,7 +3,7 @@ import numpy as np
 import pytest
 import torch
 
-from transit_hunter.look_inside import attention, encoder_maps, far_share, stages
+from transit_hunter.look_inside import attention, encoder_maps, far_share, plot_steps, stages
 from transit_hunter.model import ModelConfig, TransitUNet, n_params
 
 
@@ -66,3 +66,16 @@ def test_explained_numbers_match_the_network_and_the_results_file(net):
     for name in ("clear dips", "empty windows"):
         for share in res[f"attention farther than 12 h, {name}"]["mean"]:
             assert f"{share:.0%}" in text
+
+
+def test_picture_of_every_step_with_the_notebooks_call(net):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    from transit_hunter.config import PipelineConfig
+    x = np.random.default_rng(0).normal(size=(2, 1024)).astype(np.float32)
+    x[1] = 1
+    fig, out = plot_steps(net, x, 0.01, PipelineConfig(), 0.4)
+    assert len(fig.axes) == 6 and out["seg"].shape == (1, 1024)
+    plt.close(fig)
