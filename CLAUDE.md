@@ -356,8 +356,8 @@ confirmation needs follow-up by other teams.
 - 17 Dec 01:30 (daily task): CONTEXT TEST: `context_use.py` + `scripts/41_context_use.py` (~45 min on the CPU the first time, scores cached in `data/processed/context_use.npz`),
   `results/context_use_2026-12-17.md` (its "Reading" part is written by hand: rerunning with the same --md deletes it). Far light curve (> 12 h from the dip) in random order against only reversed (control):
   TransitUNet loses 10.3 points more (3.8 to 19.2; final training 23.2), the same size without transformer -0.3, AstroNet +2.2: only the transformer network uses the order of the far light curve. Never
-  quote the raw losses (16-36 points): most of that is the cut itself. 51 of 501 findable dips missed, 48 of them by AstroNet too: dips partly filled by noise or detrending, or missing points; better cleaning may
-  help more than a better network (idea, untested). Sector 110 still not at MAST (17 Dec). GPU: run 19 goes out Sat 19 Dec.
+  quote the raw losses (16-36 points): most of that is the cut itself. 51 of 501 findable dips missed, 48 of them by AstroNet too: bad luck (noise left 80% of the depth; more missing points). Our 2-day
+  detrend removes only 4% of a dip (8% of the missed ones), 3-4 days would give back 1-4 points: not worth retraining. Sector 110 still not at MAST (17 Dec). GPU: run 19 goes out Sat 19 Dec.
 - Prior work to stay clear of: ExoMiner++ (arXiv:2502.09790), ExoMiner++ 2.0 (arXiv:2601.14877),
   Salinas et al. transformer without phase folding (arXiv:2502.07542), Planet Hunters TESS
   (arXiv:2011.13944). Our niche must be narrower: a stellar population and/or the newest sectors.

@@ -891,6 +891,8 @@ Format: date, decision, alternatives, why (with numbers), what to review.
   training +23.2, range 16.0 to 29.6).
 - **Decision 2:** the report gives only the part beyond the control: 10 points for TransitUNet, nothing measurable without transformer. It does not say that our lead over AstroNet comes from this.
 - **Alternatives:** showing attention maps (pretty, but they do not show what the network needs); reporting the 32 to 36 points (too big, mostly the cut).
-- **Missed dips:** 51 of 501 clear dips are missed, 48 of them by AstroNet too; mostly the dip was partly filled by noise or our detrending, or points are missing.
+- **Missed dips:** 51 of 501 clear dips are missed, 48 of them by AstroNet too; mostly bad luck: noise left 80% of the depth (found ones: 100%), and points are missing more often.
+- **Decision 3:** no new training with gentler cleaning. I first wrote that better cleaning might help more than a better network, then measured it: cleaning removes 4% of a dip (8% of the missed ones), and a running
+  median of 3 or 4 days would give back only 1 to 4 points of depth.
 - **Honest note:** the control came after the first scores, so it was not planned; it made the claim smaller.
 - **To review:** why a control is needed whenever a network sees changed data; a good minute for the video.

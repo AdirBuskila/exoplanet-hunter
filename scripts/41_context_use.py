@@ -27,7 +27,7 @@ from pathlib import Path
 
 import numpy as np
 
-from transit_hunter.context_use import dip_features, effects, reverse_far, shuffle_far, strongest_dip
+from transit_hunter.context_use import dip_features, effects, reverse_far, shuffle_far, strongest_dip, surviving_depth
 from transit_hunter.metrics import FINDABLE_SNR
 
 _spec = importlib.util.spec_from_file_location("star_bootstrap", Path(__file__).with_name("27_star_bootstrap.py"))
@@ -93,6 +93,32 @@ def score_control(log=print) -> dict:
             out[f"c_{key}"] = np.stack([torch.cat([m(c)["window"] for c in z.split(256)]).numpy() for _, m in models(key)])
             log("control", key, flush=True)
     return out
+
+
+def score_cleaning(d: dict, days=(2.0, 3.0, 4.0)) -> dict:
+    """For every findable transit: the share of the dip that survives our cleaning with a running median of 2 (ours), 3 and 4 days, and the
+    mean depth over the dip as a share of its deepest point (a dip is not a box)."""
+    from dataclasses import replace
+
+    from transit_hunter.config import CATALOG_DIR, LC_DIR, PipelineConfig
+    from transit_hunter.inject import inject
+    from transit_hunter.train import eval_datasets, load_splits
+    splits, star_table, toi = load_splits(LC_DIR, CATALOG_DIR)
+    ds = eval_datasets({**splits, "val": splits["val"][:1]}, PipelineConfig(), star_table, toi)[1]
+    clear = np.flatnonzero((d["y"] > 0.5) & (d["snr"] >= FINDABLE_SNR))
+    survive, shape = np.full((len(days), len(d["y"])), np.nan), np.full(len(d["y"]), np.nan)
+    for k, n_days in enumerate(days):
+        ds.cfg = cfg = replace(PipelineConfig(), detrend_window_days=n_days)
+        lo, hi = cfg.pad, cfg.pad + cfg.window
+        for i in clear:
+            g = ds.get_numpy(i)
+            p, (li, start) = g["transit"], ds.index[i]
+            t, f = (v[start:start + cfg.context] for v in ds._lcs[li])
+            put_in = (1 - inject(t, np.ones(t.size), p, exp_time_days=cfg.cadence_days)[0])[lo:hi]
+            a, b = (ds._render(t, f, q, None, None, lo, hi)[0] for q in (p, None))
+            survive[k, i] = surviving_depth(a, b, put_in, g["mask"])
+            shape[i] = put_in[g["mask"] > 0.5].mean() / g["params"][0]
+    return dict(survive=survive, shape=shape)
 
 
 def score(log=print) -> dict:
@@ -190,7 +216,11 @@ def main(argv=None):
     if f"c_{next(iter(GROUPS))}" not in d:
         d.update(score_control())
         np.savez_compressed(a.cache, **d)
+    if "survive" not in d:
+        d.update(score_cleaning(d))
+        np.savez_compressed(a.cache, **d)
     y, snr, tic = d["y"], d["snr"], d["tic"]
+    d["depth_left"] = d["depth_left"] / d["shape"]         # against the mean depth that was put in, not the deepest point
     S = {g: d[f"s_{g}"] for g in GROUPS}
     n_h = len(HOURS)                       # the control is scored as one more column behind the distances
     full_b, full_d = context_table({g: np.concatenate([S[g], d[f"c_{g}"][:, None]], 1) for g in GROUPS}, y, snr, tic, a.n_boot)
@@ -256,6 +286,11 @@ def main(argv=None):
     L += ["", f"Missed by most of the 5 TransitUNets: {int(missed.sum())} of {int(use.sum())}. With the depth that is really left and the star's own slow noise counted, "
           f"{100 * (real[missed] < 7).mean():.0f}% of them have a signal-to-noise ratio below 7, against {100 * (real[use & ~missed] < 7).mean():.0f}% of the found ones "
           f"(median {np.median(real[missed]):.1f} against {np.median(real[use & ~missed]):.1f})."]
+    L += ["", "What our cleaning removes (the same light curve cleaned with and without the planet, so no noise in this number; medians):", "",
+          "| Running median | dip left, missed ones | dip left, found ones |", "|---|---|---|"]
+    L += [f"| {n} days{' (ours)' if n == 2 else ''} | {100 * np.nanmedian(v[missed]):.0f}% | {100 * np.nanmedian(v[use & ~missed]):.0f}% |" for n, v in zip((2, 3, 4), d["survive"])]
+    L += ["", f"Measured depth, noise included: {100 * np.median(d['depth_left'][missed]):.0f}% of the true one for the missed dips, {100 * np.median(d['depth_left'][use & ~missed]):.0f}% for the found ones. "
+          f"More than a fifth of the dip's points are missing in {100 * (d['missing'][missed] > 0.2).mean():.0f}% of the missed dips and {100 * (d['missing'][use & ~missed] > 0.2).mean():.0f}% of the found ones.", ""]
     both = use & (shares["astro_inv"] < 0.5) & missed
     L += [f"Of those {int(missed.sum())}, AstroNet misses {int(both.sum())} too."]
     a.md.write_text("\n".join(L) + "\n", encoding="utf-8")

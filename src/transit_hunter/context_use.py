@@ -67,6 +67,15 @@ def dip_features(x, valid, mask, depth_sigma: float) -> dict:
                 edge=int(min(lo, x.size - hi)))
 
 
+def surviving_depth(cleaned_with, cleaned_without, put_in, mask) -> float:
+    """Share of an injected dip that our own cleaning leaves. The same noise is cleaned with and without the planet, so the difference
+    is the dip alone, without noise. put_in: the dip as it was injected (positive = darker)."""
+    ok = (np.asarray(mask) > 0.5) & np.isfinite(cleaned_with) & np.isfinite(cleaned_without)
+    if not ok.any():
+        return float("nan")
+    return float((np.asarray(cleaned_without)[ok] - np.asarray(cleaned_with)[ok]).mean() / np.asarray(put_in)[ok].mean())
+
+
 def _logistic(X, y, w, iters: int = 30, ridge: float = 1e-3) -> np.ndarray:
     """Weighted logistic regression by Newton steps; y may be a share between 0 and 1. Returns [intercept, slopes]."""
     A = np.column_stack([np.ones(len(X)), X])

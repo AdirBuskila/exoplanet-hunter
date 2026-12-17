@@ -90,3 +90,12 @@ def test_reverse_far_makes_the_same_seams_but_keeps_the_waves():
     assert np.array_equal(out[431:], x[431:][::-1])
     assert np.array_equal(np.sort(out), np.sort(x))
     assert np.corrcoef(out[431:-1], out[432:])[0, 1] > 0.9
+
+
+def test_surviving_depth_is_the_share_of_the_dip_that_cleaning_leaves():
+    from transit_hunter.context_use import surviving_depth
+    put_in = np.array([0, 0, 0.01, 0.02, 0.01, 0])
+    without = np.array([0.5, -0.2, 0.1, np.nan, 0.3, 0.0])      # the star's own light; one missing point
+    cleaned = without - 0.75 * put_in
+    assert surviving_depth(cleaned, without, put_in, put_in > 0) == pytest.approx(0.75)
+    assert np.isnan(surviving_depth(np.full(6, np.nan), without, put_in, put_in > 0))
