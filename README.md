@@ -42,6 +42,9 @@ The numbers are from the proposal (25 Nov 2026); newer results are in [`results/
 | ![The most convincing fake single dip: a binary star](docs/img/deck/06-binary-stars.jpg) | |
 | **The main false positive.** Eclipsing binary stars, and how the screen catches them. | |
 
+## How the network works
+Step by step, in plain words, with the output of every layer for one light curve: [`docs/MODEL_EXPLAINED.md`](docs/MODEL_EXPLAINED.md).
+
 ## Layout
 ```
 src/transit_hunter/   the Python package
