@@ -249,6 +249,25 @@ def search_many(items, members: list[Member], device, cfg: PipelineConfig) -> li
 VARIANTS = ("real", "inverted", "injected")
 
 
+# AI-assisted (Claude), 17 Dec
+def saved_part(folder: Path | None, tag: dict, make):
+    """make() -> results of one part of a search, kept in `folder` so that a stopped search continues there. The file name is the hash of
+    `tag` (light curves, models, settings, variant): a search that differs in anything never picks up another one's part."""
+    if folder is None:
+        return make()
+    import hashlib
+    import pickle
+    path = Path(folder) / (hashlib.sha256(json.dumps(tag, sort_keys=True).encode()).hexdigest()[:24] + ".pkl")
+    if path.exists():
+        return pickle.loads(path.read_bytes())
+    out = make()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_bytes(pickle.dumps(out))
+    tmp.replace(path)                                   # a half-written part never gets the final name
+    return out
+
+
 def _star_lookup(targets) -> dict[int, tuple[float, float]]:
     """TIC -> (radius Rsun, density solar) where the TIC values are usable (same rule as training)."""
     from .dataset import MIN_RSTAR
@@ -276,11 +295,12 @@ def check_fold_table(members: list[Member], table_sha: str, expected_fold_sha: s
 
 def run_search(lc_dir, catalog_dir, models_dir, out_dir, variants=VARIANTS, seed: int = 2026,
                max_files: int = 0, chunk: int = 300, device=None, log=print,
-               expected_fold_sha: str | None = None) -> dict:
+               expected_fold_sha: str | None = None, parts_dir: Path | None = None) -> dict:
     """Search every light curve of mdwarf_targets.csv, for each variant (real / inverted / injected), with
     the models each star is allowed (allowed_members). Writes per variant into out_dir/<variant>/:
     windows.csv.gz, steps.npz (prob float16 concatenated, offset, n, lc_id), lightcurves.csv and, for the
-    injected variant, injections.csv. Every star's models are checked BEFORE any scoring."""
+    injected variant, injections.csv. Every star's models are checked BEFORE any scoring.
+    parts_dir: keep every finished chunk there, so that a stopped search continues (scripts/20_search_local.py)."""
     import time as _time
     from concurrent.futures import ThreadPoolExecutor
 
@@ -340,8 +360,15 @@ def run_search(lc_dir, catalog_dir, models_dir, out_dir, variants=VARIANTS, seed
             mem = allowed[lcs["tic"].iloc[ids[0]]]
             for c in range(0, len(ids), chunk):
                 part = ids[c:c + chunk]
-                for i, r in zip(part, search_many([(data[i][0], fluxes[i]) for i in part], mem, device, cfg)):
+                tag = dict(variant=variant, seed=seed if variant == "injected" else None, models=[m.name for m in mem],
+                           models_dir=str(Path(models_dir).resolve()), pipeline=repr(cfg),
+                           files=[[lcs["file"][i], paths[i].stat().st_size, *([int(i), str(stars.get(int(lcs["tic"][i])))] if variant == "injected" else [])]
+                                  for i in part])
+                found = saved_part(parts_dir, tag, lambda: search_many([(data[i][0], fluxes[i]) for i in part], mem, device, cfg))
+                for i, r in zip(part, found):
                     results[i] = r
+                if parts_dir is not None:
+                    log(f"  {variant}: {sum(r is not None for r in results)}/{len(results)} light curves")
         win = pd.concat([pd.DataFrame(dict(lc_id=row.lc_id, tic=row.tic, sector=row.sector, start=r["starts"],
                                            t_start=r["t_start"], prob_mean=r["prob_mean"], prob_std=r["prob_std"],
                                            **r["phys"]))

@@ -247,3 +247,40 @@ def test_windows_keep_full_time_precision(tmp_path, make_lc_file):
     r = win.iloc[0]
     time, _ = load_binned(lc_dir / lcs.set_index("lc_id").loc[r["lc_id"], "file"], CFG)
     assert abs(r["t_start"] - time[int(r["start"]) + CFG.pad]) < 1e-6
+
+
+# AI-assisted (Claude), 17 Dec: a stopped CPU search continues inside a variant
+def test_stopped_search_continues_and_gives_the_same_result(tmp_path, make_lc_file, monkeypatch):
+    import transit_hunter.search as S
+    lc_dir, cat, models = search_fixture(tmp_path, make_lc_file)[:3]
+    kw = dict(variants=("real", "injected"), chunk=1)
+    run_search_ok(lc_dir, cat, models, tmp_path / "whole", **kw)
+    real_many, calls = S.search_many, []
+
+    def stops(*a, **k):
+        calls.append(1)
+        if len(calls) == 3:
+            raise KeyboardInterrupt                      # the run ended here
+        return real_many(*a, **k)
+
+    monkeypatch.setattr(S, "search_many", stops)
+    parts = dict(parts_dir=tmp_path / "parts", **kw)
+    with pytest.raises(KeyboardInterrupt):
+        run_search_ok(lc_dir, cat, models, tmp_path / "split", **parts)
+    assert len(list((tmp_path / "parts").glob("*.pkl"))) == 2
+    run_search_ok(lc_dir, cat, models, tmp_path / "split", **parts)
+    total = len(calls) - 1                               # the interrupted call is done again, the two finished ones are not
+    assert total == len(list((tmp_path / "parts").glob("*.pkl")))
+    for v in ("real", "injected"):
+        a, b = (np.load(tmp_path / o / v / "steps.npz")["prob"] for o in ("whole", "split"))
+        assert np.array_equal(a, b, equal_nan=True)
+        a, b = ((tmp_path / o / v / "lightcurves.csv").read_text() for o in ("whole", "split"))
+        assert a == b
+
+
+def test_saved_parts_are_not_mixed_up(tmp_path):
+    from transit_hunter.search import saved_part
+    assert saved_part(tmp_path, dict(variant="real"), lambda: 1) == 1
+    assert saved_part(tmp_path, dict(variant="real"), lambda: 2) == 1
+    assert saved_part(tmp_path, dict(variant="inverted"), lambda: 3) == 3
+    assert saved_part(None, dict(variant="real"), lambda: 4) == 4

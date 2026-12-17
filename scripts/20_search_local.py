@@ -8,6 +8,7 @@ and seed, so the same injected planets; the only difference is 32-bit arithmetic
 Outputs: <out>/<variant>/ as on Kaggle, plus <out>/summary_local.json, written last (= the search is complete).
 16 Dec: the variants run one after the other and each leaves <out>/summary_<variant>.json when it is done, so a stopped search
 continues with the next variant when the same command is started again (light curves and injected planets stay the same: fixed seed).
+17 Dec: every finished part of 300 light curves is kept in <out>/parts/, so at most a few minutes of work are lost.
 """
 import argparse
 import json
@@ -54,7 +55,7 @@ def main():
     args = ap.parse_args()
     s = run_variants(Path(args.out), lambda v: run_search(
         args.lc_dir, args.catalog_dir, args.models, args.out, variants=(v,), max_files=args.max_files,
-        expected_fold_sha=args.fold_sha256, log=lambda m: print(m, flush=True)))
+        expected_fold_sha=args.fold_sha256, parts_dir=Path(args.out) / "parts", log=lambda m: print(m, flush=True)))
     print(json.dumps(s, indent=1))
 
 
