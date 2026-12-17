@@ -2,7 +2,7 @@ DRAFT by Claude (AI), 16 Dec 2026, for Adir to check, correct and rewrite in his
 
 # Video script: One dip, no repeat
 
-Course: the video must be 10-15 minutes. This draft has about 1,300 words to speak, about 9 minutes at a calm pace; your own parts bring it to 10-12. Every number comes from the
+Course: the video must be 10-15 minutes. This draft has about 1,350 words to speak, about 9 minutes at a calm pace; your own parts bring it to 10-12. Every number comes from the
 file named under "Source": open it before you say the number. `[ADIR: ...]` marks what only you can say.
 
 | # | Part | Minutes | On screen |
@@ -69,11 +69,12 @@ training had almost none. If the network looks a second time, with two points av
 did not use it there. So both networks work on real planets, but my lead over AstroNet is only shown for small stars and artificial planets.
 
 I also removed parts of the network and trained again. Without the transformer it finds about two points less and marks the place of the dip less
-exactly. A bigger network without the transformer does not repair that. The loss for drawing the dip again, and the artificial flares, gave no
+exactly. A bigger network without the transformer does not repair that. I also checked that the transformer does what it is there for. I mixed up the light curve farther than 12 hours from
+the dip. My network then found 10 points fewer dips than in a control where that part only ran backwards. For the network without the transformer it made no difference which of the two I did. The loss for drawing the dip again, and the artificial flares, gave no
 benefit that I could measure.
 
 Source: `results/model_results_2026-11-29.md`, `results/known_single_transits_2026-12-16.md`, `results/two_scales_2026-12-16.md`,
-`results/calibration_2026-12-16.md`, notebook section 7.
+`results/calibration_2026-12-16.md`, `results/context_use_2026-12-17.md`, notebook section 7.
 
 ## 6. What went wrong
 **The physics head made detection worse.** Trained together, detection fell from about 91 to 87 percent. The reason was the path of its gradients into the

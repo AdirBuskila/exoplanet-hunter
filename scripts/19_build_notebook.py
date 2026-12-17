@@ -178,6 +178,10 @@ includes zero means: not proven.
   no transformer, but wider layers until it is as big as the full model (1.57 M parameters against 1.59 M). It is no better than
   the small one. So the gain comes from the transformer, not from size. For marking the dip this is clear; for finding dips
   both ranges just include zero, so it is likely, not proven.
+- **Does the transformer do what it was built for?** It should judge a dip against the rest of the window. We tested this without new training: everything
+  farther than 12 hours from the dip was put in random order. As a control the same part was only reversed in time, which keeps the star's slow waves.
+  TransitUNet finds 10 points fewer dips with random order than in the control (4 to 19); for the equally big network without transformer the
+  two are the same (-0.3 points, range -8 to +9). So only the network with the transformer uses the order of the far light curve (`results/context_use_2026-12-17.md`).
 - The **redraw-the-dip loss** and the **synthetic flares and spots** show no measurable benefit for detection."""),
     (CODE, """display(demo.ABLATIONS)"""),
     (MD, """### A fair comparison with the baseline
@@ -290,6 +294,8 @@ been looked at.
   those it found were already known. More upside-down dips than real ones (92 against 40) pass the light-curve checks, so the
   list as a whole is not a detection: each candidate needs its own evidence.
 
+- **"Clear" dips that are not clear.** TransitUNet misses 51 of 501 clear test dips, and AstroNet misses 48 of the same 51. They are mostly
+  bad luck: noise left only 80% of the depth (100% in the found ones), and points are missing more often. Our own cleaning removes just 8% of these dips.
 - **A score is not the chance of a planet.** The networks learned with a transit in every second window. There, 98% of the windows with a score of
   0.9 or more really have one. In the sky we expect a transit in about 1 of 170 windows, so most high scores are noise: a score of 0.96 on
   one window is worth about 13%, and less for small planets (`results/calibration_2026-12-16.md`). That is why the score limit comes from upside-down light curves

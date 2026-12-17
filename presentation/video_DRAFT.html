@@ -158,7 +158,7 @@
       <tr><td>transformer, other layers made wider</td><td>88.8%</td><td>0.891</td><td class="hl">size does not repair it</td></tr>
       <tr><td>loss for drawing the dip again</td><td>91.3%</td><td>0.931</td><td>no benefit measured</td></tr>
       <tr><td>artificial flares, spots, time reversal</td><td>90.5%</td><td>0.928</td><td>no benefit measured</td></tr></table><p class="foot">Overlap = Dice score (1 = perfect). Trained without upside-down noise, so the first row differs a little from the results slide. Source: results/model_results_2026-11-29.md</p></div></div>
-<aside class="notes"><p><b>DRAFT, slide 8</b></p><p>I also removed parts of the network and trained again. Without the transformer it finds about two points less and marks the place of the dip less exactly. A bigger network without the transformer does not repair that. The loss for drawing the dip again, and the artificial flares, gave no benefit that I could measure.</p></aside>
+<aside class="notes"><p><b>DRAFT, slide 8</b></p><p>I also removed parts of the network and trained again. Without the transformer it finds about two points less and marks the place of the dip less exactly. A bigger network without the transformer does not repair that. I also checked that the transformer does what it is there for. I mixed up the light curve farther than 12 hours from the dip. My network then found 10 points fewer dips than in a control where that part only ran backwards. For the network without the transformer it made no difference which of the two I did. The loss for drawing the dip again, and the artificial flares, gave no benefit that I could measure.</p></aside>
 </section>
 
 <!-- 9 -->

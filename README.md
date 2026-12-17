@@ -22,6 +22,8 @@ Main number: how many clear transits (signal-to-noise ratio of at least 7) are f
 
 - The lead over AstroNet is 3.6 points (95% range 1.4 to 5.7) on artificial transits (2.2 points, 0.2 to 4.6, when 5 trainings of each vote together). On real transits found by other teams, mostly around Sun-like stars, there is
   **no measurable lead**. Details: [`model_results`](results/model_results_2026-11-29.md), [`known_single_transits`](results/known_single_transits_2026-12-16.md).
+- The transformer does its job: if the light curve farther than 12 hours from the dip is put in random order, TransitUNet finds 10 points fewer dips (4 to 19) than in a control
+  where that part is only reversed; for an equally big network without transformer it makes no difference. Details: [`context_use`](results/context_use_2026-12-17.md).
 - The search of 17,284 light curves (sectors 99-108) ends with 10 stars that pass all automatic checks; by eye, 1 is promising and 4 are unclear. About 4 planets were
   expected, 2 already known ones were found. Candidates are not discoveries; no names are published here. Sectors 89-98 (14,811 light curves) gave no promising new candidate.
 - Try it: [`notebooks/transit_hunter.ipynb`](notebooks/transit_hunter.ipynb) downloads a small sample, trains both networks and runs a small search
@@ -79,6 +81,7 @@ All commands: `.venv/Scripts/python.exe scripts/<name>`; the options are explain
 | Checks of the dips found | `15_candidate_table` (runs all automatic checks), `18_vetting_sheets`, `23_other_sectors` |
 | Expected number of planets | `33_expected_yield` |
 | Test on real known single transits | `38_known_single_transits`, `39_two_scales` |
+| Honest probabilities; does the network use the context | `40_calibration`, `41_context_use` |
 
 ## GPU on Kaggle
 Put your Kaggle username and API token in `.env` (copy `.env.example`; `.env` is never committed).
