@@ -50,6 +50,8 @@ the time of the dip and the size of the planet, and draws the dip again with a t
 
 [ADIR: explain in your own words why a U-Net, why attention, and what "gradients can flow through" means. This is the part where the video must show that you understand the network.]
 
+To prepare: read `docs/MODEL_EXPLAINED.md` (every step with a picture, and seven questions to test yourself). Its picture also works on screen.
+
 Source: `src/transit_hunter/model.py`, `docs/superpowers/specs/2026-11-29-model-architecture-design.md`.
 
 ## 5. Results against the baselines

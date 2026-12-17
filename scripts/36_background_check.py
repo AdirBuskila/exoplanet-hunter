@@ -14,7 +14,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from transit_hunter.background import BackgroundThresholds, background_test
+from transit_hunter.background import BackgroundThresholds, background_test, uneven_sky_test
 from transit_hunter.centroid import tpf_path
 from transit_hunter.config import DATA, RESULTS_DIR
 
@@ -22,8 +22,8 @@ TPF_DIR = DATA / "processed" / "tpf"
 
 
 def background_table(events: pd.DataFrame, tpf_dir: Path = TPF_DIR, th: BackgroundThresholds = BackgroundThresholds()) -> pd.DataFrame:
-    """events + the bkg_* columns. One pixel movie is loaded once per (star, sector)."""
-    events = events.drop(columns=[c for c in events if c.startswith("bkg_")])
+    """events + the bkg_* and (17 Dec) sky_* columns. One pixel movie is loaded once per (star, sector)."""
+    events = events.drop(columns=[c for c in events if c.startswith(("bkg_", "sky_"))])
     rows = {}
     for (tic, sector), g in events.groupby(["tic", "sector"]):
         p = tpf_path(tic, sector, tpf_dir)
@@ -32,8 +32,9 @@ def background_table(events: pd.DataFrame, tpf_dir: Path = TPF_DIR, th: Backgrou
             with np.load(p) as z:
                 movie = (z["time"], z["flux"], z["target_xy"], z["aperture"])
         for i, r in g.iterrows():
-            rows[i] = (background_test(np.zeros(1), np.zeros((1, 1)), 0, 0) if movie is None else
-                       background_test(movie[0], movie[1], float(r["t_start"]), float(r["t_end"]), movie[2], movie[3], th=th))
+            args = ((np.zeros(1), np.zeros((1, 1)), 0, 0) if movie is None else
+                    (movie[0], movie[1], float(r["t_start"]), float(r["t_end"]), movie[2], movie[3]))
+            rows[i] = {**background_test(*args, th=th), **uneven_sky_test(*args, th=th)}
     return events.join(pd.DataFrame.from_dict(rows, orient="index"))
 
 

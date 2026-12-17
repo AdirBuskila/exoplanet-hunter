@@ -164,13 +164,15 @@ def download_tpf(url: str, tic: int, sector: int, out_dir: Path, raw_dir: Path, 
 # ----------------------------------------------------------------------------------------------------------
 # The test itself (pure numpy; no downloads)
 # ----------------------------------------------------------------------------------------------------------
-def difference_image(time, flux, t_start: float, t_end: float, gap_frac: float = 0.25, min_frac: float = 0.5):
+def difference_image(time, flux, t_start: float, t_end: float, gap_frac: float = 0.25, min_frac: float = 0.5,
+                     side: str | None = None):
     """(diff, out_image, n_in, n_out): diff = mean image outside the dip - mean image inside it.
 
     "Outside" = one dip-length before and one after, each separated from the dip by gap_frac of its length (so
     the ingress and egress, where the star is half dimmed, are in neither group). Both sides are needed: with
     one side only, any slow drift of the star would look like missing light. Returns None when the dip or one
     side has fewer than min_frac of the images it should have.
+    17 Dec: side = "before" or "after" uses only that side (for a dip next to a gap; good enough for the sky, not for a moving star).
     """
     time = np.asarray(time)
     dur = t_end - t_start
@@ -182,8 +184,12 @@ def difference_image(time, flux, t_start: float, t_end: float, gap_frac: float =
     inside = (time >= t_start) & (time <= t_end)
     before = (time >= t_start - gap - dur) & (time < t_start - gap)
     after = (time > t_end + gap) & (time <= t_end + gap + dur)
-    if inside.sum() < need or before.sum() < need or after.sum() < need:
+    if inside.sum() < need or (side != "after" and before.sum() < need) or (side != "before" and after.sum() < need):
         return None
+    if side is not None:
+        one = before if side == "before" else after
+        out = np.nanmean(flux[one], axis=0)
+        return out - np.nanmean(flux[inside], axis=0), out, int(inside.sum()), int(one.sum())
     # the two sides get equal weight, so a straight-line drift across the dip cancels exactly
     out = 0.5 * (np.nanmean(flux[before], axis=0) + np.nanmean(flux[after], axis=0))
     diff = out - np.nanmean(flux[inside], axis=0)
@@ -248,7 +254,8 @@ def find_spot(diff, controls) -> tuple[int, int]:
     return peak_pixel(diff, near=peak_pixel(box_snr_map(diff, controls)), radius=1)
 
 
-def control_images(time, flux, t_start: float, t_end: float, n: int = 40, seed: int = 0, keep_out: float = 2.0):
+def control_images(time, flux, t_start: float, t_end: float, n: int = 40, seed: int = 0, keep_out: float = 2.0,
+                   side: str | None = None):
     """Difference images at up to n other times of the sector (same dip length), at least keep_out dip-lengths
     away from the real dip. They show what noise and the star's own variability put into a difference image."""
     time = np.asarray(time)
@@ -262,7 +269,7 @@ def control_images(time, flux, t_start: float, t_end: float, n: int = 40, seed: 
     for s in rng.uniform(lo, hi, size=6 * n):
         if abs((s + dur / 2) - (t_start + dur / 2)) < (keep_out + 1.0) * dur + span:
             continue
-        d = difference_image(time, flux, s, s + dur)
+        d = difference_image(time, flux, s, s + dur, side=side)
         if d is not None and np.isfinite(d[0]).all():
             out.append(d[0])
             if len(out) == n:

@@ -1,18 +1,17 @@
 # Plan
 
-Proposal due 7 Jan 2027. Final submission 14 Feb 2027.
+Proposal due 7 Jan 2027. Final submission 14 Feb 2027. Updated by Claude on 17 Dec 2026.
 
-| Weeks | Dates | Work | Status |
-|---|---|---|---|
-| 1 | 22-28 Nov | Infrastructure: environment, download, preprocessing, injection, dataset, box baseline, tests | done |
-| 2-3 | 25 Nov - 12 Dec | Target sample chosen (M dwarfs, sectors 99-108, SPOC 2-min). Bulk download. Dip screen. Baseline numbers on the real sample. Kaggle GPU + daily 09:00 task. | done 25 Nov: 17,284 light curves, 9,174 clean stars, baseline AUC 0.61 |
-| 3-6 | 13 Dec - 2 Jan | Design and train the model (CNN + transformer + physics decoder). AstroNet-style CNN baseline (first Kaggle training job). | designed and built 29 Nov (TransitUNet, AstroNet baseline, training job); training runs, ablations and ensemble next |
-| 6 | 3-7 Jan | Write and submit the proposal | deck drafted 25 Nov (`presentation/`) |
-| 6-9 | 8-24 Jan | Search the target sample. Vetting checks. Recover known single-transit TOIs. | |
-| 9-12 | 25 Jan - 14 Feb | Evaluation, final notebook, video, AI appendix. Submit. | |
-| after | Feb-Mar | ExoFOP submission (CTOIs), Zenodo release, optional Research Note | |
+| Dates | Work | Status |
+|---|---|---|
+| 22 Nov - 12 Dec | Star sample (M dwarfs, sectors 99-108), download, cleaning, artificial transits, box search | done |
+| 29 Nov - 16 Dec | TransitUNet and AstroNet, trained and compared with several seeds; parts removed one by one | done |
+| 5 - 15 Dec | Search of sectors 99-108 with 15 networks; checks of the dips found | done: 1 star looks good, 4 unclear |
+| 16 - 20 Dec | Older sectors 79-98 and new sector 109 | 89-98 and 109 done; 79-88 running |
+| from 19 Dec | GPU: run 19 (longer transits), run 20 (repaired physics head) | waits for the new GPU week |
+| until 7 Jan | Proposal | written; Adir hands it in |
+| until mid-January | Final notebook and numbers fixed | notebook runs on a Kaggle GPU; update after runs 19 and 20 |
+| January - 14 Feb | Video, report texts, AI appendix: Adir's own words | drafts exist (`docs/VIDEO_SCRIPT_DRAFT.md`, `docs/AI_APPENDIX_DRAFT.md`) |
+| February and later | Candidates to ExoFOP (Adir), optional Research Note | open |
 
-## Next decisions
-1. Target sample (see CLAUDE.md, "Open decisions").
-2. Cadence and window length.
-3. Architecture details.
+Good place to start for the video: [`MODEL_EXPLAINED.md`](MODEL_EXPLAINED.md), the network step by step.

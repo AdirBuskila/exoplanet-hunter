@@ -167,6 +167,19 @@ print("Demo (this notebook):")
 display(pd.DataFrame(rows).round(3))
 print("Full scale (project results):")
 display(demo.FULL_SCALE)"""),
+    (MD, """### Look inside our network
+One clear test dip on its way through the TransitUNet you just trained: what goes in, what the first and the last stage of the encoder make of it, where the
+transformer looks, and what comes out. Picture 4 describes where the network *looks*; whether it *needs* that light is tested in the next section.
+At full scale (501 clear dips, 5 networks) the share of the attention on light more than 12 hours away falls from 86% in layer 1 to 61% in layer 4; in
+empty windows it stays at 75-80%. In picture 6 expect the right place and length, but not the right depth (section 11).
+Every step in plain words: `docs/MODEL_EXPLAINED.md`."""),
+    (CODE, """from transit_hunter.look_inside import plot_steps
+
+net = demo.load_demo_member(DEMO / "runs" / "TransitUNet", "cpu").model
+clear = [d for d in (test_ds.get_numpy(j) for j in range(len(test_ds))) if d["y"] > 0 and d["snr"] >= 10]
+d = max(clear, key=lambda d: d["valid"].mean() - abs(d["params"][2] - 0.5))     # few gaps, dip near the middle
+fig, _ = plot_steps(net, np.stack([d["x"], d["valid"]]), float(d["sigma"]), cfg, float(d["params"][2]))
+print(f"signal-to-noise ratio of this dip: {d['snr']:.0f}"); plt.show()"""),
     (MD, """### Which parts of the detector help?
 An *ablation* removes one part, trains again from the start and compares. All rows are full-scale runs on the same test
 split. Two kinds of luck have to be ruled out: the random start of the training (so 4-5 seeds per row) and the choice of

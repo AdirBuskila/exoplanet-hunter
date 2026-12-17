@@ -928,3 +928,25 @@ Format: date, decision, alternatives, why (with numbers), what to review.
   on the PC. Against it: other teams have had longer to search older sectors, and the sample moves further from the one Adir chose (99-108). As before, it is reported apart.
 - **Decision 2:** `CLAUDE.md` was 52 kB, and every session reads it. The diary moved word for word to `docs/HISTORY.md`; `CLAUDE.md` keeps the rules, Adir's decisions and the current state.
 - **To review:** say so if you do not want the older sectors.
+
+## 2026-12-17 (daily task, run 13:30): the network explained, and a search that can be stopped
+- **Decision 1:** a study text for Adir, `docs/MODEL_EXPLAINED.md`: one light curve through every step of the network, with a picture and questions. Reason: the course wants him to understand the network, and
+  he accepted most of the architecture without a walk through it. It is marked as written by Claude and is not text for the report.
+- **How** (`src/transit_hunter/look_inside.py`, `scripts/46_look_inside.py`): sizes and attention weights are read from the trained network; a test keeps the text equal to the code. The example was picked by fixed rules; one rule (no gap near
+  the dip) was added after the first picture, where a gap hid half of the dip.
+- **New number:** the share of attention from the dip to light more than 12 hours away falls from 86% in layer 1 to 61% in layer 4 (five networks, 501 clear dips); in empty windows it stays at 75-80%. This describes where the network looks. The evidence
+  that it uses the far light is still the context test.
+- **Decision 2:** the search on this PC now keeps every finished part (300 light curves). Before, a stopped run lost a whole variant, up to 2 hours. A test shows that a stopped and continued search gives exactly the same result.
+- **Decision 3:** sectors 79-88 are searched in two halves, 85-88 now and 79-84 when they are downloaded. Alternative: wait for all ten (one score cut for all, but nothing to look at today). Each half gets its own cut by Adir's rule.
+- **To review:** read `docs/MODEL_EXPLAINED.md` and answer its seven questions without looking; that is most of part 4 of the video.
+
+## 2026-12-17 (daily task, run 13:30): sectors 85-88 searched, no good new candidate; stray light after gaps
+- **Search:** 6,972 light curves of 4,769 stars, on this PC in under 2 hours. Cut 0.93 by Adir's rule (0.92 gives 0.01004 upside-down events per light curve, just over 0.01).
+- **Result:** 118 dips on 82 stars; 43 dips are on 26 stars with a listed planet or candidate. 8 pass all automatic checks; by eye 6 rejected, 2 unclear, **0 good** (`results/candidates_search_2026-12-17_s85_88_2026-12-17.md`).
+- **Decision:** a new caution `uneven_sky`. The best-looking dip was stray light behind a data gap, and no automatic check could see it. Limits are the ones of the older background check (half of the dip, 5 sigma);
+  the condition "at most 1% of real planets marked" was written before the test: 1 of 1,234 (0.1%).
+- **Alternatives:** make it a rejection (not yet: only one stray-light case is known so far); reject every dip next to a gap (simple, but loses real planets).
+- **Is the number of planets plausible?** Expected here: 6.1 planets up to 4 Earth radii with one or two transits (`results/expected_yield_2026-12-17_s85_88.md`); found: 2 known ones. All three big searches together: about 17 expected,
+  7 known ones found, 1 good and 7 unclear stars. If only the known and the good one are real, that is 8 of 17, which happens by chance in under 2% of cases. So the calculation is probably too high, or our checks and eyes throw real planets away. The
+  calculation leaves out the pixel checks and uses a pass rate that was not measured for weak dips. **Next step for this:** send injected planets through every check, the pixel ones too.
+- **To review:** why light curves turned upside down cannot warn about every kind of noise; whether "8 of 17" should be said in the video (Claude thinks yes).
