@@ -312,7 +312,9 @@ been looked at.
   points averaged into one finds half of them (17% -> 50%) without new training, but costs 3 points on small stars, so the search does not use it
   (`results/two_scales_2026-12-16.md`). A training run with longer transits is planned.
 - Flipped light curves are a strict noise test: real light curves have more upward bumps (flare leftovers) than dips.
-- One dip gives a poor period: follow-up observations must confirm any candidate.
+- One dip gives only a rough period. From its length and the star's density we can estimate it: on 64 real planets with a measured period the typical error is a factor
+  of 1.25, and the error ranges are honest (95% of the true periods lie in the 95% range, `results/period_from_one_dip_2026-12-17.md`). That helps to plan follow-up
+  observations, which must confirm any candidate.
 - Next: search more sectors (each adds stars, so adds chances); give the network the pixel images as a second input, because they
   show when a dip comes from another star; train on real instrument glitches instead of synthetic flares, which showed no benefit.
 

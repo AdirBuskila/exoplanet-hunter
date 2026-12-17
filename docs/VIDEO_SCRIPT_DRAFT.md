@@ -120,7 +120,8 @@ Source: `results/candidates_search_2026-12-15_2026-12-15.md`, `results/candidate
 `results/calibration_2026-12-16.md`.
 
 ## 8. Limits, next steps, use of AI
-Planets with periods under three days are mostly missed, because their dips are too short for this search. Stars that rotate in about a day are still difficult. The most
+Planets with periods under three days are mostly missed, because their dips are too short for this search. Stars that rotate in about a day are still difficult. One dip
+gives only a rough orbital period: on 64 real planets my estimate is typically wrong by a factor of 1.25. The most
 useful next step is to give the network the pixel images as a second input, because they show when a dip comes from a neighbour star.
 
 The code was written with the AI tool Claude, which also ran many experiments on its own. Every decision is logged in the repository.

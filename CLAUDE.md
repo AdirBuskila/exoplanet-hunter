@@ -37,338 +37,52 @@ confirmation needs follow-up by other teams.
   (floor 15 -> 0 over 60% of epochs), time reversal, ensemble of 5 + temperature scaling planned.
   "Findable" = SNR >= 7; checkpoints chosen by val recall at 1% FPR on findable transits.
   Ablations planned: no recon loss, no physics head, no flares/spots.
-- First results (29 Nov, `results/model_results_2026-11-29.md`): ensemble of 5 TransitUNets on the test
-  split: AUC 0.654, R@1% 0.217 (box search 0.609 / 0.13); findable (SNR >= 7) AUC 0.986, R@1% 0.876;
-  recovered 0.87 at SNR 10-15 (box 0.11). Ablation: WITHOUT the physics head findable R@1% is 0.912 (better
-  than all 5 full-model seeds), so the physics head hurts detection; it is useful for duration/t0.
-  Synthetic flares made no difference to flare false alarms (0.6%). One seed per ablation so far.
-  AstroNet baseline (30 Nov, fp32, 1 seed, 20 epochs, best epoch 19): AUC 0.608, R@1% 0.169, findable
-  AUC 0.930, findable R@1% 0.693 (`results/kaggle/2026-11-30/run4/`). It dies in fp16; keep `amp: false`.
-- 30 Nov: Adir chose "more seeds first" for the physics head. Run 5 (`unet_no_physics` seeds 1-4) is in:
-  5 vs 5 seeds, findable R@1% 0.908 (0.900-0.916) without the head vs 0.868 (0.854-0.872) with it, every
-  no-physics seed above every full seed (Welch p = 0.00003). Confirmed: joint training with the physics
-  head costs detection. Next decision for Adir: detach it (`detach_locator: true`), two-stage training,
-  or drop it from the detector. Details in the results file ("Update 30 Nov").
-- 2 Dec: Adir chose to try detaching the head. `detach_locator` only stops gradients into the seg logits;
-  the physics loss still trains the shared encoder/transformer/decoder. New switch `detach_trunk` (model.py)
-  stops it reaching any shared layer. Run 6 (`kaggle/job/job.yaml`, started 2 Dec by hand): 5 seeds each
-  of `unet_detloc_s*` and `unet_dettrunk_s*`, plus `astronet_fp32_e40_s*` (40 epochs, 5 seeds). ~5 h GPU.
-  Compare findable R@1% with no-physics (0.908) and full (0.868), and the duration/t0 errors of the head.
-- 2 Dec, run 6: `detach_locator` (5 seeds) gives findable R@1% 0.906, same as no head (0.908, p = 0.74),
-  and BETTER physics estimates than joint training (duration error 6.9% vs 9.3%, t0 6.2 vs 7.4 min).
-  Chosen detector: TransitUNet + `detach_locator: true`. AstroNet fp32 40 epochs x 5 seeds: 0.867 (it was
-  under-trained before), so our real lead is ~4 points. `detach_trunk` runs crashed (Kaggle attached the
-  previous dataset version, 1.5 min after the upload); rerun as run 6b. Fix: `data_version.txt` stamp in
-  the dataset, the notebook checks it before installing, `kaggle_run.py` retries up to 3x (10 min apart).
-- 4 Dec, run 6b: `detach_trunk` (physics loss trains only the head) detects the same (0.907) but its
-  physics estimates are worse (duration 9.6% vs 6.9%, t0 9.0 vs 6.2 min, all p < 0.01). Settled:
-  `detach_locator: true` is the detector; the physics loss helps the shared layers, only the path into
-  the seg logits hurt. Next: ensemble of the detloc variant, whole-sector search, TOI recovery, vetting.
-- 5 Dec: whole-sector search designed with Adir (`docs/superpowers/specs/2026-12-05-sector-search-design.md`,
-  plan `docs/superpowers/plans/2026-12-05-sector-search.md`) and built on branch `feature/sector-search`
-  (uncommitted). Adir chose CROSS-FITTING: clean stars in 5 folds (`data/catalogs/crossfit_folds.csv`, written once
-  by `scripts/09_crossfit_folds.py`; never rewrite it after training), 15 models `cf_f{k}_s{seed}` (3 seeds/fold,
-  detach_locator), each clean star scored only by its own fold's models (leakage guard in `search.allowed_members`);
-  deep-dip/known stars by all 15. Flip light curves AFTER cleaning for the false-alarm test (Adir). Found while
-  building: with the 5% missing-data limit only 52% of the data is searchable (S106-108 have 1-2 h gaps every day);
-  Adir chose max_nan_frac 0.25 for the cf models AND the search (`TrainConfig.pipeline`; the search reads it from the
-  models' config.json). Run 7 = the 15 cf models (~4.5 GPU h, started 5 Dec). Then: `kaggle_sync_data.py --models
-  results/kaggle/<date>/outputs/cf_f*_s*`, `job: search` (writes real/inverted/injected step probabilities), then
-  locally `scripts/10_search_report.py --outputs .../search --date <date> --runs ".../cf_f*_s*"` -> private
-  `results/candidates/search_<date>/` + committed `results/search_<date>.md`. Vetting threshold = Adir's call
-  after seeing the false-alarm curve.
-  Run 7's models predate the fold-table record in config.json, so the search `job.yaml` must carry
-  `fold_sha256: 9df074d19c1ab4cc824a5a5eb85aa51e28039f015603d3703a24087b85011e9b` (the table they trained with); the
-  search refuses any other table. `kaggle_sync_data.py` refuses to sync without `--models` while job.yaml says search.
-- 6 Dec: run 7 hit its 5.5 h limit after 8 of 15 cf models (each takes 0.64 h, not 0.3 h; ~1.2 min/epoch x 30).
-  Finished models in `results/kaggle/2026-12-06/run7/outputs/` (held-out findable R@1% 0.911-0.940); the cut-off
-  cf_f3_s1 is in `run7/cf_f3_s1_cut_off` (do not use). Run 7b (the 7 missing models, same old wheel, no re-sync)
-  pushed 6 Dec ~08:15 and finished 10:31 UTC (4.5 GPU h, all 7 complete, held-out findable R@1% 0.913-0.942;
-  outputs in `run7b/outputs/`). All 15 cf models exist. Search 1 (`job: search`, time limit 5 h, fold_sha256 set)
-  pushed 6 Dec after `kaggle_sync_data.py --models` with both folders' cf_f*_s* dirs.
-- 7 Dec (Adir): the daily task ends each run with a progress image: it updates the road map `docs/progress.yaml`
-  (stages done / now / todo + a short detail line), runs `scripts/progress_image.py --date <date>` ->
-  `results/daily/<date>_progress.png`, and puts it inline at the top of its email and daily report.
-- The daily task only pushes when `kaggle/job/*` or the synced data changed: when a run is finished, the
-  next one must be written into job.yaml or nothing trains (this is why nothing ran on 1-2 Dec).
-- `kaggle_run.py` (30 Nov): the wait limit now counts from the first "running" (max 4 h in the queue);
-  before, a 2 h 22 min queue made it give up on a job that then finished fine. Not yet tested on a real run.
-- 7 Dec (daily task): search 1 stopped after 1 s on Kaggle (stale dataset) and the timed-out wait logged it as
-  23.2 GPU h. Fixed: `gpu_hours` trusts the notebook's started/finished even after a timeout, else counts from the
-  first "running"; a waited-for job that hit a stale dataset is pushed again. That log row was corrected to 0.084 h
-  (backup `results/kaggle/gpu_hours_before_fix_2026-12-07.csv`). Search 1 pushed again 7 Dec ~10:10 UTC.
-  Same day, chat session (Adir: "do it all"): Kaggle's status API said "queued" for 13 h after that job had run,
-  so `kaggle_run.py` now also downloads only summary.json every 20 min (a finished one for this run ends the wait),
-  waits up to 30 min for the dataset to be "ready" before a push, and a watcher attaching to an already queued job
-  takes the last logged run's END as the earliest push time (`kaggle_ops.attached_job_since`; before, it would have
-  taken yesterday's failed summary as the new job's result and pushed a third time). Merged with the daily task's
-  PR into master the same day.
-- Vetting of candidates: odd/even, secondary eclipse, centroid shift, Gaia neighbours, duration vs
-  stellar density, TRICERATOPS, eclipsing-binary catalogues, ExoFOP cross-match.
-  8 Dec (daily task): first part built, `src/transit_hunter/vetting.py` + `scripts/11_vet_events.py`: local
-  quadratic detrend + local SNR, trapezoid V-shape, implied radius (> 22 R_earth), minimum period from duration
-  and TIC density (> 3650 d), flux step / asymmetry (errors x red-noise beta), duo depth agreement. Flags only,
-  thresholds in `VetThresholds` (Claude's values, to review). `--events <events.csv>` writes private
-  `vetted.csv`; `--injection-test N` measured 92.8% of 2000 injected planets passing (76.6% at SNR 7-10),
-  `results/vetting_injection_2026-12-08.md`. Still to build: secondary eclipse / odd-even at duo periods,
-  centroid (needs target pixel files), Gaia neighbours, EB catalogues, ExoFOP, TRICERATOPS.
-  9 Dec (daily task): `--known-objects` control on real signals (`results/vetting_known_2026-12-09.md`):
-  confirmed-planet transits with local SNR >= 5 pass 95-99%; the checks catch only 24 of 48 eclipsing-binary
-  dips (the missed ones look like giant planets: probably blends -> centroid / Gaia neighbours matter most).
-  The duo depth check now uses red-noise errors; as duos (consecutive transits of one planet) 2.0% of 392
-  pairs are wrongly flagged.
-- 8 Dec: search 1 vanished from Kaggle's queue without output after ~21 h; re-pushed 07:09 UTC unchanged.
-- 9 Dec (daily task): that push DID run (8 Dec 16:43 UTC, after its watcher had stopped) but stopped in the test
-  health check: tests importing `scripts/*.py` fail on Kaggle (the dataset ships only tests + package). Tests now
-  load scripts through `conftest.load_script`, which skips when the script is absent. `kaggle_run.py` now collects
-  a job that finished after a `queue_timeout` row instead of pushing over it. Notebook slug kept (it ran).
-  Dataset re-synced, search pushed a 4th time 9 Dec (watcher log `results/kaggle/kaggle_run_2026-12-09.log`).
-  Then: `10_search_report.py`, `11_vet_events.py --events`.
-- 9-10 Dec: search 1 COMPLETE (31 GPU min, all 17,284 light curves, 86% of data searched; outputs
-  `results/kaggle/2026-12-09/outputs/search`, report `results/search_2026-12-09.md`, private events in
-  `results/candidates/search_2026-12-09/`). Injection completeness (clean, SNR >= 7) 0.90-0.98. Problem: flipped
-  light curves give 3,230 events at score >= 0.9 vs 174 real, so no cut reaches 0.01 noise events/light curve
-  (not flares, not variability; likely the models never saw flipped data). Known TOIs: 50-60% recovered for
-  P > 3 d, 3-13% for P < 3 d (short transits are out of scope by design). OPEN for Adir: which noise model
-  (flipped = conservative / other null / train with flipped negatives) and the vetting cut.
-- 13 Dec (daily task): the flipped-noise excess is in the models: on held-out noise windows (same data upright vs
-  flipped, `scripts/12_inverted_window_fpr.py`, `results/flipped_noise_2026-12-13.md`) 10.7% (9.1-13.0%) of flipped
-  windows pass the 1%-of-upright threshold, 3.4% at 0.1%; all 15 models. New OFF-by-default switch
-  `PipelineConfig.p_neg_invert` (flipped non-injected training windows labelled negative) + metric
-  `inverted_windows_false_positive_rate` in train.py. Run 8 (job.yaml, ~2 GPU h, pushed 13 Dec, dataset re-synced):
-  `cf_inv_f0_s{0,1,2}` = cf_f0_s* + p_neg_invert 0.25, a paired trial of option (c). Compare with
-  `12_inverted_window_fpr.py` on both sets (cf_f0 now: 9.8% / 5.2%) and findable R@1% (cf_f0: 0.912). Noise-test choice
-  is still Adir's. NOTE: the dataset no longer holds the 15 cf models; a new search needs `kaggle_sync_data.py --models`.
-- 13 Dec (chat, Adir: "do all, pick the best choices"): PRs 2-6 merged into master. Noise test DECIDED as a rule on
-  run 8's result (daily task applies it when run 8 is collected; compare `12_inverted_window_fpr.py` on cf_inv_f0_s* vs
-  cf_f0_s*, same 3,000 windows, and findable R@1% from metrics.json):
-  * PASS = mean flipped pass rate at the 1% threshold <= 2% (cf_f0: 9.8%) AND mean held-out findable R@1% >= 0.90
-    (cf_f0: 0.912) -> option (c): train the other 12 `cf_inv_f{1-4}_s{0,1,2}` (same settings, p_neg_invert 0.25) in
-    two jobs of 6 (each ~4 GPU h, time limit 5 h; ordered seed then fold), then `kaggle_sync_data.py --models` with
-    all 15 cf_inv dirs, search 2 (job: search, same fold_sha256 if the configs lack it), then the report; the cut =
-    lowest score with <= 0.01 flipped noise events per light curve.
-  * Flipped rate drops but recall < 0.90 -> one more 3-model trial at p_neg_invert 0.1, same rule.
-  * Flipped rate stays > 2% -> option (b): keep the current models and search 1; noise ceiling = every real event
-    counted as noise (0.012 events/light curve at score >= 0.9, clean stars); vet events at score >= 0.9.
-  In every case vetting (`11_vet_events.py --events`) runs on the events above the cut.
-- 13 Dec 21:30 (daily task): vetting gained `secondary_dip` (other dip >= 10 sigma with a different depth, same
-  detrend for both; 1.1% of injected planets flagged, 4/48 EB dips caught) and `duo_aliases` -> `duo_no_period` +
-  `duo_*` columns (periods P = gap/n >= 1 d that survive all sectors; predicted epochs stacked, timing window grows
-  with orbits; true period lost for 1.3% of 392 known-planet pairs). Run 8 was running on Kaggle (started ~20:50).
-- 13 Dec evening (chat): run 8 COLLECTED (2.1 GPU h). cf_inv_f0_s*: flipped pass rate 2.3% at the 1% threshold
-  (cf_f0: 9.8%), 0.8% at 0.1% (5.2%); findable R@1% 0.907 (0.913). Narrow miss of the 2% rule -> NOT applied
-  automatically; Adir is asked: (c) train the 12 other cf_inv models anyway, or (b) as the rule says. Until he answers,
-  the daily task does not start either branch (`results/flipped_noise_2026-12-13.md`). Also fixed: TrainConfig.from_dict
-  refused saved config.json files (fold_sha256); it now skips record-only keys.
-  ANSWERED ~23:00: Adir chose (c). Run 9a queued (cf_inv_f{1-4}_s0, cf_inv_f{1,2}_s1, ~4 GPU h); next 9b =
-  cf_inv_f{3,4}_s1 + cf_inv_f{1-4}_s2 (same settings), then `kaggle_sync_data.py --models` with all 15 cf_inv dirs
-  (run 8's are in results/kaggle/2026-12-13/outputs), search 2 (cf_inv configs carry fold_sha256), report,
-  cut = lowest score with <= 0.01 flipped noise events per light curve.
-- 14 Dec 01:30 (daily task): run 9a training on Kaggle (pushed 13 Dec 21:13 UTC); run 9b (cf_inv_f{3,4}_s1,
-  cf_inv_f{1-4}_s2) already written into job.yaml, pushed by the first run after 9a is collected. New vetting step:
-  nearby-star (blend) check, `neighbours.py` + `scripts/13_neighbour_check.py` (TIC neighbours via MAST, cache
-  `results/candidates/tic_neighbours.csv`; needed eclipse depth D = depth / flux ratio). Informational, NOT a flag: a
-  neighbour could make 95% of known-planet transits (shallow) vs 67% of EB dips; only 1 of the 18 EB dips missed by
-  the other checks could be a 2-px blend, so missed EBs are mostly on-target (`results/neighbours_known_2026-12-14.md`).
-  Still to build: odd/even for duos, TRICERATOPS (ExoFOP match, the joined candidate table and the centroid
-  test: done 14 Dec).
-- 14 Dec (daily task): 01:30 nearby-star blend check (`neighbours.py`, `scripts/13_neighbour_check.py`): information
-  only, it cannot reject shallow dips; the EB dips that pass our checks are mostly NOT blends. 05:30: run 9a COLLECTED
-  (3.9 GPU h, `results/kaggle/2026-12-14/outputs/`, 6 cf_inv models): flipped pass rate 2.3% at the 1% threshold (old
-  models, same fold/seed: 10.6%), 0.27% at 0.1% (2.6%), findable R@1% 0.917 (0.926); all 9 cf_inv so far: 2.3%, 0.914.
-  Run 9b (last 6) pushed 05:31 local. After it: `kaggle_sync_data.py --models` with all 15 cf_inv dirs (2026-12-13,
-  2026-12-14 and 9b's folder), `job: search` (search 2), `10_search_report.py`, then `11_vet_events.py --events`,
-  `13_neighbour_check.py --events`, `14_exofop_crossmatch.py --events`.
-  ExoFOP cross-match built (`exofop.py`, `scripts/14_exofop_crossmatch.py`, `results/exofop_crossmatch_2026-12-14.md`):
-  today's TOI + CTOI tables (dated copies in data/catalogs; never overwrite `exofop_toi.csv`, the trained models'
-  masks depend on it); status per event incl. `toi_similar` (same depth/duration within x2 as the star's TOI but off
-  the predicted time = drifted ephemeris, treated as known). Search 1, score >= 0.9: 637 events, 115 known, 519 on
-  stars with no TOI/CTOI. Vetting still to build: TRICERATOPS (centroid: done 14 Dec 13:30).
-- 14 Dec 09:30 (daily task): `scripts/15_candidate_table.py --events <events.csv> --min-score <cut> --date <d>
-  --symmetry results/candidates/dip_bump_symmetry_2026-12-14.csv` = the whole vetting chain in one command (checks
-  of 11, neighbours of 13, ExoFOP of 14) -> private `vetted.csv`, `candidates.csv` (tier + cautions per event),
-  `candidate_stars.csv`, `vetted_flipped.csv`; committed counts `results/candidates_<search>_<date>.md`. Tiers in
-  `candidates.py`: known -> eclipsing_binary -> failed_vetting -> candidate_on_known_star -> candidate. It also vets
-  the flipped-run events on the flipped light curves (`vet_events(flipped=True)`) = noise AFTER vetting.
-  Search 1 at score >= 0.9: 182 real events pass, but so do 1,827 of 3,897 flipped ones (clean stars: 1,590 vs 111),
-  so search 1's list is NOT a candidate list (decided; wait for search 2). Model-free check
-  (`scripts/16_dip_bump_symmetry.py`, `results/dip_bump_symmetry_2026-12-14.md`): the light curves have 1.4-1.5x more
-  upward bumps than dips at box SNR >= 10-15, and "clean" stars were screened for dips only (0 with a dip >= 15,
-  1,550 with a bump >= 15 = 26% of the flipped clean events). Old models are still the main cause (13x at equal
-  box strength). The noise table has a like-with-like row "clean, no strong bump"; use it for search 2.
-  Run 9b (pushed 03:31 UTC) was still in Kaggle's queue at 09:50 local (6.3 h; run 8 waited ~8 h and ran). If it is
-  still queued after ~12 h, suspect the notebook slug (see Environment).
-- 14 Dec 13:30 (daily task): run 9b COLLECTED (3.9 GPU h): all 15 `cf_inv` models exist (run 8's in
-  `results/kaggle/2026-12-13/outputs`, the other 12 in `results/kaggle/2026-12-14/outputs`). All 15 vs the old 15:
-  flipped windows passing the 1% threshold 10.7% -> 2.1%, at 0.1% 3.4% -> 0.40%; held-out findable R@1% 0.925 ->
-  0.916 (`results/flipped_noise_2026-12-13.md`). SEARCH 2 pushed 14:29 local (job.yaml: search, fold_sha256; dataset
-  synced with the 15 cf_inv models). When it is collected: `scripts/10_search_report.py --outputs
-  results/kaggle/<date>/outputs/search --date <date> --runs "results/kaggle/2026-12-1[34]/outputs/cf_inv_f*_s*"`,
-  the cut = lowest score with <= 0.01 flipped events per light curve (Adir's rule), then
-  `scripts/15_candidate_table.py --events .../events.csv --min-score <cut> --date <d> --symmetry
-  results/candidates/dip_bump_symmetry_2026-12-14.csv --centroid`.
-  Centroid test built: `src/transit_hunter/centroid.py` + `scripts/17_centroid_check.py` (difference image of the
-  target pixel file; pixel files from MAST by URL -> `data/processed/tpf/*.npz`, ~6 MB each, 1.5 GB so far). The
-  star's position = catalogue position + proper motion through the file's WCS (NOT the brightest pixel: that called
-  6% of confirmed-planet transits off target). Thresholds (`CentroidThresholds`): spot >= 5 sigma to be measured;
-  off target = > 3 error bars AND > 1 pixel, error-bar floor 0.15 pixel. On known objects
-  (`results/centroid_known_2026-12-14.md`): 0 of 220 planet transits off target, only 16% of dips measurable, the 20
-  measurable EB dips are all on target (those binaries are the M dwarf itself). In the candidate table:
-  `--centroid` tests the events that pass everything else; off_target -> flag `centroid_off_target` ->
-  failed_vetting; weak/no_data -> caution `centroid_unmeasured`; on target but a stronger spot elsewhere in the
-  stamp -> on_target + caution `centroid_other_source`. Dry run on search 1's 182 passing events (private
-  `results/candidates/search_2026-12-09/centroid_dryrun.csv`): 77 measurable, 45 off target (many at the stamp
-  edge), 32 on target. Next for vetting: plots of a few off-target cases by eye, TRICERATOPS, odd/even for duos.
-- 14 Dec 17:30 (daily task): search 2 still in Kaggle's queue (pushed 14:29 local; watcher from 13:30 attached).
-  Vetting sheets built: `src/transit_hunter/vetting_sheet.py` + `scripts/18_vetting_sheets.py --events <csv> --out-dir
-  <private dir> [--status off_target]` (one PNG per dip: aperture light curve, star field, difference image, difference
-  / noise; uses the pixel files already in data/processed/tpf). Search 1's 45 off-target dips: 17 have their spot within 1 px
-  of the stamp edge, median offset 2.8 px; 9 dips (5 stars) are borderline at 1.0-1.4 px; 5 sheets looked at by eye
-  (edge star / background change / compact spot just beside the star). Rule unchanged; for search 2, make sheets for every candidate
-  AND for off-target dips with offset < 1.5 px, and look at them before the list is final.
-- 14 Dec 21:30 (daily task): course notebook part 1, `notebooks/transit_hunter.ipynb`, GENERATED by
-  `scripts/19_build_notebook.py` (edit the cell list there, rerun; a test fails if the .ipynb is stale), helpers in
-  `src/transit_hunter/demo.py`. Demo scale: 600 M dwarfs of sector 108 downloaded from MAST, box search, TransitUNet
-  (detach_locator) + AstroNet trained 8 epochs with `train.run`, demo vs full-scale table. Text cells = DRAFT for
-  Adir. Ran end to end at tiny scale on CPU only; still to do: a real GPU run, then parts on search/vetting.
-- 15 Dec 09:10 (daily task): SEARCH 2 COLLECTED (26 GPU min; it had stopped on 14 Dec because the notebook only knew the
-  folder name cf_f0_s0). `results/search_2026-12-15.md`, outputs `results/kaggle/2026-12-15/outputs/search`, private events
-  `results/candidates/search_2026-12-15/`. Clean stars, score >= 0.9: flipped events 3,230 -> 314, completeness unchanged.
-  Cut by Adir's rule = 0.96 -> 173 events -> 25 candidates on 23 stars (`results/candidates_search_2026-12-15_2026-12-15.md`).
-  Flipped events that pass the checks still outnumber real ones (92 vs 40): the group is NOT a detection.
-  New checks: `bursts.py` (many stars dip at once = spacecraft), `exofop.nearby_known` (a known planet on a star within 126":
-  two repeating "new planets" were TOI-277.01 and TOI-815.01 next door), `repeats.py` + `scripts/21_repeat_check.py`
-  (information only). By-eye notes: `by_eye_2026-12-15.csv` (private; 9 of 23 stars judged: 1 keep, 2 unclear,
-  6 reject). NEXT: read the sheets of the other 14 stars (`sheets_candidates/`); make centroid.py look for the spot in the noise-scaled
-  image (a varying edge pixel now hides real off-target spots as "weak"); script the Gaia DR3 eclipsing-binary check
-  (ESA TAP `gaiadr3.vari_eclipsing_binary` works; VizieR was down); TRICERATOPS only for what survives.
-  `scripts/20_search_local.py` = the search on the CPU (~3 h estimated, never run to the end).
-  Run 10 (job.yaml, ~4.5 GPU h): ablations of TransitUNet + detach_locator: `unet_detloc_{notrans,norecon}_s0-4`, `_noaug_s0-3`,
-  `_ctrl_s0`; compare with unet_detloc_s0-4 (findable R@1% 0.906).
-  Notebook part 2 done (search, TOI-672 b, vetting), ran at real demo scale on the CPU; not yet on Colab/Kaggle.
-- 15 Dec 12:00 (daily task): centroid test finds the spot in the noise-scaled image (`centroid.find_spot`) and calls a place known to
-  worse than 1 pixel "weak". New `source_star.py` + `scripts/22_source_star.py` (runs inside `15_candidate_table.py --centroid`):
-  spot -> sky position (WCS from the last 60 kB of the pixel file, cache `data/processed/tpf_wcs`) -> which Gaia DR3 stars fit
-  (cache `results/candidates/gaia_neighbours.csv`, incl. Gaia eclipsing binaries and each star's shortest period for the dip's
-  duration). Flag `source_other_star` (0 of 315 confirmed-planet dips), cautions `source_ambiguous`, `gaia_eb_possible`.
-  ESA TAP: never JOIN in the cone query (minutes); query the cone, then the other tables by source_id (seconds).
-  Search 2: 18 candidate dips on 17 stars; after a look by eye AND `scripts/23_other_sectors.py` (full-frame light curves of other
-  sectors, QLP or TARS, cache `data/processed/lc_qlp`): 1 keep, 4 unclear, 19 rejected (`by_eye_2026-12-15.csv`, private). Two
-  stars that looked perfect (one with two matching dips 28.36 d apart) dim irregularly by 10-60% in other sectors: probably
-  dippers (young stars with dust). ALWAYS run script 23 and look at its pictures before believing a candidate.
-  NEXT for vetting: the kept star's similar dip in S95 (pixels: TESScut), the 4 unclear ones, a "dipper" check from the other
-  sectors' scatter for all candidates, TRICERATOPS only for what survives, VSX when VizieR is back. Then consider a lower
-  score cut (one real-looking second dip had score 0.956): needs Adir's rule or a logged decision.
-  Run 10 stopped twice before training (old dataset copy; a test that needs results/). `skip_tests` in job.yaml leaves a test out;
-  `kaggle_sync_data.py` now runs the packaged tests outside the repo before uploading. Run 10 pushed again 12:30.
-- 15 Dec 13:30 (daily task): `scripts/24_cutout_dip.py` = pixel test for a dip in a sector without 2-minute data (TESScut cutout, ~5 min
-  per sector, cache `data/processed/tpf_cutout`). The kept star's second dip is on target with the same missing light as the first, but the same test
-  at all other times gives 7 more on-target spots in ~375 windows: chance not excluded, still "keep" only. New `dippers.py` +
-  `scripts/25_dipper_check.py` (runs inside `15_candidate_table.py --centroid`): flag `dipper_star`, limit 5% fading (0 of 52 planet stars; at
-  3% it was 4 of 52). Search 2's automatic list: 14 dips on 13 stars; `candidates.csv` was updated by applying `add_dipper` to the
-  existing table, the committed `results/candidates_search_2026-12-15_2026-12-15.md` still shows the counts before it (18 on 17).
-  When run 10 arrives: `scripts/26_compare_runs.py --group "detloc=results/kaggle/2026-12-02/outputs/unet_detloc_s*" --group ...`.
-  Run 11 (job.yaml, ~3 GPU h, no sync needed): detector and AstroNet, 5 seeds each, both with p_neg_invert 0.25.
-- 15 Dec 16:35 (daily task): run 10 COLLECTED (4.1 GPU h), run 11 pushed. Findable R@1% vs the chosen detector (0.906): no transformer 0.886
-  (p = 0.010 over seeds, but -3.9 to +0.2 points when the test stars are drawn again; Dice clearly worse, 0.892 vs 0.931; also a third
-  fewer parameters), no redraw loss 0.913 (no benefit shown), no flares/spots/time reversal 0.905 (no benefit shown). Detector unchanged.
-  New `scripts/27_star_bootstrap.py` (star + seed resampling, seconds per model on CPU): use it next to `26_compare_runs.py`. AstroNet's gap
-  holds over stars (-6.6 to -0.7). When run 11 arrives: both scripts + inverted_windows_false_positive_rate. Idea for the next run: a
-  wider plain U-Net with ~1.6 M parameters (attention or just size?). The notebook does not show these ablations yet.
-- 15 Dec 17:30 (daily task): TRICERATOPS built: `fpp.py` + `scripts/28_triceratops.py` (+ `triceratops_worker.py`), in its own environment
-  `.venv_tri/v` of the auto worktree (git-ignored; setup in the script's header). INFORMATION ONLY, never a filter: on one dip of each of 28 confirmed
-  planets the median FPP is 0.24, and 7 of 10 giant planets get > 0.5 (`results/triceratops_known_2026-12-15.md`). Kept star: planet on it 22%, on
-  its companion 74%, if the dip is real. Automatic counts of search 2 in the committed table now include the dipper check (14 dips, 13 stars).
-  Run 12 (job.yaml, ~1.8 GPU h, no sync): `unet_detloc_notrans_wide_s0-4`, plain U-Net of the full model's size; goes out after run 11 is
-  collected. Compare with detloc (0.906) and notrans (0.886), scripts 26 + 27. Notebook shows run 10's ablations (`demo.ABLATIONS`).
-  `docs/AI_APPENDIX_DRAFT.md` = draft for Adir to rewrite. Still open in vetting: the measured chance of a matching second dip; VSX.
-- 15 Dec 19:45 (daily task): run 11 COLLECTED (3.0 GPU h), run 12 pushed (running since 19:47). Both trained with flipped noise: findable R@1% detector 0.897,
-  AstroNet 0.851 (+2.5 to +7.1 points over stars). Flipped windows that pass: detector 11.2% -> 2.1%, AstroNet 8.8% -> 2.9%: that gain is the DATA, not
-  the architecture. Price: flare false alarms 0.88% -> 1.32%. New `scripts/29_flipped_windows_groups.py`. Not yet in the notebook.
-- 15 Dec 21:15 (daily task): run 12 COLLECTED (1.5 GPU h). Plain U-Net of the full model's size: findable R@1% 0.888, Dice 0.891, same as the small one (0.886,
-  0.892), full model 0.906 / 0.931: the transformer's gain is not size. Over stars still -3.8 to +0.5 points, so "probably" for detection, "clearly" for
-  locating. job.yaml still holds run 12: NOTHING new is queued. Runs 11 and 12 are not yet in the notebook (`demo.ABLATIONS`).
-- 15 Dec 21:30 (daily task): notebook shows runs 11 and 12 (`demo.ABLATIONS`, `demo.EQUAL_TERMS`). New Kaggle `job: notebook` (job.yaml: `repo`, optional `replace`)
-  runs the PUBLIC MASTER's notebook in an empty folder, so merge before pushing it; output `outputs/notebook/executed.ipynb`. Run 13: all cells ran, 8 min. Run 14:
-  40 epochs x 8,000 windows, 7 min, findable R@1% AstroNet 0.50, ours 0.64, box 0.14; now the notebook's setting. Run 15b (public version, same seed):
-  all cells ran, ours 0.64, but AstroNet 0.07: at demo scale it is luck whether AstroNet leaves the 0.693 plateau. Run 16 (job.yaml) tries lr 1e-3
-  vs 3e-4, 4 seeds each (metrics_Astro_lr*_s*.json): if 3e-4 learns more often, use it for AstroNet in `19_build_notebook.py` and fix the two text cells. Not yet tried on Colab. `second_dip.py` + `scripts/30_second_dip_chance.py`: noise alone gives a star a matching second dip in 17-42% of
-  cases (`results/second_dip_chance_2026-12-15.md`), so the kept star's second dip is NOT evidence. Open in vetting: VSX; a pixel test on the control
-  matches. Job fingerprints ignore line ends now.
-- 16 Dec 01:30 (daily task): run 16 COLLECTED: a lower learning rate does not help AstroNet (1 of 4 learned with either). Cause: with PyTorch's standard
-  starting weights the signal shrinks to ~1e-5 through the untrained network. New switches `model_kw: {init: he}` / `{norm: true}` (off by default, old
-  checkpoints still load); CPU trial `scripts/31_astronet_start.py`: both cures start every time. The notebook uses He weights.
-  RUN 17 (running since 02:32 local; pushed after a data sync): `astronet_{he,norm}_inv_s0-4` at full scale. When collected: scripts 26 + 27 against
-  `astronet_inv_s0-4` (findable R@1% 0.851) and `unet_detloc_inv_s0-4` (0.897); the BEST AstroNet becomes the report's baseline (update
-  `demo.FULL_SCALE` / `EQUAL_TERMS` and the notebook text). RUN 18 (already in job.yaml) = the public notebook with 4 He seeds, goes out after it.
-  Vetting: VSX check (`vsx.py`, `scripts/32_vsx_check.py`, inside `15_candidate_table.py`; Harvard's VizieR mirror works): only an eclipsing type on our own star
-  rejects; 0 of 52 planet stars, 5 of 27 EBs; search 2's list unchanged (14 dips, 13 stars).
-  EXPECTED YIELD (`yields.py`, `scripts/33_expected_yield.py`, `results/expected_yield_2026-12-16.md`): search 2 should find ~3.9 planets (<= 4 R_earth) with one
-  or two transits at the 0.96 cut, 2 of the found ones are already known; at 0.9: 5.8 expected, 5 known. So don't lower the cut; more light curves help.
-  SECTOR 109 (new at MAST; S110 not yet): `scripts/34_new_sector.py --sector N` puts a sector in `data/catalogs_sNNN` + `data/processed/lc_sNNN` (the main list
-  and folds never change); searched on the CPU (`20_search_local.py --lc-dir --catalog-dir`, 5 min; models in `data/processed/models_cf_inv`), then
-  `10_search_report.py --rules 0.5 45 --lc-dir --catalog-dir --md --private`, `15_candidate_table.py --lc-dir --targets`: 0 new candidates of 404 stars.
-  SECTORS 89-98: download started 16 Dec ~02:20, one sector after the other (`results/daily/older_sectors_2026-12-16_0335.log`; S97 and S98 complete); it may stop when the run ends.
-  Run `--sector N` again for each until `data/catalogs_sNNN/complete.txt` exists, then
-  `34_new_sector.py --merge 98 ... 89 --name older`, search on the CPU (~3-4 h, background), report and vet as for S109 with the cut 0.96.
-  The dipper check and script 23 look for the 2-minute data only in the main folder; harmless, they also use the full-frame light curves.
-- 16 Dec 05:30 (daily task): run 17 COLLECTED (3.1 GPU h, `results/kaggle/2026-12-16/outputs/`). AstroNet with flipped noise, findable R@1% test / validation: standard
-  0.851 / 0.873, He 0.854 / 0.872, batch norm 0.862 / 0.866 (not distinguishable). The report's baseline = batch norm (best test score, hardest on us): the detector (0.897) leads by
-  3.6 points (1.4 to 5.7 over stars), NOT 4.6. Correction: no advantage in flipped noise (2.1% vs 1.9-2.1%) or flares. The lead sits at SNR 6-8 (62% vs 45%).
-  Notebook: `demo.EQUAL_TERMS` (3 AstroNets), `demo.RECOVERY_BY_SNR` + figure, draft sections 11 (challenges) and 12 (future work). RUN 18 = that public notebook, 4 He seeds: COLLECTED
-  (all cells ran, AstroNet learned 4 of 4). job.yaml still holds run 18: nothing new is queued.
-  GPU: about 24.2 of 25 h used; new week Sat 19 Dec 00:00 UTC.
-  SECTORS 89-98: all downloaded and merged (`data/catalogs_older`, `data/processed/lc_older`: 14,811 light curves, 9,125 stars). CPU search started 05:40 (~4 h, log
-  `results/daily/search_older_2026-12-16.log`, out `results/kaggle/2026-12-16/local_search_older`). If `summary_local.json` is missing and no python is running it, start the same
-  command again (finished variants are kept): `20_search_local.py --models data/processed/models_cf_inv --catalog-dir data/catalogs_older --lc-dir data/processed/lc_older
-  --fold-sha256 9df0...11e9b --out <out>`. Then `10_search_report.py --outputs <out> --rules 0.5 45 --lc-dir --catalog-dir --md results/search_<d>_older.md --private
-  results/candidates/search_<d>_older`, `15_candidate_table.py --events ... --min-score 0.96 --lc-dir --targets data/catalogs_older/mdwarf_targets.csv --centroid`,
-  `33_expected_yield.py` (new: `--lc-dir --targets --md`), and `35_weak_pairs.py` with BOTH searches (two `--search`).
-  Pairs of matching weaker dips (`pairs.py`, `scripts/35_weak_pairs.py`, `results/weak_pairs_2026-12-16.md`): not useful on search 2 (4 real stars vs 14 flipped).
-  Scripts 23 and 25 now read 2-minute data of every sector we have (`download.star_light_curves`); the 5 open candidate stars have none in 89-98.
-- 16 Dec 09:30 (daily task): BACKGROUND JUMPS (asteroids): `background.py` + `scripts/36_background_check.py` (inside `15_candidate_table.py --centroid`), flag `background_jump` =
-  at least half of the dip is also missing in the empty pixels around the star. 0 of 1,191 confirmed-planet dips, 22 of 35 in S89-98, 7 of 40 in search 2; the stars lie near the ecliptic
-  (`scripts/37_background_ecliptic.py`, `results/background_ecliptic_2026-12-16.md`). Flipped light curves CANNOT show this noise. Search 2 now: 11 dips on 10 stars; the open stars (1 keep, 4 unclear) unchanged.
-  SECTORS 89-98 VETTED: cut 0.97 by Adir's 0.01 rule (0.96 gives 0.014 flipped events per light curve), 153 dips -> 8 pass -> by eye 7 reject, 1 unclear, 0 keep
-  (private `results/candidates/search_2026-12-16_older/`, `by_eye_2026-12-16.csv`; counts `results/candidates_search_2026-12-16_older_2026-12-16.md`). One of the 8 is a listed single-transit CTOI that is
-  really an eclipsing binary (P = 138.2 d): Adir decides about telling ExoFOP. Weak pairs on both searches: dropped.
-  S89-98 REPORT DONE (16 Dec ~11:30, `results/search_2026-12-16_older.md`, `results/expected_yield_2026-12-16_older.md`; event list identical to the vetted one): flipped events at 0.97 = 133 in
-  14,811 light curves (0.009); injected planets with SNR 7-10 become events in 89-90% (any score >= 0.1). Expected planets with 1-2 transits at 0.97: 6.6 (5.8-7.5); 3 already known ones are found. Cut
-  kept at 0.97: at 0.9 there are 565 real against 551 flipped events. Nothing is left to do for S89-98. Both searches together: ~10.5 expected (2,287 shared stars counted twice), 5 known + 1 good + 5 unclear.
-  `docs/VIDEO_SCRIPT_DRAFT.md` = draft for Adir. Always look at a star in ALL its sectors (2-minute data of both searches + full-frame) before believing a dip.
-- 16 Dec 13:30 (daily task): REAL KNOWN SINGLE TRANSITS: `known_transits.py` + `scripts/38_known_single_transits.py` (`--download` first; data in `data/processed/known_transits`, TOI table of 16 Dec),
-  `results/known_single_transits_2026-12-16.md`. 272 clear transits of TOIs with one transit or P >= 27 d, mostly Sun-like stars. Up to 9.2 h: TransitUNet 79.5%, AstroNet batch norm 83.3%, box 36.4%
-  (threshold = 1% of flipped windows): NO measurable lead over AstroNet (-11 to +6 points); longer than 9.2 h: 17% / 28% / 45%. The 3.6-point lead holds only for injected transits on M dwarfs: say both.
-  The "empty" windows of these stars are contaminated by unlisted dips (private note `results/candidates/known_toi_notes_2026-12-16.md`).
-  RUN 19 (in job.yaml; the budget lets it out Sat 19 Dec, ~3.2 GPU h; dataset synced 16 Dec ~14:45): new switch `p_wide_rho` 0.3 (longer training transits), `unet_detloc_wide_s0-4` + `astronet_norm_wide_s0-4`.
-  When collected: script 38 with `--detector`/`--astronet` on the new runs and `--md` to a new file, scripts 26 + 27 against `unet_detloc_inv` (0.897) and `astronet_norm_inv` (0.862); rule in job.yaml. Note that the
-  M dwarf thresholds in script 38 come from `--mdwarf-scores` (old models): pass a cache of the new models with the same group names, or ignore that table.
-- 16 Dec 17:30 (daily task): SECOND, COARSER LOOK for long transits: `two_scales.py` + `scripts/39_two_scales.py` (CPU, ~12 min, scores cached in `data/processed/known_transits/two_scales_*.npz`),
-  `results/two_scales_2026-12-16.md`. Points averaged in pairs (20 min, 14-day window), same trained networks, half the false-alarm budget per look. Real transits > 9.2 h: 17% -> 50% (+16 to +49 points),
-  but M dwarfs lose 2.9 points: by the rule fixed beforehand NOT used for the M dwarf search; useful for bigger stars. Compare run 19 with it. TransitUNet + AstroNet together: no gain.
-  DRAFT DECK of the final video: `presentation/video_DRAFT.html`, GENERATED by `presentation/make_video_deck.py` (15 slides; notes = paragraphs of `docs/VIDEO_SCRIPT_DRAFT.md`; rerun it after editing either, a
-  test fails if it is stale; the paragraph numbers in `script_notes` depend on the script's paragraph order). README rewritten (results, layout, steps). Nothing new for the GPU: run 19 goes out Sat 19 Dec.
-- 16 Dec 21:30 (daily task): ENSEMBLE + CALIBRATION of the final networks: `calibration.py` + `scripts/40_calibration.py` (scores cached in `data/processed/calibration_scores.npz`, ~5 min on the CPU),
-  `results/calibration_2026-12-16.md` (its "Reading" part is written by hand: rerunning the script with the same --md deletes it). Five TransitUNets together = one (0.0 points), five AstroNets +1.4: lead 2.2 points
-  (0.2 to 4.6) between groups of five; the headline stays 3.6 (one against one), always name both. Probabilities nearly honest (ECE 0.024, luck <= 0.021). Score 0.96 is NOT 96% planet: at the real rate (~0.6% of windows)
-  ~13%, and noise alone explains the number of events >= 0.96 on clean stars. Sector 110 is not at MAST yet (checked 16 Dec).
-  ExoFOP and the eclipsing binary of S89-98: Adir decided to report it himself around Feb 2027; remind him early February, send nothing.
-- 17 Dec 01:30 (daily task): CONTEXT TEST: `context_use.py` + `scripts/41_context_use.py` (~45 min on the CPU the first time, scores cached in `data/processed/context_use.npz`),
-  `results/context_use_2026-12-17.md` (its "Reading" part is written by hand: rerunning with the same --md deletes it). Far light curve (> 12 h from the dip) in random order against only reversed (control):
-  TransitUNet loses 10.3 points more (3.8 to 19.2; final training 23.2), the same size without transformer -0.3, AstroNet +2.2: only the transformer network uses the order of the far light curve. Never
-  quote the raw losses (16-36 points): most of that is the cut itself. 51 of 501 findable dips missed, 48 of them by AstroNet too: bad luck (noise left 80% of the depth; more missing points). Our 2-day
-  detrend removes only 4% of a dip (8% of the missed ones), 3-4 days would give back 1-4 points: not worth retraining. Sector 110 still not at MAST (17 Dec). GPU: run 19 goes out Sat 19 Dec.
-- 17 Dec 05:30 (daily task): PHYSICS HEAD CHECKED ON REAL TRANSITS: `physics_check.py` + `scripts/42_physics_head_check.py` (cache `data/processed/physics_check.npz`), `results/physics_head_2026-12-17.md`. Duration (6.9%
-  artificial, 9.8% real) and mid-time (6-7 min) are right; its DEPTH / Rp/Rs IS USELESS (real dips 5.5x too deep): the input is divided by the noise and the head never sees the noise. Never use the column `rp` of old search
-  outputs (nothing does: vetting sizes come from the trapezoid fit). A simple box + trapezoid fit is as good on real transits (duration 7.2%). Cure: `model_kw: {depth_in_noise: true}` (off by default;
-  `model(x, sigma)`, rp = NaN without sigma); with only the head trained again (`scripts/43_physics_head_repair.py`, `results/physics_head_repair_2026-12-17.md`): depth error 46% -> 10.5%, real 14.5%. Both "Reading" parts are
-  written by hand. RUN 20 (full training with the cure, with and without redraw loss, 5 seeds each, ~3 GPU h) is prepared as a comment in job.yaml with its rule: write it in when run 19 is running or collected.
+- **The full diary of all runs is in `docs/HISTORY.md`** (read the part you need, not all of it). Below: the state on 17 Dec 2026.
+
+### Detector (settled)
+- TransitUNet with `model_kw: {detach_locator: true}`, trained with `pipeline: {p_neg_invert: 0.25}` (flipped noise as negatives). Adir chose: keep the physics head, then try detaching it; run 6
+  showed that joint training costs 4 points of detection and that detaching at the locator gives them back.
+- Main number: findable recall at 1% false alarms 0.897 against 0.862 for the best AstroNet (batch norm): lead 3.6 points (1.4 to 5.7 over stars), one network against one. Groups of five: 2.2 points
+  (0.2 to 4.6). Always name both. On 272 REAL known transits (mostly Sun-like stars) there is no measurable lead (79.5% vs 83.3% up to 9.2 h). Longer transits are mostly missed (run 19 tests a cure).
+- The transformer: +2 points (not proven over stars), clearly better at locating, not a matter of size; only it uses the order of the far light curve (10 points beyond the control; never quote the raw losses).
+  Redraw loss, synthetic flares/spots: no measurable benefit.
+- Physics head: duration and mid-time are right, its DEPTH / Rp/Rs IS USELESS (never told the noise level). Never use the column `rp` of search outputs; sizes come from the trapezoid fit. Cure, off by default:
+  `model_kw: {depth_in_noise: true}` (run 20 tests it at full scale).
+- A score of 0.96 is not "96% planet" (about 13% for one window at the real rate). Adir's rule for the cut: lowest score with <= 0.01 flipped noise events per light curve.
+
+### Searches (all with the 15 `cf_inv_f{fold}_s{seed}` models; each clean star is scored only by its own fold's models)
+- Fold table `data/catalogs/crossfit_folds.csv` (sha256 9df074d19c1ab4cc824a5a5eb85aa51e28039f015603d3703a24087b85011e9b): NEVER rewrite it, nor `data/catalogs/exofop_toi.csv` (the trained models' masks depend on both).
+- Sectors 99-108 (main list, search 2): cut 0.96, private `results/candidates/search_2026-12-15/`: 1 star "keep", 4 unclear. Sectors 89-98 ("older"): cut 0.97, 0 keep, 1 unclear. Sector 109: nothing.
+  Expected yield together ~10 planets with 1-2 transits (5 known ones found). Don't lower the cut; more light curves help.
+- How to search more sectors on the CPU (no GPU needed): `34_new_sector.py --sector N` (safe to repeat until `data/catalogs_sNNN/complete.txt` exists), `34_new_sector.py --merge N M ... --name <name>`,
+  `20_search_local.py --models data/processed/models_cf_inv --catalog-dir data/catalogs_<name> --lc-dir data/processed/lc_<name> --fold-sha256 9df0...11e9b --out results/kaggle/<date>/local_search_<name>`
+  (~5.5 h for 14,800 light curves; finished variants are kept), `10_search_report.py --outputs <out> --rules 0.5 45 --lc-dir --catalog-dir --md results/search_<date>_<name>.md --private
+  results/candidates/search_<date>_<name>`, `15_candidate_table.py --events <private>/events.csv --min-score <cut> --date <d> --lc-dir --targets data/catalogs_<name>/mdwarf_targets.csv --centroid`,
+  `33_expected_yield.py --lc-dir --targets --md`, then sheets (18), other sectors (23), and a look by eye. The main list and folds never change.
+- Vetting = `15_candidate_table.py` (light-curve checks, neighbours, ExoFOP, VSX, centroid, source star, dippers, many stars at once, asteroids/background). Always look at a star in ALL its sectors
+  (script 23's pictures) before believing a dip. TRICERATOPS (28) is information only. A matching second dip is NOT evidence (17-42% by chance).
+- SIZE AND PERIOD FROM ONE DIP (17 Dec): `single_period.py`; tested on 64 real planets with published periods (`44_period_from_one_dip.py`, ranges honest, typical period error x1.25). ExoFOP's period of a planet seen twice
+  is often only the gap between the two dips (2-58 times too long): never use it as the truth. `45_candidate_facts.py` writes private fact sheets (`results/candidates/facts/`, 6 stars done, for the one of S89-98 the fit failed; `--targets` for other sectors).
+- SECTORS 79-88: download started 17 Dec 10:40, newest first, ~1.5 h per sector (log `results/daily/sectors_79_88_2026-12-17.log`). It stops if the run ends: start `34_new_sector.py --sector N` again for every N from 88 down to
+  79 without `complete.txt`, then merge as `s79_88` and search as above.
+- Eclipsing binary found behind another team's single-transit CTOI: Adir reports it to ExoFOP himself around Feb 2027; remind him early February, send nothing.
+
+### Kaggle
+- Each job is written into `kaggle/job/job.yaml` with a comment block; the watcher only pushes when it or the data changed. Compare runs with `26_compare_runs.py` + `27_star_bootstrap.py`.
+- RUN 19 is in job.yaml (longer training transits; the weekly budget lets it out Sat 19 Dec; the rule is in its comment). RUN 20 (repaired physics head) is prepared there as a comment: write it in when run 19 is running or
+  collected. The dataset was synced 17 Dec.
+
+### Deliverables
+- Notebook `notebooks/transit_hunter.ipynb` is GENERATED by `19_build_notebook.py` (numbers in `demo.py`); runs end to end on a Kaggle GPU; not yet tried on Colab. `job: notebook` runs the public master's version.
+- Drafts for Adir to rewrite: `docs/VIDEO_SCRIPT_DRAFT.md`, `presentation/video_DRAFT.html` (generated by `make_video_deck.py`, rerun after editing the script), `docs/AI_APPENDIX_DRAFT.md`.
+- "Reading" parts of results/*.md are written by hand: rerunning a script with the same --md deletes them.
+
 - Prior work to stay clear of: ExoMiner++ (arXiv:2502.09790), ExoMiner++ 2.0 (arXiv:2601.14877),
   Salinas et al. transformer without phase folding (arXiv:2502.07542), Planet Hunters TESS
   (arXiv:2011.13944). Our niche must be narrower: a stellar population and/or the newest sectors.
 - Full research report: `docs/research_report.md`.
 
-## What exists (25 Nov 2026)
+## What exists (basics of 25 Nov 2026; newer modules are named in `docs/HISTORY.md`)
 - `src/transit_hunter/`: `config.py` (paths, PipelineConfig), `catalog.py` (ExoFOP TOI table, known
   transit mask), `targets.py` (M-dwarf list, known-object flags, deep-dip screen helpers),
   `download.py` (direct-URL bulk download -> .npz), `preprocess.py` (clean, bin, detrend, normalize),
@@ -376,7 +90,7 @@ confirmation needs follow-up by other teams.
   `baseline.py` (box search, BLS wrapper, metrics), `kaggle_ops.py` (GPU budget, run status).
 - `scripts/01`-`07` (catalog, downloads, baseline, target list, bulk download, dip screen, rotation
   check), `08_evaluate_ensemble.py`, `kaggle_sync_data.py`, `kaggle_run.py`; `kaggle/job/` (GPU notebook).
-  64 offline tests pass.
+  Later scripts (09-45) say in their first lines what they do and how to run them; each is tested (`pytest -q`).
 - Model code (29 Nov): `torch_transit.py`, `augment.py`, `model.py`, `losses.py`, `metrics.py`, `train.py`
   (`python -m transit_hunter.train --smoke` for a tiny CPU run). Kaggle `job: train` runs the list in
   `kaggle/job/job.yaml` (`runs:`), outputs in `results/kaggle/<date>/outputs/<run name>/`.
@@ -407,9 +121,7 @@ confirmation needs follow-up by other teams.
 
 ## Open decisions (ask Adir)
 1. Review the architecture choices Claude made (design doc) and change any he disagrees with.
-   Decide what to do with the physics head given the ablation (detach it, two-stage training, or more
-   seeds first).
-2. Noise test for the search: decided 13 Dec as a rule on run 8 (see the 13 Dec chat entry above).
+(The physics head and the noise test are settled, see "Detector" and "Searches" above.)
 
 ## Environment
 - Windows 10, no GPU (16-thread CPU). GPU = Kaggle (T4), about 30 GPU-hours/week; we cap ourselves
@@ -452,7 +164,7 @@ confirmation needs follow-up by other teams.
   (`download.sector_lc_urls`), not with a lightkurve search per star.
 - Python 3.12 venv in `.venv` (created with `uv`). Run things with `.venv/Scripts/python.exe`.
 - `uv pip install --python .venv/Scripts/python.exe -e ".[dev]"`, tests: `.venv/Scripts/python.exe -m pytest -q`.
-- Disk C: about 370 GB free (25 Nov). Downloads delete the FITS after conversion; keep an eye on size.
+- Disk C: about 120 GB free (17 Dec; keep > 50). Downloads delete the FITS after conversion; keep an eye on size.
 - The project was moved out of the Google-Drive-synced course folder on purpose. Don't put data or
   the venv back there. Course material lives in
   `C:\Users\Adir\Desktop\BSC\שנה ג\סמסטר א\למידה עמוקה`.

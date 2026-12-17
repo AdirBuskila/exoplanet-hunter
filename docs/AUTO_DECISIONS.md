@@ -909,3 +909,22 @@ Format: date, decision, alternatives, why (with numbers), what to review.
 - **Decision 3:** the report says openly that a simple fit is as good as the head for real transits (duration 7.2% against 9.8%).
 - **Alternatives:** giving the noise as an extra input (also helps, but 25.8% on real stars: it must learn the conversion); dropping the size output (simpler, but the physics decoder is Adir's choice and can be repaired).
 - **To review:** why dividing by the noise helps detection but hides the size; why the artificial test set did not make this obvious (its "30% error" looked acceptable, and nobody compared it with a constant guess).
+
+## 2026-12-17 (daily task, run 09:30): size and period from one dip, tested on real planets
+- **Why:** for each candidate we must say how big it would be and which period is likely. The vetting only had a lower limit for the period, and nobody had checked such estimates on real planets.
+- **Method** (`src/transit_hunter/single_period.py`): a physical transit is fitted to the dip. The length of the dip and the star's density give the period (slower planet = wider orbit). Periods are dropped if
+  they need a dip at a time when TESS looked and saw none. Rules were written before any number was seen.
+- **First result** (`scripts/44_period_from_one_dip.py`, `results/period_from_one_dip_2026-12-17.md`): rule 1 failed. Only 45% of the listed periods were in the 68% range.
+- **Cause:** many listed periods are not periods, but the time between two dips that TESS happened to see. For 11 of 69 planets the listed value is 2 to 58 times the published period.
+- **Decision 1:** the same test again with published periods (NASA Exoplanet Archive): 73% in the 68% range, 95% in the 95% range, 64 planets. Typical error a factor 1.25 (constant guess 1.53). The report shows both
+  tables and says that the second was added later.
+- **Decision 2:** the method may be used for our candidates. `scripts/45_candidate_facts.py` writes one private fact sheet per star (done for the good one and the five unclear ones; for one unclear star the fit followed a slow wave of the star, its sheet says so). For the good one the dip is also read as a dip
+  of its companion star.
+- **Alternatives:** widen the ranges until the first table fits (wrong: the truth was wrong, not the ranges); give no period at all (observers need one).
+- **To review:** why a long dip means a wide orbit; why "listed in a catalogue" is not the same as "measured".
+
+## 2026-12-17 (daily task, run 09:30): ten more sectors, and a shorter hand-over
+- **Decision 1:** the M dwarfs of sectors 79-88 are being downloaded, newest first. Reason: we expect only about 10 planets with one or two transits in what we searched so far, and the GPU is blocked until Saturday; this search runs
+  on the PC. Against it: other teams have had longer to search older sectors, and the sample moves further from the one Adir chose (99-108). As before, it is reported apart.
+- **Decision 2:** `CLAUDE.md` was 52 kB, and every session reads it. The diary moved word for word to `docs/HISTORY.md`; `CLAUDE.md` keeps the rules, Adir's decisions and the current state.
+- **To review:** say so if you do not want the older sectors.
