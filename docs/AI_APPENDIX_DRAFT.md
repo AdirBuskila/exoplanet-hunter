@@ -37,6 +37,7 @@ reject. All are in `docs/AUTO_DECISIONS.md` with the evidence and a "to review" 
 **[Adir: only you can write this. For example: which code you read, which results you recomputed, which candidates you looked at.]**
 
 ## Mistakes the AI made (found and corrected)
+- The physics head was designed without the star's noise level, so its planet size was useless. Found on 17 December with real transits; a repaired version was tested.
 - The first AstroNet baseline was trained too briefly, so our lead looked larger than it is (about 4 points after a fair training).
 - The first search gave far more false alarms on flipped light curves than expected, because the networks had never seen any.
 - Two "repeating planets" were known planets on neighbouring stars; two "perfect" dips were stars that fade irregularly.

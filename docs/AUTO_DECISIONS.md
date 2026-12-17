@@ -896,3 +896,16 @@ Format: date, decision, alternatives, why (with numbers), what to review.
   median of 3 or 4 days would give back only 1 to 4 points of depth.
 - **Honest note:** the control came after the first scores, so it was not planned; it made the claim smaller.
 - **To review:** why a control is needed whenever a network sees changed data; a good minute for the video.
+
+## 2026-12-17 (daily task, run 05:30): the physics head could not know the planet's size; cause found, cure tested
+- **Why:** the physics head is the custom part of our network, but its numbers were only checked on artificial transits, and never against a simple fit.
+- **Test** (`scripts/42_physics_head_check.py`, `results/physics_head_2026-12-17.md`; rules written first): 501 artificial and 217 real transits up to 9.2 hours. Duration error 6.9% / 9.8%, mid-time 6 / 7 minutes:
+  fine. Depth: 51% / 446% (real dips 5.5 times too deep), on artificial transits not better than a constant.
+- **Cause:** we divide every light curve by its noise before the network sees it, and the head is never told the noise. The same picture can be a small planet on a quiet star or a big one on a noisy star.
+- **Cure** (`depth_in_noise` in `model.py`, off by default): the head names the depth in units of the noise; the known noise turns it into Rp/Rs. Test with only the head trained again, the old version as control
+  (`scripts/43_physics_head_repair.py`): depth error 46% -> 10.5% (artificial), 653% -> 14.5% (real); duration unchanged.
+- **Decision 1:** run 20 trains the whole network with the cure, with and without the redraw loss, 5 seeds each, after run 19. The old result "the redraw loss brings nothing" was measured with the faulty head.
+- **Decision 2:** nothing is searched or vetted again: planet sizes always came from the trapezoid fit, never from the head.
+- **Decision 3:** the report says openly that a simple fit is as good as the head for real transits (duration 7.2% against 9.8%).
+- **Alternatives:** giving the noise as an extra input (also helps, but 25.8% on real stars: it must learn the conversion); dropping the size output (simpler, but the physics decoder is Adir's choice and can be repaired).
+- **To review:** why dividing by the noise helps detection but hides the size; why the artificial test set did not make this obvious (its "30% error" looked acceptable, and nobody compared it with a constant guess).

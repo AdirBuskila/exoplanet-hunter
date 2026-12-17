@@ -45,8 +45,8 @@ I call it TransitUNet. It has three parts. An encoder with convolutions finds lo
 tokens. A transformer with four layers then lets every part of the window look at every other part. This matters here: one dip has no second dip to
 compare with, so the network has to compare it with the rest of the star's light. A decoder goes back to full length.
 
-There are three outputs: is there a transit in this window, at which points, and a physics head. The physics head estimates the planet's size and the
-length of the dip, and draws the dip again with a transit formula that gradients can flow through.
+There are three outputs: is there a transit in this window, at which points, and a physics head. The physics head estimates the length and
+the time of the dip and the size of the planet, and draws the dip again with a transit formula that gradients can flow through.
 
 [ADIR: explain in your own words why a U-Net, why attention, and what "gradients can flow through" means. This is the part where the video must show that you understand the network.]
 
@@ -79,6 +79,8 @@ Source: `results/model_results_2026-11-29.md`, `results/known_single_transits_20
 ## 6. What went wrong
 **The physics head made detection worse.** Trained together, detection fell from about 91 to 87 percent. The reason was the path of its gradients into the
 point-by-point output. I stopped the gradient only there. Detection came back, and the estimates of the length and time of the dip got better as well.
+The head had a second fault, which showed only with real planets: it made them more than five times too deep. The network sees every light curve divided by its noise, and nobody told it the noise. So it could not know
+the size. When it gives the depth in units of the noise, the typical error falls to about 15 percent.
 
 **The network raised alarms on noise.** To test the search I turned every light curve upside down. A planet cannot make a bump, so every alarm there is
 false. The first version gave 3,230 strong alarms on the upside-down curves of clean stars and only 174 on the real ones. The network had never seen such
@@ -89,7 +91,8 @@ untrained network. With other starting weights it always learned. Without this c
 
 [ADIR: which of these was the hardest for you, and what did you learn from it?]
 
-Source: `docs/AUTO_DECISIONS.md` (4, 10, 13, 15 and 16 Dec), `results/search_2026-12-09.md`, `results/search_2026-12-15.md`.
+Source: `docs/AUTO_DECISIONS.md` (4, 10, 13, 15 and 16 Dec), `results/search_2026-12-09.md`, `results/search_2026-12-15.md`,
+`results/physics_head_2026-12-17.md`, `results/physics_head_repair_2026-12-17.md`.
 
 ## 7. The real search
 Fifteen networks searched the light curves. No star was scored by a network that had trained on it. Above the score limit, 173 events were

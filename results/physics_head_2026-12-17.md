@@ -82,3 +82,17 @@ Typical error = median of |estimate / truth - 1|, for the mid-time in minutes. A
 | Real transits up to 9.2 h | 10-15 | 44 | 10.8% | 8.8% | 8.9% |
 | Real transits up to 9.2 h | 15-25 | 45 | 10.6% | 6.6% | 6.2% |
 | Real transits up to 9.2 h | > 25 | 70 | 6.0% | 5.0% | 5.2% |
+
+## Reading (AI-assisted, Claude; written by hand, rerunning the script with the same --md deletes it)
+
+1. **Length and time of the dip are right, also on real planets** (up to 9.2 hours): typical errors 9.8% and 7 minutes. The head points at the right dip slightly more often than the simple fit.
+2. **The depth, and with it the planet's size, is useless.** On real transits the head says 5.5 times too deep; on artificial ones it is not measurably better than always saying the same number.
+   Rule 1 fails.
+3. **Cause: our design, not bad luck.** The network sees the light curve divided by its noise and is never told the noise. A 0.1% dip on a quiet star and a 1% dip on a noisy star look the same to
+   it. The depth error of the head follows the noise of the star (slope -0.92 on real stars in logarithms, -1 = it knows nothing about the noise); the fit's error does not follow it.
+4. **Against a simple fit** (strongest box, then a trapezoid): the head names the length better on artificial transits (6.9% against 9.9%; for faint dips 10.9% against 30.2%), the fit is better on real
+   ones (7.2% against 9.8%) and for long transits. So the head is no replacement for a fit.
+5. **No result of the search changes**: planet sizes in the vetting always came from the trapezoid fit, never from the head. Detection does not use the depth either.
+6. **Limits.** The catalogue's values have errors of their own, and most come from box or transit fits, which may favour the simple fit. The real stars are mostly bigger and brighter than our M dwarfs.
+
+The cure is tested in `results/physics_head_repair_2026-12-17.md`.

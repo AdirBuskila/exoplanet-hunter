@@ -118,8 +118,8 @@ pd.DataFrame(rows).round(3)"""),
 4-layer transformer lets every part of the window see every other part (a single transit has no repeat to
 compare with, so the network must judge the dip against the whole window), and a decoder returns to full
 length. Three outputs: a transit probability per time step (where is the dip), one per window (is there a
-dip), and a *physics head* that predicts planet size, impact parameter, duration and mid-time and redraws the
-dip with a differentiable transit model. The project found that the physics head's gradient hurt detection
+dip), and a *physics head* that predicts Rp/Rs (planet size), impact parameter, duration and mid-time and redraws the
+dip with a differentiable transit model. Do not use its Rp/Rs: the input is divided by the noise, so this head cannot know the real depth (section 11). The project found that the physics head's gradient hurt detection
 when it flowed into the per-step output, so the chosen model *detaches* it there (`detach_locator`).
 
 **AstroNet-style CNN** (baseline): the classic 1D convolutional classifier used for TESS/Kepler vetting,
@@ -281,7 +281,11 @@ been looked at.
   174 on the real ones (clean stars, score 0.9 or more). They had never seen such noise. Training again with flipped noise labelled
   "no transit" cut the 3,230 to 314 and cost about 1 point of recall.
 - **A loss that hurt.** The physics head lowered detection from 91% to 87% when it was trained together with the rest. Stopping its
-  gradient before the per-step output gave the detection back and kept the planet's size and duration.
+  gradient before the per-step output gave the detection back and kept the estimates of duration and mid-time.
+- **A number the network could not know.** On real transits the physics head's duration (typical error 10%) and mid-time (7 minutes) are right, but its
+  depth was 5.5 times too large. The network sees each light curve divided by its noise, and nobody told it the noise. When the head names the depth in
+  units of the noise instead, the error falls from 46% to 10.5% on artificial and to 14.5% on real transits (only the head was trained again;
+  `results/physics_head_repair_2026-12-17.md`). All planet sizes in this project come from a direct fit to the dip, so no result changed.
 - **A baseline that did not start.** AstroNet's signal vanished in the untrained network (section 6). A weak baseline would have made our
   network look better than it is, so we repaired it first.
 - **Dips that fool the eye.** Two of the best-looking candidates came from stars that dim irregularly in other sectors. And a
