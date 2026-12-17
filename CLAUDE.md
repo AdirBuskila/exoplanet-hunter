@@ -64,8 +64,8 @@ confirmation needs follow-up by other teams.
   (script 23's pictures) before believing a dip. TRICERATOPS (28) is information only. A matching second dip is NOT evidence (17-42% by chance).
 - SIZE AND PERIOD FROM ONE DIP (17 Dec): `single_period.py`; tested on 64 real planets with published periods (`44_period_from_one_dip.py`, ranges honest, typical period error x1.25). ExoFOP's period of a planet seen twice
   is often only the gap between the two dips (2-58 times too long): never use it as the truth. `45_candidate_facts.py` writes private fact sheets (`results/candidates/facts/`, 6 stars done, for the one of S89-98 the fit failed; `--targets` for other sectors).
-- SECTORS 79-84: the second half of 79-88 (85-88 are done). Run `34_new_sector.py --sector N` for every N without `data/catalogs_sNNN/complete.txt`, then `--merge 84 83 82 81 80 79 --name s79_84`, search and vet as above
-  (cut by Adir's rule on all light curves of that search).
+- SECTORS 79-84 (the second half of 79-88): downloaded and merged as `s79_84`; the search was started 17 Dec 16:03 and stopped with that run. Start it again until `summary_local.json` exists (it continues):
+  `20_search_local.py` as above with `--catalog-dir data/catalogs_s79_84 --lc-dir data/processed/lc_s79_84 --out results/kaggle/2026-12-17/local_search_s79_84`. Then vet (cut by Adir's rule on all light curves of that search).
 - Eclipsing binary found behind another team's single-transit CTOI: Adir reports it to ExoFOP himself around Feb 2027; remind him early February, send nothing.
 
 ### Kaggle
