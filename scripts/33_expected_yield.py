@@ -80,6 +80,8 @@ def main(argv=None):
     ap.add_argument("--date", required=True)
     ap.add_argument("--cuts", type=float, nargs="+", default=[0.96, 0.9, 0.7, 0.5])
     ap.add_argument("--n", type=int, default=40)
+    # AI-assisted (Claude), 17 Dec: below ~1.5 h there are almost no artificial planets (< 1%), and no real planet was found there (script 49)
+    ap.add_argument("--min-hours", type=float, default=1.0, help="shorter transits count as never found (1.0 = what the search drops)")
     ap.add_argument("--lc-dir", type=Path, default=LC_DIR)      # 16 Dec: another search, e.g. data/processed/lc_older
     ap.add_argument("--targets", type=Path, help="its star list (default: the main one)")
     ap.add_argument("--md", type=Path, help="output file (default results/expected_yield_<date>.md)")
@@ -114,7 +116,7 @@ def main(argv=None):
             i = np.clip(np.searchsorted(LENGTH_EDGES_H, dur * 24, side="right") - 1, 0, 2)
             return each[i, np.arange(len(snr))]
         out[c] = yields.expected_by_cell(stars, lcs, found_at,
-                                         np.random.default_rng(0), n=a.n, depth_factor=factor, min_duration_d=1 / 24)
+                                         np.random.default_rng(0), n=a.n, depth_factor=factor, min_duration_d=a.min_hours / 24)
     rng = np.random.default_rng(1)
     rates = yields.draw_rates(rng, 4000)
 
@@ -129,7 +131,8 @@ def main(argv=None):
              "frequencies: Dressing & Charbonneau 2015 (Kepler M dwarfs), 0.5-4 Earth radii, periods 0.5-200 days. Larger planets "
              "and longer periods are not included.", "",
              "## Expected number of planets", "",
-             f"`crossing`: planets that cross their star at least once in searched data. `found`: at least one transit above the score cut that also passes the {'light-curve and pixel' if a.pass_curve else 'light-curve'} checks.",
+             f"`crossing`: planets that cross their star at least once in searched data. `found`: at least one transit above the score cut that also passes the {'light-curve and pixel' if a.pass_curve else 'light-curve'} checks."
+             + (f" Transits shorter than {a.min_hours:g} hours are counted as never found." if a.min_hours > 1 else ""),
              "", "| transits in our data | crossing | " + " | ".join(f"found, score >= {c:g}" for c in a.cuts) + " |",
              "|---|---|" + "---|" * len(a.cuts)]
     for k in KINDS:
