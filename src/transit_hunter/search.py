@@ -177,18 +177,21 @@ def allowed_members(tic: int, folds: dict[int, int], members: list[Member]) -> l
 
 
 @torch.no_grad()
-def score_windows(xs: np.ndarray, members: list[Member], device, batch: int = 512) -> dict:
+def score_windows(xs: np.ndarray, members: list[Member], device, batch: int = 512, sigmas=None) -> dict:
     """Ensemble scores of a stack of windows [n, 2, window]. Window probability per model is
     sigmoid(logit / T) with that model's temperature; per-step probability is sigmoid(seg).
+    sigmas [n]: noise of each window, needed only for the physics head's Rp/Rs of models with depth_in_noise.
     Returns prob_mean, prob_std [n]; seg_mean [n, window]; phys dict (rp, b, dur, t0 means) or None."""
     probs, segs, phys = [], [], []
     amp = device.type == "cuda"
     for m in members:
+        wants_noise = getattr(getattr(m.model, "cfg", None), "depth_in_noise", False)
         p_m, s_m, ph_m = [], [], {k: [] for k in ("rp", "b", "dur", "t0")}
         for i in range(0, len(xs), batch):
             x = torch.from_numpy(np.ascontiguousarray(xs[i:i + batch])).to(device)
+            s = None if sigmas is None or not wants_noise else torch.as_tensor(np.asarray(sigmas[i:i + batch], np.float32)).to(device)
             with torch.autocast(device_type=device.type, dtype=torch.float16, enabled=amp):
-                out = m.model(x)
+                out = m.model(x) if s is None else m.model(x, s)
             p_m.append(torch.sigmoid(out["window"].float() / m.temperature).cpu().numpy())
             s_m.append(torch.sigmoid(out["seg"].float()).cpu().numpy())
             if out.get("phys") is not None:
@@ -216,11 +219,12 @@ def search_many(items, members: list[Member], device, cfg: PipelineConfig) -> li
     from concurrent.futures import ThreadPoolExecutor
     starts = [window_starts(f, cfg) for _, f in items]
     jobs = [(f, s) for (_, f), st in zip(items, starts) for s in st]
-    xs = None
+    xs = sigmas = None
     if jobs:
         with ThreadPoolExecutor(8) as pool:
-            xs = np.stack(list(pool.map(lambda j: render_window(j[0], j[1], cfg)[0], jobs)))
-    r = score_windows(xs, members, device) if jobs else None
+            made = list(pool.map(lambda j: render_window(j[0], j[1], cfg), jobs))
+        xs, sigmas = np.stack([m[0] for m in made]), np.array([m[1] for m in made])
+    r = score_windows(xs, members, device, sigmas=sigmas) if jobs else None
     out, k = [], 0
     for (time, flux), st in zip(items, starts):
         n, m = len(flux), len(st)

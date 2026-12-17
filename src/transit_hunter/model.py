@@ -23,6 +23,7 @@ from .torch_transit import transit_flux
 RP_MIN, RP_MAX = 0.003, 0.35          # Rp/Rs
 DUR_MIN, DUR_MAX = 0.5 / 24, 30 / 24  # T14 in days
 DT0_MAX = 0.02                        # max correction to the soft-argmax t0, as a fraction of the window
+Q_MIN, Q_MAX = 0.03, 1000.0           # depth / noise of one point, with depth_in_noise (M dwarfs ~0.05-100, bright stars more)
 U1, U2 = 0.4, 0.25                    # fixed limb darkening (middle of the injection ranges)
 
 
@@ -39,6 +40,10 @@ class ModelConfig:
     # AI-assisted (Claude), 2 Dec: stop physics gradients reaching ANY shared layer (seg logits, decoder
     # features, tokens); the physics loss then trains only phys_head, so detection is untouched by it.
     detach_trunk: bool = False
+    # AI-assisted (Claude), 17 Dec: the input is the light curve DIVIDED BY THE NOISE, so the network cannot know the true depth, and the
+    # physics head can only guess Rp/Rs (results/physics_head_2026-12-17.md). True: the head names the depth in units of the noise
+    # (which it can see) and Rp/Rs follows from the star's noise level `sigma`, given to forward().
+    depth_in_noise: bool = False
 
 
 class ResBlock(nn.Module):
@@ -83,7 +88,8 @@ class TransitUNet(nn.Module):
         if cfg.physics:
             self.phys_head = nn.Sequential(nn.Linear(w[0] + d, 128), nn.GELU(), nn.Linear(128, 4))
 
-    def forward(self, x):
+    def forward(self, x, sigma=None):
+        """sigma [B]: noise of one point in relative flux; only the physics head with depth_in_noise needs it (without it: rp = NaN)."""
         h = self.stem(x)
         skips = [h]
         for blk in self.down:
@@ -113,11 +119,25 @@ class TransitUNet(nn.Module):
             f_tok = torch.einsum("bn,bnc->bc", (w_tok / w_tok.sum(-1, keepdim=True)).to(tok.dtype), tok)
             raw = self.phys_head(torch.cat([f_dec, f_tok], -1)).float()
             out["phys"] = dict(
-                rp=RP_MIN * (RP_MAX / RP_MIN) ** torch.sigmoid(raw[:, 0]),
+                rp=self._rp(raw[:, 0], sigma),
                 b=torch.sigmoid(raw[:, 1]),
                 dur=DUR_MIN * (DUR_MAX / DUR_MIN) ** torch.sigmoid(raw[:, 2]),
                 t0=(t0_soft + DT0_MAX * torch.tanh(raw[:, 3])).clamp(0, 1))
         return out
+
+    def _rp(self, raw, sigma):
+        if not self.cfg.depth_in_noise:
+            return RP_MIN * (RP_MAX / RP_MIN) ** torch.sigmoid(raw)
+        if sigma is None:
+            return torch.full_like(raw, float("nan"))
+        return rp_from_noise_units(raw, sigma)
+
+
+def rp_from_noise_units(raw: torch.Tensor, sigma: torch.Tensor) -> torch.Tensor:
+    """AI-assisted (Claude), 17 Dec: raw output -> depth in units of the noise -> Rp/Rs = sqrt(depth). Limb darkening and grazing paths
+    change the relation a little; the head learns that from b and the shape."""
+    q = Q_MIN * (Q_MAX / Q_MIN) ** torch.sigmoid(raw)
+    return torch.sqrt(q * sigma.float()).clamp(1e-3, 0.5)
 
 
 def render(phys: dict, sigma: torch.Tensor, length: int, cadence_days: float, n_sub: int = 3,
@@ -167,7 +187,7 @@ class AstroNetCNN(nn.Module):
                 nn.init.kaiming_normal_(m.weight, nonlinearity="relu")
                 nn.init.zeros_(m.bias)
 
-    def forward(self, x):
+    def forward(self, x, sigma=None):      # sigma: same call as TransitUNet, not used
         return dict(seg=None, window=self.fc(self.conv(x)).squeeze(-1), phys=None)
 
 

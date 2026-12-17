@@ -150,7 +150,7 @@ def predict(model, loader, dev, amp: bool) -> dict:
     for batch in loader:
         batch = to_device(batch, dev)
         with torch.autocast(device_type=dev.type, dtype=torch.float16, enabled=amp and dev.type == "cuda"):
-            out = model(batch["x"])
+            out = model(batch["x"], batch["sigma"])
         keep["logit"].append(out["window"].float().cpu().numpy())
         for k in ("y", "snr", "flare", "params"):
             keep[k].append(batch[k].cpu().numpy())
@@ -227,7 +227,7 @@ def run(config: dict, lc_dir=LC_DIR, catalog_dir=CATALOG_DIR, out_dir="results/t
         for batch in loader:
             batch = to_device(batch, dev)
             with torch.autocast(device_type=dev.type, dtype=torch.float16, enabled=tc.amp and dev.type == "cuda"):
-                o = model(batch["x"])
+                o = model(batch["x"], batch["sigma"])
             loss, parts = compute_loss(o, batch, lc, cfg.cadence_days)
             if not torch.isfinite(loss):    # never step on a bad batch; counted in history.csv
                 n_bad += 1
