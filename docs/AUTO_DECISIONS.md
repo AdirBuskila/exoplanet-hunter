@@ -928,3 +928,14 @@ Format: date, decision, alternatives, why (with numbers), what to review.
   on the PC. Against it: other teams have had longer to search older sectors, and the sample moves further from the one Adir chose (99-108). As before, it is reported apart.
 - **Decision 2:** `CLAUDE.md` was 52 kB, and every session reads it. The diary moved word for word to `docs/HISTORY.md`; `CLAUDE.md` keeps the rules, Adir's decisions and the current state.
 - **To review:** say so if you do not want the older sectors.
+
+## 2026-12-17 (daily task, run 13:30): the network explained, and a search that can be stopped
+- **Decision 1:** a study text for Adir, `docs/MODEL_EXPLAINED.md`: one light curve through every step of the network, with a picture and questions. Reason: the course wants him to understand the network, and
+  he accepted most of the architecture without a walk through it. It is marked as written by Claude and is not text for the report.
+- **How** (`src/transit_hunter/look_inside.py`, `scripts/46_look_inside.py`): sizes and attention weights are read from the trained network; a test keeps the text equal to the code. The example was picked by fixed rules; one rule (no gap near
+  the dip) was added after the first picture, where a gap hid half of the dip.
+- **New number:** the share of attention from the dip to light more than 12 hours away falls from 86% in layer 1 to 61% in layer 4 (five networks, 501 clear dips); in empty windows it stays at 75-80%. This describes where the network looks. The evidence
+  that it uses the far light is still the context test.
+- **Decision 2:** the search on this PC now keeps every finished part (300 light curves). Before, a stopped run lost a whole variant, up to 2 hours. A test shows that a stopped and continued search gives exactly the same result.
+- **Decision 3:** sectors 79-88 are searched in two halves, 85-88 now and 79-84 when they are downloaded. Alternative: wait for all ten (one score cut for all, but nothing to look at today). Each half gets its own cut by Adir's rule.
+- **To review:** read `docs/MODEL_EXPLAINED.md` and answer its seven questions without looking; that is most of part 4 of the video.
