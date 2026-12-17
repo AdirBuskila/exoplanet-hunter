@@ -881,3 +881,16 @@ Format: date, decision, alternatives, why (with numbers), what to review.
 ## 2026-12-16 (daily task, run 21:30): Adir's two answers from today, written into the hand-over
 - There is no oral exam, only the video: "to review" notes are now about what he says in the video. The rules about showing the use of AI stay.
 - The eclipsing binary: Adir will tell ExoFOP himself, around February 2027. The daily task reminds him then and sends nothing.
+
+## 2026-12-17 (daily task, run 01:30): does the transformer use the context? Yes, shown with a control
+- **Why:** the reason given for the transformer is "one dip has no second dip to compare with, so the network must look at the whole window". The ablation only showed that it helps a little, not why.
+- **Test** (`scripts/41_context_use.py`, `results/context_use_2026-12-17.md`, no training): everything farther than 12 hours from the dip is put in random order. Rules were written first.
+- **First result:** all networks lost 16 to 36 points, TransitUNet most. All three rules passed.
+- **Decision 1:** not to believe this yet. The cut at 12 hours is something no network saw in training. I added a control: the far part is only reversed in time (same cut, the star's waves stay).
+- **Result with the control:** the equally big network without transformer (-0.3 points) and AstroNet (+2.2) lose no more from random order than from the control; TransitUNet does (+10.3, range 3.8 to 19.2; final
+  training +23.2, range 16.0 to 29.6).
+- **Decision 2:** the report gives only the part beyond the control: 10 points for TransitUNet, nothing measurable without transformer. It does not say that our lead over AstroNet comes from this.
+- **Alternatives:** showing attention maps (pretty, but they do not show what the network needs); reporting the 32 to 36 points (too big, mostly the cut).
+- **Missed dips:** 51 of 501 clear dips are missed, 48 of them by AstroNet too; mostly the dip was partly filled by noise or our detrending, or points are missing.
+- **Honest note:** the control came after the first scores, so it was not planned; it made the claim smaller.
+- **To review:** why a control is needed whenever a network sees changed data; a good minute for the video.
