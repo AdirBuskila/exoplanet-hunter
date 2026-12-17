@@ -26,6 +26,7 @@ look by eye come after. `cautions` lists things that do not reject an event but 
                   there are no pixel data: nothing says the dip is on our star
   centroid_other_source  the dip is on our star, but something stronger changed elsewhere in the pixel stamp at
                   the same time (often an instrument effect: look at the event before trusting it)
+  uneven_sky      the empty pixels changed as strongly as the star during the dip: stray light, often after a data gap (background.py)
 
 The centroid test (AI-assisted, Claude, 14 Dec) is the one check on pixel data. It is run only on events that
 passed everything else (each needs a 45 MB download). `add_centroid` writes its verdict into the table: a dip whose
@@ -58,7 +59,8 @@ from transit_hunter.vsx import VSX_FLAG
 TIERS = ["known", "eclipsing_binary", "failed_vetting", "candidate_on_known_star", "candidate"]
 CANDIDATE_TIERS = TIERS[3:]
 CAUTIONS = ["near_gap", "blend_possible", "blend_unknown", "deep_dip_star", "centroid_unmeasured",
-            "centroid_other_source", "source_ambiguous", "gaia_eb_possible", "vsx_young", "vsx_eb_nearby"]
+            "centroid_other_source", "source_ambiguous", "gaia_eb_possible", "vsx_young", "vsx_eb_nearby",
+            "uneven_sky"]
 CENTROID_FLAG = "centroid_off_target"
 SOURCE_FLAG = "source_other_star"
 DIPPER_FLAG = "dipper_star"
@@ -103,6 +105,8 @@ def cautions_of(row) -> list[str]:
         out.append("centroid_unmeasured")
     if pd.notna(row.get("cen_other_spot_pix", float("nan"))):
         out.append("centroid_other_source")
+    if row.get("sky_status", None) == "uneven":
+        out.append("uneven_sky")
     if row.get("src_status", None) == "target_or_other":
         out.append("source_ambiguous")
     if _true(row, "src_eb_possible"):
@@ -177,9 +181,9 @@ def add_centroid(events: pd.DataFrame, centroid: pd.DataFrame) -> pd.DataFrame:
 
 
 def add_background(events: pd.DataFrame, background: pd.DataFrame) -> pd.DataFrame:
-    """AI-assisted (Claude), 16 Dec: events + the bkg_* columns of `background` (same index; rows that were not tested stay
+    """AI-assisted (Claude), 16 Dec: events + the bkg_* and sky_* columns of `background` (same index; rows that were not tested stay
     empty), and the flag `background_jump` where the sky, not the star, made the dip. Call add_tiers afterwards."""
-    cols = [c for c in background.columns if c.startswith("bkg_")]
+    cols = [c for c in background.columns if c.startswith(("bkg_", "sky_"))]
     out = events.drop(columns=[c for c in cols if c in events.columns]).join(background[cols])
     bad = out["bkg_status"] == "background"
     flags = out["flags"].fillna("") if "flags" in out else pd.Series("", index=out.index)

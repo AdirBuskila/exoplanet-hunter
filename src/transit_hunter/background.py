@@ -31,6 +31,7 @@ import numpy as np
 from .centroid import _robust_std, control_images, difference_image
 
 BACKGROUND_FLAG = "background_jump"
+UNEVEN_CAUTION = "uneven_sky"
 
 
 @dataclass
@@ -76,4 +77,37 @@ def background_test(time, flux, t_start: float, t_end: float, target_xy=None, ap
     frac = level * int(ap.sum()) / missing if missing > 0 else nan
     bad = np.isfinite(sigma) and sigma >= th.min_sigma and np.isfinite(frac) and frac >= th.max_frac
     res.update(bkg_status="background" if bad else "ok", bkg_frac=frac, bkg_sigma=sigma, bkg_level=level)
+    return res
+
+
+# AI-assisted (Claude), 17 Dec
+def uneven_sky_test(time, flux, t_start: float, t_end: float, target_xy=None, aperture=None, n_control: int = 40, seed: int = 0,
+                    th: BackgroundThresholds = BackgroundThresholds()) -> dict:
+    """Stray light after a data gap often lies across the image as a slope: too bright on one side, too dark on the other. Its median is
+    near zero, so background_test does not see it. Here the SIZE of the change counts, whatever its sign: the median of |missing light| over
+    the far pixels. Same two limits. A dip next to a gap is measured against its free side only (sky_side).
+    sky_status: "ok", "uneven", "no_data"; sky_frac: that change x aperture pixels / missing light in the aperture; sky_sigma: its strength
+    against the same measurement at other times. Used as a caution, not as a rejection: the dip may still be real under the stray light."""
+    nan = float("nan")
+    res = dict(sky_status="no_data", sky_frac=nan, sky_sigma=nan, sky_side="")
+    time, flux = np.asarray(time), np.asarray(flux)
+    if flux.ndim != 3 or aperture is None or not np.any(aperture):
+        return res
+    for side in (None, "before", "after"):
+        d = difference_image(time, flux, t_start, t_end, side=side)
+        if d is not None:
+            break
+    else:
+        return res
+    diff, ap = d[0], np.asarray(aperture, bool)
+    far = far_pixels(diff.shape, target_xy, ap, th.min_dist_pix) & np.isfinite(diff)
+    ctrl = control_images(time, flux, t_start, t_end, n_control, seed, side=side)
+    if far.sum() < 10 or len(ctrl) < 10:
+        return res
+    level, usual = float(np.median(np.abs(diff[far]))), np.median(np.abs(ctrl[:, far]), axis=1)
+    noise, missing = _robust_std(usual), float(np.nansum(diff[ap]))
+    sigma = (level - float(np.median(usual))) / noise if noise > 0 else nan
+    frac = level * int(ap.sum()) / missing if missing > 0 else nan
+    bad = np.isfinite(sigma) and sigma >= th.min_sigma and np.isfinite(frac) and frac >= th.max_frac
+    res.update(sky_status="uneven" if bad else "ok", sky_frac=frac, sky_sigma=sigma, sky_side=side or "both")
     return res

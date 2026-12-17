@@ -53,18 +53,19 @@ confirmation needs follow-up by other teams.
 ### Searches (all with the 15 `cf_inv_f{fold}_s{seed}` models; each clean star is scored only by its own fold's models)
 - Fold table `data/catalogs/crossfit_folds.csv` (sha256 9df074d19c1ab4cc824a5a5eb85aa51e28039f015603d3703a24087b85011e9b): NEVER rewrite it, nor `data/catalogs/exofop_toi.csv` (the trained models' masks depend on both).
 - Sectors 99-108 (main list, search 2): cut 0.96, private `results/candidates/search_2026-12-15/`: 1 star "keep", 4 unclear. Sectors 89-98 ("older"): cut 0.97, 0 keep, 1 unclear. Sector 109: nothing.
-  Expected yield together ~10 planets with 1-2 transits (5 known ones found). Don't lower the cut; more light curves help.
+  Sectors 85-88 (17 Dec): cut 0.93, 0 keep, 2 unclear, private `results/candidates/search_2026-12-17_s85_88/`.
+  Expected yield together ~17 planets with 1-2 transits; 7 known ones found + 1 keep. Probably too few (p < 2%): the estimate leaves out the pixel checks. Open: injected planets through ALL checks. Don't lower the cut.
 - How to search more sectors on the CPU (no GPU needed): `34_new_sector.py --sector N` (safe to repeat until `data/catalogs_sNNN/complete.txt` exists), `34_new_sector.py --merge N M ... --name <name>`,
   `20_search_local.py --models data/processed/models_cf_inv --catalog-dir data/catalogs_<name> --lc-dir data/processed/lc_<name> --fold-sha256 9df0...11e9b --out results/kaggle/<date>/local_search_<name>`
   (1.5-5 h; every finished part is kept in `<out>/parts/`: start the same command again after a stop), `10_search_report.py --outputs <out> --rules 0.5 45 --lc-dir --catalog-dir --md results/search_<date>_<name>.md --private
   results/candidates/search_<date>_<name>`, `15_candidate_table.py --events <private>/events.csv --min-score <cut> --date <d> --lc-dir --targets data/catalogs_<name>/mdwarf_targets.csv --centroid`,
   `33_expected_yield.py --lc-dir --targets --md`, then sheets (18), other sectors (23), and a look by eye. The main list and folds never change.
-- Vetting = `15_candidate_table.py` (light-curve checks, neighbours, ExoFOP, VSX, centroid, source star, dippers, many stars at once, asteroids/background). Always look at a star in ALL its sectors
+- Vetting = `15_candidate_table.py` (light-curve checks, neighbours, ExoFOP, VSX, centroid, source star, dippers, many stars at once, asteroids/background, caution `uneven_sky` = stray light, mostly after gaps). Always look at a star in ALL its sectors
   (script 23's pictures) before believing a dip. TRICERATOPS (28) is information only. A matching second dip is NOT evidence (17-42% by chance).
 - SIZE AND PERIOD FROM ONE DIP (17 Dec): `single_period.py`; tested on 64 real planets with published periods (`44_period_from_one_dip.py`, ranges honest, typical period error x1.25). ExoFOP's period of a planet seen twice
   is often only the gap between the two dips (2-58 times too long): never use it as the truth. `45_candidate_facts.py` writes private fact sheets (`results/candidates/facts/`, 6 stars done, for the one of S89-98 the fit failed; `--targets` for other sectors).
-- SECTORS 79-88: download started 17 Dec 10:40, newest first, ~1.5 h per sector (log `results/daily/sectors_79_88_2026-12-17.log`). It stops if the run ends: start `34_new_sector.py --sector N` again for every N from 88 down to
-  79 without `complete.txt`, then merge as `s79_88` and search as above.
+- SECTORS 79-84: the second half of 79-88 (85-88 are done). Run `34_new_sector.py --sector N` for every N without `data/catalogs_sNNN/complete.txt`, then `--merge 84 83 82 81 80 79 --name s79_84`, search and vet as above
+  (cut by Adir's rule on all light curves of that search).
 - Eclipsing binary found behind another team's single-transit CTOI: Adir reports it to ExoFOP himself around Feb 2027; remind him early February, send nothing.
 
 ### Kaggle
