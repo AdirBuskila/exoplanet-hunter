@@ -971,3 +971,9 @@ Format: date, decision, alternatives, why (with numbers), what to review.
 - **Decision 2:** the estimate now uses the pass rates of ALL checks (script 47). New total for one or two transits: 16.0 (before 16.6). 8 real ones would still be unlikely (2 to 3.5%).
 - **Conclusion:** neither the checks nor the chance to find a dip explain the gap. Left: the look by eye (blind test, script 48) and the planet frequencies themselves.
 - **To review:** why an estimate made from artificial planets is only good for the kinds of planets that were put in.
+
+## 2026-12-18 (daily task, run 01:30): pause kept; video draft brought up to date
+- **Pause:** Adir has not said that the PC is free (no PR comment, no email reply). No search, test suite or download; Kaggle skipped (24.2 of 25 GPU hours this week).
+- **Decision:** today's branch starts from `auto/2026-12-17` (PR 43, not merged), not from master, so the two do not conflict. Alternative: from master (would miss the 17 Dec files the draft cites).
+- **Done:** part 7 of `docs/VIDEO_SCRIPT_DRAFT.md` now uses the 17 Dec numbers (16.0 planets expected, 7 known + 1 good found, 2-3.5% by chance; checks pass 80-92%; 8.4 vs 7 on known planets; stray light). It was still saying "about four planets".
+- **To review:** whether "too few planets" belongs in the video, and which explanation you believe after the blind test.
