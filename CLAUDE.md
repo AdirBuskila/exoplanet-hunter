@@ -358,6 +358,11 @@ confirmation needs follow-up by other teams.
   TransitUNet loses 10.3 points more (3.8 to 19.2; final training 23.2), the same size without transformer -0.3, AstroNet +2.2: only the transformer network uses the order of the far light curve. Never
   quote the raw losses (16-36 points): most of that is the cut itself. 51 of 501 findable dips missed, 48 of them by AstroNet too: bad luck (noise left 80% of the depth; more missing points). Our 2-day
   detrend removes only 4% of a dip (8% of the missed ones), 3-4 days would give back 1-4 points: not worth retraining. Sector 110 still not at MAST (17 Dec). GPU: run 19 goes out Sat 19 Dec.
+- 17 Dec 05:30 (daily task): PHYSICS HEAD CHECKED ON REAL TRANSITS: `physics_check.py` + `scripts/42_physics_head_check.py` (cache `data/processed/physics_check.npz`), `results/physics_head_2026-12-17.md`. Duration (6.9%
+  artificial, 9.8% real) and mid-time (6-7 min) are right; its DEPTH / Rp/Rs IS USELESS (real dips 5.5x too deep): the input is divided by the noise and the head never sees the noise. Never use the column `rp` of old search
+  outputs (nothing does: vetting sizes come from the trapezoid fit). A simple box + trapezoid fit is as good on real transits (duration 7.2%). Cure: `model_kw: {depth_in_noise: true}` (off by default;
+  `model(x, sigma)`, rp = NaN without sigma); with only the head trained again (`scripts/43_physics_head_repair.py`, `results/physics_head_repair_2026-12-17.md`): depth error 46% -> 10.5%, real 14.5%. Both "Reading" parts are
+  written by hand. RUN 20 (full training with the cure, with and without redraw loss, 5 seeds each, ~3 GPU h) is prepared as a comment in job.yaml with its rule: write it in when run 19 is running or collected.
 - Prior work to stay clear of: ExoMiner++ (arXiv:2502.09790), ExoMiner++ 2.0 (arXiv:2601.14877),
   Salinas et al. transformer without phase folding (arXiv:2502.07542), Planet Hunters TESS
   (arXiv:2011.13944). Our niche must be narrower: a stellar population and/or the newest sectors.

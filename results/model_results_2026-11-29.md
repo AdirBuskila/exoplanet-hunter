@@ -309,3 +309,8 @@ Findings:
 
 **Run 18 (16 Dec, the public course notebook on a Kaggle T4, 16 minutes):** all 15 code cells ran. AstroNet with He weights learned in 4 of 4 trainings: findable R@1% 0.57, 0.50, 0.68, 0.52
 (with the standard start 1 of 4 learned in run 16). TransitUNet, one training: 0.64; box search 0.14. With 84 test stars and 44 findable dips the two networks cannot be ranked there.
+
+## Update 17 Dec 2026: the physics head's size estimate was never usable
+
+The Rp/Rs errors of the physics head in this file (about 30%) are not noise but a design fault: the network never sees the star's noise level, so it cannot know the real depth. Duration and
+mid-time are right, also on real transits. Details: `physics_head_2026-12-17.md`; cure (`depth_in_noise`): `physics_head_repair_2026-12-17.md`. The ablation "no redraw loss" used the faulty head and is repeated in run 20.

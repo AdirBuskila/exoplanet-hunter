@@ -118,7 +118,7 @@ def slides() -> list[tuple[str, str]]:
         <div style="flex:2.1;display:flex;flex-direction:column;gap:18px">
           <div class="blk"><div class="t">Is there a transit?</div><div class="s">one score per window</div></div>
           <div class="blk"><div class="t">Where?</div><div class="s">decoder: one score per point</div></div>
-          <div class="blk hot"><div class="t hl">Physics head</div><div class="s">planet size, length and time of the dip; a transit formula draws the dip again</div></div>
+          <div class="blk hot"><div class="t hl">Physics head</div><div class="s">length and time of the dip, size of the planet; a transit formula draws the dip again</div></div>
         </div>
       </div>
       <p class="lede">One dip has no second dip to compare with, so the network compares it with the rest of the star's light.</p>""", foot="1.6 million parameters."), script_notes(4)))
@@ -145,8 +145,8 @@ def slides() -> list[tuple[str, str]]:
     out.append((frame("What went wrong · 1", "The physics head made detection <span class='hl'>worse</span>.", '<div class="cols c55-45" style="align-items:start"><figure class="chart" style="margin:0">' + bars(
         ["no physics head", "trained together", "one path cut"], [("TransitUNet", OURS)], [[90.8], [86.7], [90.6]], width=900, height=480, label="{:.1f}%", title="Clear dips found") + """</figure><ul class="bul">
         <li>Both tasks trained together: <b>4 points lost</b>.</li><li>Cause: its gradients changed the point-by-point output.</li>
-        <li>Fix: stop the gradient <b>only there</b>.</li><li>The length of the dip got more exact too: error 9.3% → <b>6.9%</b>.</li></ul></div>""",
-                      foot="Clear dips found at 1% false alarms, 5 trainings each. Source: results/model_results_2026-11-29.md (2 Dec)"), script_notes(6, 0, 1)))
+        <li>Fix: stop the gradient <b>only there</b>.</li><li>The length of the dip got more exact too: error 9.3% → <b>6.9%</b>.</li><li>Second fault: it never knew the star's noise, so real dips came out <b>5.5 times too deep</b>. Repaired head: 15% error.</li></ul></div>""",
+                      foot="Clear dips found at 1% false alarms, 5 trainings each. Source: results/model_results_2026-11-29.md (2 Dec), results/physics_head_repair_2026-12-17.md"), script_notes(6, 0, 1)))
     out.append((frame("What went wrong · 2", "Upside down, no planet is possible. The network still <span class='hl'>raised alarms</span>.", """
       <div class="cols c2" style="gap:80px;align-items:start"><div class="card"><h3>First search</h3><div class="stat hl" style="margin:24px 0 10px">3,230</div>
       <p>strong alarms on upside-down light curves of clean stars, against 174 on the real ones</p></div>

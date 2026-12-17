@@ -96,6 +96,14 @@
 # Compare: script 38 on the real transits (all and > 9.2 h), scripts 26 + 27 on the M dwarf test set (0.897 and 0.862 now).
 # Rule, fixed now: the wide training becomes the recommended one only if more long real transits are found AND the M dwarf recall falls by at
 # most 1 point. The finished searches are not repeated either way (M dwarf transits are short). About 3.2 GPU h. Needs a data sync (config.py, dataset.py).
+#
+# Run 20 (prepared 17 Dec 05:30; write it below INSTEAD of run 19's list as soon as run 19 is RUNNING or collected, not before): the repaired physics head. The head never
+# knew the star's noise level, so its planet size was useless (results/physics_head_2026-12-17.md). Cure: depth_in_noise (results/physics_head_repair_2026-12-17.md).
+#   unet_detloc_noise_s0-4: {model_kw: {detach_locator: true, depth_in_noise: true}, pipeline: {p_neg_invert: 0.25}, epochs: 30, time_budget_h: 0.6}
+#   unet_detloc_noise_norecon_s0-4: the same + loss: {use_recon: false}  (the old "no redraw loss" ablation used the faulty head)
+# Compare with unet_detloc_inv_s0-4 (findable R@1% 0.897), scripts 26 + 27, and the depth and duration errors (param_errors in metrics.json; script 42 on real transits).
+# Rule, fixed now: depth_in_noise becomes the recommended detector if findable recall is not more than 1 point lower (mean of 5) and the Rp/Rs error is below half of the old one.
+# The redraw loss is called useful only if recall, duration or Rp/Rs is better with it over the whole 95% range. The searches are not repeated. ~3 GPU h, no further data sync (done 17 Dec).
 job: train
 time_limit_h: 4.5
 runs:

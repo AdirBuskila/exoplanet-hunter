@@ -144,3 +144,34 @@ def test_astronet_default_still_loads_old_checkpoints():
     assert keys[0] == "conv.0.weight" and len(keys) == 28
     with pytest.raises(ValueError):
         build_model("astronet", init="magic")
+
+
+# AI-assisted (Claude), 17 Dec: the physics head's depth in units of the noise
+def test_old_physics_head_cannot_see_the_noise_level():
+    torch.manual_seed(0)
+    m, x = build_model("unet", detach_locator=True).eval(), fake_batch()["x"]
+    a, b = m(x, torch.full((6,), 1e-3)), m(x, torch.full((6,), 1e-2))
+    assert torch.equal(a["phys"]["rp"], b["phys"]["rp"]) and torch.equal(a["phys"]["rp"], m(x)["phys"]["rp"])
+
+
+def test_depth_in_noise_scales_the_planet_with_the_noise_and_leaves_detection_alone():
+    torch.manual_seed(0)
+    old = build_model("unet", detach_locator=True).eval()
+    new = build_model("unet", detach_locator=True, depth_in_noise=True).eval()
+    new.load_state_dict(old.state_dict())                          # same weights fit both
+    x = fake_batch()["x"]
+    a, b, none = new(x, torch.full((6,), 1e-3)), new(x, torch.full((6,), 4e-3)), new(x)
+    assert torch.allclose(b["phys"]["rp"], 2 * a["phys"]["rp"])    # 4x the noise, same picture: 4x the depth, 2x the radius
+    assert torch.isnan(none["phys"]["rp"]).all() and torch.isfinite(none["phys"]["dur"]).all()
+    for k in ("window", "seg"):
+        assert torch.equal(old(x)[k], a[k])
+    assert torch.equal(old(x)["phys"]["dur"], a["phys"]["dur"])
+
+
+def test_depth_in_noise_trains():
+    m, b = build_model("unet", detach_locator=True, depth_in_noise=True), fake_batch()
+    loss, parts = compute_loss(m(b["x"], b["sigma"]), b, LossConfig(), CAD)
+    assert {"recon", "param"} <= set(parts) and torch.isfinite(loss)
+    loss.backward()
+    assert m.phys_head[-1].weight.grad[0].abs().sum() > 0
+    assert all(torch.isfinite(p.grad).all() for p in m.parameters() if p.grad is not None)
