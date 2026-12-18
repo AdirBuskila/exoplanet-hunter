@@ -984,3 +984,10 @@ Format: date, decision, alternatives, why (with numbers), what to review.
 - **Decision:** the score-cut rule is listed under Adir's choices, with a note asking him to check it: it was set in the 13 Dec chat in which he asked the AI to pick the best options. Alternative: list it under "AI decided alone".
 - **Not merged:** PRs 43 and 44 wait for the full test suite (needs the free PC). Today's change is text only.
 - **To review:** whether each item in "What I decided" really was your decision, and whether you can explain each "mistake" in the video.
+
+## 2026-12-18 (daily task, run 17:30): pause kept; notebook sections 11-12 brought up to date
+- **Pause:** still no word from Adir that the PC is free (no PR comment, no email reply). Kaggle skipped (24.2 of 25 GPU hours this week; the budget resets Saturday 00:00 UTC).
+- **Done:** the course notebook (`scripts/19_build_notebook.py` -> `notebooks/transit_hunter.ipynb`) still said "about 4 planets expected, 2 found". Section 11 now gives the 17 Dec numbers
+  (about 16 expected over all searches, 7 known + 1 good found, 2-3.5% by chance; checks pass 80-92%; 8.4 vs 7 on known planets) and the stray-light false alarm; section 12 adds the blind spot for dips under 1.5 hours (0 of 119).
+- **Decision:** none new; text only. The notebook tests (15) pass; the full suite still waits for the free PC, so PRs 43 and 44 stay unmerged.
+- **To review:** whether the notebook should say "too few planets" this plainly (same question as for the video).
