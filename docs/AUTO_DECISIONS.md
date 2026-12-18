@@ -950,3 +950,50 @@ Format: date, decision, alternatives, why (with numbers), what to review.
   7 known ones found, 1 good and 7 unclear stars. If only the known and the good one are real, that is 8 of 17, which happens by chance in under 2% of cases. So the calculation is probably too high, or our checks and eyes throw real planets away. The
   calculation leaves out the pixel checks and uses a pass rate that was not measured for weak dips. **Next step for this:** send injected planets through every check, the pixel ones too.
 - **To review:** why light curves turned upside down cannot warn about every kind of noise; whether "8 of 17" should be said in the video (Claude thinks yes).
+
+## 2026-12-17 (daily task, run 17:30): the automatic checks do not throw planets away
+- **Why:** the three big searches should have found about 17 planets with one or two transits, and found fewer. Either the estimate is too high or our checks reject real planets.
+- **Test** (`scripts/47_full_chain_injection.py`, `results/full_chain_2026-12-17.md`): 10,085 artificial planets that the searches found went through the light-curve checks; 225 of the survivors (up to 4 Earth radii) also through the
+  pixel and catalogue checks, with the same dip put into the pixel images (`pixel_injection.py`).
+- **Result:** 80% pass everything below SNR 7, 89% at 7-10, 91-92% above. The pixel and catalogue checks reject 7 of 225. The dips in the pixels are as strong as those of confirmed planets (0.69 against 0.62 of the light-curve strength).
+- **Conclusion:** the checks do not explain the missing planets. Left: the estimate, or the look by eye. 28% of these real dips are too weak to be placed in the pixels, so "no clear spot" alone is no reason to reject a weak dip.
+- **Not included:** checks that compare two dips, and the look by eye. A blind test for the eye is written (`scripts/48_blind_look.py`) but has not run.
+- **Stopped early:** Adir needed the PC, so the search of sectors 79-84, the blind test and the full test suite wait.
+- **To review:** why artificial planets must go through the same steps as a real candidate, with the start and end that the search gives them.
+
+## 2026-12-17 (daily task, run 21:30): the estimate of 17 planets tested on known planets; heavy work still paused
+- **Pause:** Adir has not said that the PC is free. No search, training, download or full test run; only runs of under 30 seconds on one core at the lowest priority.
+- **Test** (`scripts/49_known_planet_yield.py`, `results/known_planet_yield_2026-12-17.md`; rule written before the numbers): how many of the known planets should the search have found, by our own estimate?
+  With one or two transits: 8.4 expected, 7 found, passed. With three or more: 20.2 expected, 10 found, failed.
+- **Cause of the failure:** dips of 1-1.5 hours. The artificial planets hardly contain any (< 1%), so the estimate used the success rate of longer dips. Really found: 0 of 119.
+- **Decision 1:** the estimate counts dips under 1.5 hours as never found (`--min-hours 1.5`). Alternative: inject short dips and measure (better, needs a new search; only useful if we claim something about short periods).
+  The limit was chosen after seeing the data, and the report says so.
+- **Decision 2:** the estimate now uses the pass rates of ALL checks (script 47). New total for one or two transits: 16.0 (before 16.6). 8 real ones would still be unlikely (2 to 3.5%).
+- **Conclusion:** neither the checks nor the chance to find a dip explain the gap. Left: the look by eye (blind test, script 48) and the planet frequencies themselves.
+- **To review:** why an estimate made from artificial planets is only good for the kinds of planets that were put in.
+
+## 2026-12-18 (daily task, run 01:30): pause kept; video draft brought up to date
+- **Pause:** Adir has not said that the PC is free (no PR comment, no email reply). No search, test suite or download; Kaggle skipped (24.2 of 25 GPU hours this week).
+- **Decision:** today's branch starts from `auto/2026-12-17` (PR 43, not merged), not from master, so the two do not conflict. Alternative: from master (would miss the 17 Dec files the draft cites).
+- **Done:** part 7 of `docs/VIDEO_SCRIPT_DRAFT.md` now uses the 17 Dec numbers (16.0 planets expected, 7 known + 1 good found, 2-3.5% by chance; checks pass 80-92%; 8.4 vs 7 on known planets; stray light). It was still saying "about four planets".
+- **To review:** whether "too few planets" belongs in the video, and which explanation you believe after the blind test.
+
+## 2026-12-18 (daily task, run 13:30): pause kept; AI appendix draft brought up to date
+- **Pause:** still no word from Adir that the PC is free (no PR comment, no email reply since 17 Dec 18:50). Kaggle skipped (24.2 of 25 GPU hours this week).
+- **Done:** `docs/AI_APPENDIX_DRAFT.md` now covers 16-18 Dec: three more of Adir's choices and five more AI mistakes that were found and corrected (dates and numbers from this log).
+- **Decision:** the score-cut rule is listed under Adir's choices, with a note asking him to check it: it was set in the 13 Dec chat in which he asked the AI to pick the best options. Alternative: list it under "AI decided alone".
+- **Not merged:** PRs 43 and 44 wait for the full test suite (needs the free PC). Today's change is text only.
+- **To review:** whether each item in "What I decided" really was your decision, and whether you can explain each "mistake" in the video.
+
+## 2026-12-18 (daily task, run 17:30): pause kept; notebook sections 11-12 brought up to date
+- **Pause:** still no word from Adir that the PC is free (no PR comment, no email reply). Kaggle skipped (24.2 of 25 GPU hours this week; the budget resets Saturday 00:00 UTC).
+- **Done:** the course notebook (`scripts/19_build_notebook.py` -> `notebooks/transit_hunter.ipynb`) still said "about 4 planets expected, 2 found". Section 11 now gives the 17 Dec numbers
+  (about 16 expected over all searches, 7 known + 1 good found, 2-3.5% by chance; checks pass 80-92%; 8.4 vs 7 on known planets) and the stray-light false alarm; section 12 adds the blind spot for dips under 1.5 hours (0 of 119).
+- **Decision:** none new; text only. The notebook tests (15) pass; the full suite still waits for the free PC, so PRs 43 and 44 stay unmerged.
+- **To review:** whether the notebook should say "too few planets" this plainly (same question as for the video).
+
+## 2026-12-18 (daily task, run 21:30): pause kept; README results brought up to date
+- **Pause:** still no word from Adir that the PC is free (no PR comment, no email reply). Kaggle skipped (24.2 of 25 GPU hours this week; the budget resets Saturday 00:00 UTC).
+- **Done:** the public README still said "about 4 planets expected, 2 found". It now gives the 17 Dec numbers (about 16 expected over all searches, 7 known + 1 good found, 2-3.5% by chance; checks pass 80-92%; 8.4 vs 7 on known planets), sectors 85-98 with the stray-light false alarm, and the blind spot for dips under 1.5 hours. Numbers copied from `results/full_chain_2026-12-17.md` and `results/known_planet_yield_2026-12-17.md`.
+- **Decision:** none new; text only. PRs 43 and 44 stay unmerged until the full test suite can run.
+- **To review:** whether the public README should state "fewer planets than expected" this plainly.
