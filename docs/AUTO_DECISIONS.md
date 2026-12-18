@@ -991,3 +991,9 @@ Format: date, decision, alternatives, why (with numbers), what to review.
   (about 16 expected over all searches, 7 known + 1 good found, 2-3.5% by chance; checks pass 80-92%; 8.4 vs 7 on known planets) and the stray-light false alarm; section 12 adds the blind spot for dips under 1.5 hours (0 of 119).
 - **Decision:** none new; text only. The notebook tests (15) pass; the full suite still waits for the free PC, so PRs 43 and 44 stay unmerged.
 - **To review:** whether the notebook should say "too few planets" this plainly (same question as for the video).
+
+## 2026-12-18 (daily task, run 21:30): pause kept; README results brought up to date
+- **Pause:** still no word from Adir that the PC is free (no PR comment, no email reply). Kaggle skipped (24.2 of 25 GPU hours this week; the budget resets Saturday 00:00 UTC).
+- **Done:** the public README still said "about 4 planets expected, 2 found". It now gives the 17 Dec numbers (about 16 expected over all searches, 7 known + 1 good found, 2-3.5% by chance; checks pass 80-92%; 8.4 vs 7 on known planets), sectors 85-98 with the stray-light false alarm, and the blind spot for dips under 1.5 hours. Numbers copied from `results/full_chain_2026-12-17.md` and `results/known_planet_yield_2026-12-17.md`.
+- **Decision:** none new; text only. PRs 43 and 44 stay unmerged until the full test suite can run.
+- **To review:** whether the public README should state "fewer planets than expected" this plainly.
