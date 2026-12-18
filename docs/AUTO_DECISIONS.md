@@ -977,3 +977,10 @@ Format: date, decision, alternatives, why (with numbers), what to review.
 - **Decision:** today's branch starts from `auto/2026-12-17` (PR 43, not merged), not from master, so the two do not conflict. Alternative: from master (would miss the 17 Dec files the draft cites).
 - **Done:** part 7 of `docs/VIDEO_SCRIPT_DRAFT.md` now uses the 17 Dec numbers (16.0 planets expected, 7 known + 1 good found, 2-3.5% by chance; checks pass 80-92%; 8.4 vs 7 on known planets; stray light). It was still saying "about four planets".
 - **To review:** whether "too few planets" belongs in the video, and which explanation you believe after the blind test.
+
+## 2026-12-18 (daily task, run 13:30): pause kept; AI appendix draft brought up to date
+- **Pause:** still no word from Adir that the PC is free (no PR comment, no email reply since 17 Dec 18:50). Kaggle skipped (24.2 of 25 GPU hours this week).
+- **Done:** `docs/AI_APPENDIX_DRAFT.md` now covers 16-18 Dec: three more of Adir's choices and five more AI mistakes that were found and corrected (dates and numbers from this log).
+- **Decision:** the score-cut rule is listed under Adir's choices, with a note asking him to check it: it was set in the 13 Dec chat in which he asked the AI to pick the best options. Alternative: list it under "AI decided alone".
+- **Not merged:** PRs 43 and 44 wait for the full test suite (needs the free PC). Today's change is text only.
+- **To review:** whether each item in "What I decided" really was your decision, and whether you can explain each "mistake" in the video.
