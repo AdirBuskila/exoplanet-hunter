@@ -1035,3 +1035,12 @@ Format: date, decision, alternatives, why (with numbers), what to review.
   Alternatives: a ~3 GB data sync to give Kaggle new work (avoided during the pause, as at 09:30); nothing else useful runs without the CPU.
 - **To review:** the two numbers mean different things: "five times too deep" was measured on REAL known planets with the old head; 28% -> 6.4% is the typical error on ARTIFICIAL test transits.
   The repaired head has not yet been measured on the real planets (scripts 27/42, waits for the free PC).
+
+## 2026-12-19 (daily task, run 17:30): pause kept; runs 19-20 in the course notebook
+- **Pause:** still no word from Adir that the PC is free (no PR comment, no email reply). Kaggle idle (watcher: "nothing new"); 5.7 of 25 GPU hours this week.
+- **Done:** the course notebook (`scripts/19_build_notebook.py` -> `notebooks/transit_hunter.ipynb`) still said "a training run with longer transits is planned" and did not have the
+  full-scale size-head result. Section 5 now names `depth_in_noise` as the repair, section 11 gives run 20 (size error 28% -> 6.4%, detection 0.897 both), section 12 gives run 19
+  (wide training costs 1 point on small stars, so the normal training stays; long real transits not measured yet). Notebook tests (15) pass.
+- **Decision:** none new; text only. The notebook's own models still use the old head, so it says their Rp/Rs is not usable. Alternative: switch the notebook to `depth_in_noise`
+  (would make it differ from the measured search models; left for when the PC is free and the change can be run end to end).
+- **To review:** whether the notebook should train with `depth_in_noise` in the final version.
