@@ -1004,3 +1004,13 @@ Format: date, decision, alternatives, why (with numbers), what to review.
 - **Decision:** waited ~20 minutes inside this run instead of leaving the push to the 05:30 run. Alternative: end at once (the GPU would sit idle 4 more hours). Why: the GPU is the only work that can move forward during the pause.
 - **Next:** when run 19 is running or collected, run 20 (repaired physics head) goes into job.yaml, as its comment says; compare run 19 by its fixed rule.
 - **To review:** run 19's rule (more long real transits found AND M dwarf recall down at most 1 point) and why the finished searches are not repeated either way.
+
+## 2026-12-19 (daily task, run 05:30): run 19 by its fixed rule: the normal training stays; run 20 pushed
+- **Pause:** still no word from Adir that the PC is free (no PR comment, no email reply). Only reading saved metrics; no model scoring on the CPU.
+- **Run 19** (wide transits, collected 03:00 UTC, 3.0 GPU h; `results/wide_transits_2026-12-19.md`): M dwarf findable recall at 1% false alarms 0.897 -> 0.887 for the detector (-1.04 points, p = 0.008),
+  0.862 -> 0.842 for AstroNet (-2.0). The fixed rule allowed at most -1 point.
+- **Decision:** the normal training stays the recommended one. Alternatives: call -1.04 "about 1 point" and wait for the long-transit test (the rule was fixed before the run; one window is 0.2 points, so this is
+  a narrow miss, but bending it after seeing the number is what the fixed rule is there to prevent); ask Adir (full autonomy; nothing finished depends on it).
+- **Still to run when the PC is free:** script 38 with the wide models on the 272 real transits (information for "future work", not a decision), script 27.
+- **Kaggle:** run 20 (repaired physics head: `depth_in_noise`, with and without the redraw loss, 5 seeds each) written into job.yaml as prepared on 17 Dec and pushed 05:41 local; running.
+- **To review:** why a rule fixed before the run is kept even when the result misses it by 0.04 points; what wide training would cost the M dwarf search.

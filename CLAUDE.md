@@ -45,13 +45,15 @@ confirmation needs follow-up by other teams.
 - Stopped for this: search of sectors 79-84 ("real" and "inverted" done, "injected" from 300 of 6,452; the same command continues) and `48_blind_look.py --make` (nothing made yet, start again).
 - The branch `auto/2026-12-17` (PR 43, runs 17:30 and 21:30) is pushed but NOT merged: the full test suite has not run on it. When the PC is free: run it, merge.
 - 17 Dec 21:30, 18 Dec 01:30, 13:30, 17:30, 21:30 and 19 Dec 01:30: checked (PR comments, email), Adir had not said yet that the PC is free. 18 Dec 01:30 work is on branch `auto/2026-12-18` (PR 44, based on auto/2026-12-17, not merged either); 19 Dec on `auto/2026-12-19` (based on auto/2026-12-18).
-- 19 Dec 00:01 UTC: run 19 (wide transits) pushed to Kaggle as soon as the GPU week reset. When it is RUNNING or collected, write run 20 into job.yaml (see its comment).
+- 19 Dec 00:01 UTC: run 19 (wide transits) pushed to Kaggle as soon as the GPU week reset; collected 03:00 UTC. By its fixed rule the NORMAL training stays (detector -1.04 points on M dwarfs, AstroNet -2.0;
+  `results/wide_transits_2026-12-19.md`). Still to run when the PC is free: script 38 with `unet_detloc_wide_s*` / `astronet_norm_wide_s*` (results/kaggle/2026-12-19/outputs) on the real transits, as information.
+- 19 Dec 05:41: run 20 (repaired physics head, 10 models, ~3 GPU h) pushed and running. When collected: compare by its rule (job.yaml comment) with unet_detloc_inv_s0-4.
 
 ### Detector (settled)
 - TransitUNet with `model_kw: {detach_locator: true}`, trained with `pipeline: {p_neg_invert: 0.25}` (flipped noise as negatives). Adir chose: keep the physics head, then try detaching it; run 6
   showed that joint training costs 4 points of detection and that detaching at the locator gives them back.
 - Main number: findable recall at 1% false alarms 0.897 against 0.862 for the best AstroNet (batch norm): lead 3.6 points (1.4 to 5.7 over stars), one network against one. Groups of five: 2.2 points
-  (0.2 to 4.6). Always name both. On 272 REAL known transits (mostly Sun-like stars) there is no measurable lead (79.5% vs 83.3% up to 9.2 h). Longer transits are mostly missed (run 19 tests a cure).
+  (0.2 to 4.6). Always name both. On 272 REAL known transits (mostly Sun-like stars) there is no measurable lead (79.5% vs 83.3% up to 9.2 h). Longer transits are mostly missed; training with longer transits (run 19) costs 1-2 points on M dwarfs, so it is not used.
 - The transformer: +2 points (not proven over stars), clearly better at locating, not a matter of size; only it uses the order of the far light curve (10 points beyond the control; never quote the raw losses).
   Redraw loss, synthetic flares/spots: no measurable benefit.
 - Physics head: duration and mid-time are right, its DEPTH / Rp/Rs IS USELESS (never told the noise level). Never use the column `rp` of search outputs; sizes come from the trapezoid fit. Cure, off by default:
