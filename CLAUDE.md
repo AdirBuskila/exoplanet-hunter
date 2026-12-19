@@ -44,7 +44,7 @@ confirmation needs follow-up by other teams.
   (`kaggle_run.py` only waits and is fine), also reading, writing and small commits.
 - Stopped for this: search of sectors 79-84 ("real" and "inverted" done, "injected" from 300 of 6,452; the same command continues) and `48_blind_look.py --make` (nothing made yet, start again).
 - The branch `auto/2026-12-17` (PR 43, runs 17:30 and 21:30) is pushed but NOT merged: the full test suite has not run on it. When the PC is free: run it, merge.
-- 17 Dec 21:30, 18 Dec 01:30, 13:30, 17:30, 21:30 and 19 Dec 01:30, 05:30, 09:30, 13:30, 17:30: checked (PR comments, email), Adir had not said yet that the PC is free. 18 Dec 01:30 work is on branch `auto/2026-12-18` (PR 44, based on auto/2026-12-17, not merged either); 19 Dec on `auto/2026-12-19` (based on auto/2026-12-18).
+- 17 Dec 21:30, 18 Dec 01:30, 13:30, 17:30, 21:30 and 19 Dec 01:30, 05:30, 09:30, 13:30, 17:30, 21:30: checked (PR comments, email), Adir had not said yet that the PC is free. 18 Dec 01:30 work is on branch `auto/2026-12-18` (PR 44, based on auto/2026-12-17, not merged either); 19 Dec on `auto/2026-12-19` (based on auto/2026-12-18).
 - 19 Dec 00:01 UTC: run 19 (wide transits) pushed to Kaggle as soon as the GPU week reset; collected 03:00 UTC. By its fixed rule the NORMAL training stays (detector -1.04 points on M dwarfs, AstroNet -2.0;
   `results/wide_transits_2026-12-19.md`). Still to run when the PC is free: script 38 with `unet_detloc_wide_s*` / `astronet_norm_wide_s*` (results/kaggle/2026-12-19/outputs) on the real transits, as information.
 - 19 Dec 05:41: run 20 (repaired physics head, 10 models, ~3 GPU h) collected 06:22 UTC (2.76 GPU h). PASSES its rule: recall 0.897 = 0.897, Rp/Rs error 28.2% -> 6.4%

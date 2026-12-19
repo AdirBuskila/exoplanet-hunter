@@ -330,3 +330,23 @@ at the end of this file. Decisions with their reasons: `docs/AUTO_DECISIONS.md`.
   outputs (nothing does: vetting sizes come from the trapezoid fit). A simple box + trapezoid fit is as good on real transits (duration 7.2%). Cure: `model_kw: {depth_in_noise: true}` (off by default;
   `model(x, sigma)`, rp = NaN without sigma); with only the head trained again (`scripts/43_physics_head_repair.py`, `results/physics_head_repair_2026-12-17.md`): depth error 46% -> 10.5%, real 14.5%. Both "Reading" parts are
   written by hand. RUN 20 (full training with the cure, with and without redraw loss, 5 seeds each, ~3 GPU h) is prepared as a comment in job.yaml with its rule: write it in when run 19 is running or collected.
+- 17 Dec 09:30 (daily task): PERIOD FROM ONE DIP: `single_period.py` + `scripts/44_period_from_one_dip.py`, `results/period_from_one_dip_2026-12-17.md`. First test against the listed periods failed (45% in the 68% range)
+  because the catalogue lists "the gap between two sightings" as the period for 11 of 69 planets (2-58x too long); second test with published periods (64 planets, added AFTER the first result, the report says so):
+  68% range holds 73%, 95% range 95%, period error a factor 1.25 (constant guess 1.53), Rp/Rs 6.8%. Private fact sheets per open star (`45_candidate_facts.py`, `results/candidates/facts/`). Sectors 79-88 added,
+  reported apart from the main sample 99-108. The diary moved out of CLAUDE.md into this file (word for word).
+- 17 Dec 13:30 (daily task): `docs/MODEL_EXPLAINED.md` (the network step by step, seven questions; transformer attention to light > 12 h from the dip: 86% first layer, 61% last, 75-80% in empty windows).
+  Sectors 85-88 searched on the CPU (6,972 light curves, `results/search_2026-12-17_s85_88.md`): 118 dips above the 0.93 cut on 82 stars, 8 pass all automatic checks, by eye 0 good / 2 unclear / 6 rejected.
+  A clean-looking 5% dip was stray light after a data gap: new caution `uneven_sky` (`background.py`; flags 1 of 1,234 dips of confirmed planets), a warning, not a rejection. The CPU search can stop and resume.
+- 17 Dec 17:30 (daily task): FULL CHAIN: injected planets through every automatic check incl. pixels (`47_full_chain_injection.py`, `results/full_chain_2026-12-17.md`): pass 80% (SNR < 7), 89% (7-10), 91-92% (> 10).
+  So the checks are not why we find too few. 28% of the dips are too weak to place in the pixels: "no clear spot" alone must not reject a weak dip. `48_blind_look.py` written, not run.
+  18:50: ADIR PAUSED HEAVY WORK ON THE PC (PAUSE block in CLAUDE.md). The search of sectors 79-84 stopped two thirds done ("injected" from 300 of 6,452).
+- 17 Dec 21:30 (daily task): KNOWN-PLANET YIELD (`49_known_planet_yield.py`, `results/known_planet_yield_2026-12-17.md`): 1-2 transits: 8.4 expected (5-12), 7 found (the rule written beforehand holds);
+  3+ transits: 20.2 expected, 10 found, because no dip of 1-1.5 h was found (0 of 119): the yield now counts dips < 1.5 h as not findable (limit chosen after seeing the numbers). New estimate with all checks:
+  16.0 planets with 1-2 transits; found 7 known + 1 good new: so few by chance 2-3.5%. Open: is the look by eye too strict (blind test, script 48)?
+- 18 Dec (daily task, pause): text only. Video script draft part 7, AI appendix draft (choices and five corrected AI mistakes since 15 Dec), notebook sections 11-12 and README brought to the 17 Dec yield numbers.
+  Branch `auto/2026-12-18` (PR 44) based on the unmerged `auto/2026-12-17` (PR 43).
+- 19 Dec (daily task, pause): RUN 19 pushed at the GPU-week reset (00:01 UTC), collected 03:00 (2.99 GPU h): longer training transits (`p_wide_rho` 0.3) cost the detector 1.04 points (0.897 -> 0.887) and AstroNet 2.0
+  (0.862 -> 0.842) on M dwarfs: by the rule (at most 1 point) the NORMAL training stays (`results/wide_transits_2026-12-19.md`). RUN 20 pushed 05:41, collected 06:22 UTC (2.76 GPU h): `depth_in_noise`
+  recall 0.897 (same), Rp/Rs error 28.2% -> 6.4% (all 10 models, p = 1e-8), b 0.165 -> 0.178, duration and t0 unchanged; redraw loss not useful by its rule (t0 only 0.4 min better)
+  (`results/physics_head_run20_2026-12-19.md`). `depth_in_noise` recommended; searches not repeated. Runs 19-20 written into README, MODEL_EXPLAINED, the drafts and the notebook. Week: 5.7 of 25 GPU h.
+  Still to run when the PC is free: full tests and merge of PRs 43-45, script 38 on run 19, scripts 27 + 42 on run 20, search of sectors 79-84, `48_blind_look.py --make`.
