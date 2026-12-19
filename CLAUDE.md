@@ -47,7 +47,9 @@ confirmation needs follow-up by other teams.
 - 17 Dec 21:30, 18 Dec 01:30, 13:30, 17:30, 21:30 and 19 Dec 01:30: checked (PR comments, email), Adir had not said yet that the PC is free. 18 Dec 01:30 work is on branch `auto/2026-12-18` (PR 44, based on auto/2026-12-17, not merged either); 19 Dec on `auto/2026-12-19` (based on auto/2026-12-18).
 - 19 Dec 00:01 UTC: run 19 (wide transits) pushed to Kaggle as soon as the GPU week reset; collected 03:00 UTC. By its fixed rule the NORMAL training stays (detector -1.04 points on M dwarfs, AstroNet -2.0;
   `results/wide_transits_2026-12-19.md`). Still to run when the PC is free: script 38 with `unet_detloc_wide_s*` / `astronet_norm_wide_s*` (results/kaggle/2026-12-19/outputs) on the real transits, as information.
-- 19 Dec 05:41: run 20 (repaired physics head, 10 models, ~3 GPU h) pushed and running. When collected: compare by its rule (job.yaml comment) with unet_detloc_inv_s0-4.
+- 19 Dec 05:41: run 20 (repaired physics head, 10 models, ~3 GPU h) collected 06:22 UTC (2.76 GPU h). PASSES its rule: recall 0.897 = 0.897, Rp/Rs error 28.2% -> 6.4%
+  (`results/physics_head_run20_2026-12-19.md`). Redraw loss not useful by its rule (only t0 0.4 min better). Searches not repeated. No GPU job queued after it
+  (nothing useful is ready without a data sync, avoided during the pause). Still to run when the PC is free: scripts 27 and 42 with `unet_detloc_noise_s*`.
 
 ### Detector (settled)
 - TransitUNet with `model_kw: {detach_locator: true}`, trained with `pipeline: {p_neg_invert: 0.25}` (flipped noise as negatives). Adir chose: keep the physics head, then try detaching it; run 6
@@ -56,8 +58,9 @@ confirmation needs follow-up by other teams.
   (0.2 to 4.6). Always name both. On 272 REAL known transits (mostly Sun-like stars) there is no measurable lead (79.5% vs 83.3% up to 9.2 h). Longer transits are mostly missed; training with longer transits (run 19) costs 1-2 points on M dwarfs, so it is not used.
 - The transformer: +2 points (not proven over stars), clearly better at locating, not a matter of size; only it uses the order of the far light curve (10 points beyond the control; never quote the raw losses).
   Redraw loss, synthetic flares/spots: no measurable benefit.
-- Physics head: duration and mid-time are right, its DEPTH / Rp/Rs IS USELESS (never told the noise level). Never use the column `rp` of search outputs; sizes come from the trapezoid fit. Cure, off by default:
-  `model_kw: {depth_in_noise: true}` (run 20 tests it at full scale).
+- Physics head: duration and mid-time are right. In the models the searches used its DEPTH / Rp/Rs IS USELESS (never told the noise level): never use the column `rp` of search outputs; sizes come
+  from the trapezoid fit. Cure `model_kw: {depth_in_noise: true}` (still off by default in code) is the RECOMMENDED setting since run 20 (19 Dec): Rp/Rs error 6.4% instead of 28.2%, same recall,
+  b slightly worse (0.178 vs 0.165). The redraw loss stays on but has no measurable benefit.
 - A score of 0.96 is not "96% planet" (about 13% for one window at the real rate). Adir's rule for the cut: lowest score with <= 0.01 flipped noise events per light curve.
 
 ### Searches (all with the 15 `cf_inv_f{fold}_s{seed}` models; each clean star is scored only by its own fold's models)

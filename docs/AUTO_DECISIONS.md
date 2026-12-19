@@ -1014,3 +1014,16 @@ Format: date, decision, alternatives, why (with numbers), what to review.
 - **Still to run when the PC is free:** script 38 with the wide models on the 272 real transits (information for "future work", not a decision), script 27.
 - **Kaggle:** run 20 (repaired physics head: `depth_in_noise`, with and without the redraw loss, 5 seeds each) written into job.yaml as prepared on 17 Dec and pushed 05:41 local; running.
 - **To review:** why a rule fixed before the run is kept even when the result misses it by 0.04 points; what wide training would cost the M dwarf search.
+
+## 2026-12-19 (daily task, run 09:30): run 20 by its fixed rule: the repaired physics head is recommended
+- **Pause:** still no word from Adir that the PC is free (no PR comment, no email reply). Only reading saved metrics.
+- **Run 20** (collected 06:22 UTC, 2.76 GPU h; `results/physics_head_run20_2026-12-19.md`): `depth_in_noise` (the physics head is given the star's noise level), 5 seeds with and 5 without the redraw loss,
+  against `unet_detloc_inv_s0-4`. Findable recall at 1% false alarms 0.897 -> 0.897 (p = 0.84); Rp/Rs error 0.282 -> 0.064 (p = 1e-8); b error 0.165 -> 0.178 (p = 0.0006); duration and t0 unchanged.
+- **Decision 1:** `depth_in_noise` becomes the recommended detector setting (rule of 17 Dec: recall at most 1 point lower AND Rp/Rs error below half; both clearly met). Alternative: keep the old head
+  (its size estimate is useless). Cost: b slightly worse; b is used by nothing downstream.
+- **Decision 2:** the redraw loss is not called useful (rule: recall, duration or Rp/Rs better over the whole 95% range; none is). Only t0 is 0.4 min better (95% interval -0.8 to -0.06 min, p = 0.03 of 9
+  metrics). It stays on as the default: no harm, and changing defaults now would make the course notebook differ from the measured models.
+- **Decision 3:** the searches are not repeated (fixed before the run; the detection score is unchanged, sizes come from the trapezoid fit).
+- **Decision 4:** no new GPU job queued. Alternatives: a new ensemble with `depth_in_noise` (would not change the detection score), moving the unfinished sector 79-84 injection search to Kaggle (needs a
+  ~3 GB data sync, avoided during the pause). The GPU idles until the PC is free or a useful GPU-only step appears.
+- **To review:** why a model that estimates size well and one that does not detect equally well (the detection path is cut off from the head by `detach_locator`); why b got worse.
