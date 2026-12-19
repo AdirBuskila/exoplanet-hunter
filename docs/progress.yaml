@@ -19,7 +19,7 @@ stages:
     detail: 39,067 light curves of sectors 85-108 searched
     status: done
   - title: Check the dips it finds
-    detail: 1 star looks good, 7 unclear; 6 more sectors running
+    detail: 1 good, 7 unclear; size head fixed (error 28%->6%)
     status: now
   - title: Submit candidates, notebook, video
     detail: Notebook runs; video script, slides drafted; due 14 Feb

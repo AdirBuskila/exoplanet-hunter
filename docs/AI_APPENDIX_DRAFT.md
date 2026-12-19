@@ -1,4 +1,4 @@
-DRAFT by Claude (AI), 15 Dec 2026, for Adir to check, correct and rewrite. Not Adir's own words. Nothing here is final.
+DRAFT by Claude (AI), 15 Dec 2026, updated 18 Dec 2026, for Adir to check, correct and rewrite. Not Adir's own words. Nothing here is final.
 
 # Appendix: use of AI in this project
 
@@ -26,6 +26,9 @@ Claude (Anthropic), used through Claude Code: in chats with me, and since 2 Dece
 - The search: every star is scored only by networks that never saw it (cross-fitting); light curves are flipped after cleaning
   for the false-alarm test; up to 25% missing data is allowed.
 - The noise test: train with flipped light curves too, although the trial missed the agreed limit narrowly (2.3%, limit 2%).
+- The rule for the score cut of every search (at most 0.01 upside-down noise events per light curve), set in a chat on 13 Dec in which I asked the AI to pick the best options. **[Adir: check that this is how you remember it.]**
+- To report the eclipsing binary to ExoFOP himself, around February 2027.
+- To pause heavy work on my PC when I need it (17 Dec); the AI waited instead of going on.
 - To let the AI work alone and merge its own changes, with a log of every decision.
 
 ## What the AI decided alone
@@ -37,10 +40,16 @@ reject. All are in `docs/AUTO_DECISIONS.md` with the evidence and a "to review" 
 **[Adir: only you can write this. For example: which code you read, which results you recomputed, which candidates you looked at.]**
 
 ## Mistakes the AI made (found and corrected)
-- The physics head was designed without the star's noise level, so its planet size was useless. Found on 17 December with real transits; a repaired version was tested.
+- The physics head was designed without the star's noise level, so its planet size was useless. Found on 17 December with real transits; the repaired version (run 20, 19 December) cut the size error on artificial transits from 28% to 6% without losing detection.
 - The first AstroNet baseline was trained too briefly, so our lead looked larger than it is (about 4 points after a fair training).
 - The first search gave far more false alarms on flipped light curves than expected, because the networks had never seen any.
 - Two "repeating planets" were known planets on neighbouring stars; two "perfect" dips were stars that fade irregularly.
+- The AstroNet baseline sometimes did not start to learn (the signal vanished in the untrained network). After a fix (He weights, batch normalization)
+  the strongest version became the baseline, and our lead shrank from 4.6 to 3.6 points. (16 Dec)
+- Passing asteroids made fake dips that the light-curve checks could not see; found by looking at the pixel images, a new check removes them. (16 Dec)
+- All results came from artificial transits. On 272 real known transits there was no measurable lead over AstroNet; the report now says both. (16 Dec)
+- The estimate of how many planets we should find counted short dips (under 1.5 hours) as findable; on known planets the search found 0 of 119. (17 Dec)
+- One "good" dip was stray light behind a data gap; a new caution marks such dips. (17 Dec)
 
 ## What I learned from working this way
 **[Adir: your own words.]**

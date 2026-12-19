@@ -39,22 +39,37 @@ confirmation needs follow-up by other teams.
   Ablations planned: no recon loss, no physics head, no flares/spots.
 - **The full diary of all runs is in `docs/HISTORY.md`** (read the part you need, not all of it). Below: the state on 17 Dec 2026.
 
+### PAUSE (Adir, 17 Dec 18:50, chat): NO HEAVY WORK ON THIS PC
+- He plays games on the PC. Until he says that he is done (then delete this block): no search, training, pixel downloads, long scripts or full test runs on the CPU. Kaggle jobs may go on
+  (`kaggle_run.py` only waits and is fine), also reading, writing and small commits.
+- Stopped for this: search of sectors 79-84 ("real" and "inverted" done, "injected" from 300 of 6,452; the same command continues) and `48_blind_look.py --make` (nothing made yet, start again).
+- The branch `auto/2026-12-17` (PR 43, runs 17:30 and 21:30) is pushed but NOT merged: the full test suite has not run on it. When the PC is free: run it, merge.
+- 17 Dec 21:30, 18 Dec 01:30, 13:30, 17:30, 21:30 and 19 Dec 01:30, 05:30, 09:30, 13:30: checked (PR comments, email), Adir had not said yet that the PC is free. 18 Dec 01:30 work is on branch `auto/2026-12-18` (PR 44, based on auto/2026-12-17, not merged either); 19 Dec on `auto/2026-12-19` (based on auto/2026-12-18).
+- 19 Dec 00:01 UTC: run 19 (wide transits) pushed to Kaggle as soon as the GPU week reset; collected 03:00 UTC. By its fixed rule the NORMAL training stays (detector -1.04 points on M dwarfs, AstroNet -2.0;
+  `results/wide_transits_2026-12-19.md`). Still to run when the PC is free: script 38 with `unet_detloc_wide_s*` / `astronet_norm_wide_s*` (results/kaggle/2026-12-19/outputs) on the real transits, as information.
+- 19 Dec 05:41: run 20 (repaired physics head, 10 models, ~3 GPU h) collected 06:22 UTC (2.76 GPU h). PASSES its rule: recall 0.897 = 0.897, Rp/Rs error 28.2% -> 6.4%
+  (`results/physics_head_run20_2026-12-19.md`). Redraw loss not useful by its rule (only t0 0.4 min better). Searches not repeated. No GPU job queued after it
+  (nothing useful is ready without a data sync, avoided during the pause). Still to run when the PC is free: scripts 27 and 42 with `unet_detloc_noise_s*`.
+
 ### Detector (settled)
 - TransitUNet with `model_kw: {detach_locator: true}`, trained with `pipeline: {p_neg_invert: 0.25}` (flipped noise as negatives). Adir chose: keep the physics head, then try detaching it; run 6
   showed that joint training costs 4 points of detection and that detaching at the locator gives them back.
 - Main number: findable recall at 1% false alarms 0.897 against 0.862 for the best AstroNet (batch norm): lead 3.6 points (1.4 to 5.7 over stars), one network against one. Groups of five: 2.2 points
-  (0.2 to 4.6). Always name both. On 272 REAL known transits (mostly Sun-like stars) there is no measurable lead (79.5% vs 83.3% up to 9.2 h). Longer transits are mostly missed (run 19 tests a cure).
+  (0.2 to 4.6). Always name both. On 272 REAL known transits (mostly Sun-like stars) there is no measurable lead (79.5% vs 83.3% up to 9.2 h). Longer transits are mostly missed; training with longer transits (run 19) costs 1-2 points on M dwarfs, so it is not used.
 - The transformer: +2 points (not proven over stars), clearly better at locating, not a matter of size; only it uses the order of the far light curve (10 points beyond the control; never quote the raw losses).
   Redraw loss, synthetic flares/spots: no measurable benefit.
-- Physics head: duration and mid-time are right, its DEPTH / Rp/Rs IS USELESS (never told the noise level). Never use the column `rp` of search outputs; sizes come from the trapezoid fit. Cure, off by default:
-  `model_kw: {depth_in_noise: true}` (run 20 tests it at full scale).
+- Physics head: duration and mid-time are right. In the models the searches used its DEPTH / Rp/Rs IS USELESS (never told the noise level): never use the column `rp` of search outputs; sizes come
+  from the trapezoid fit. Cure `model_kw: {depth_in_noise: true}` (still off by default in code) is the RECOMMENDED setting since run 20 (19 Dec): Rp/Rs error 6.4% instead of 28.2%, same recall,
+  b slightly worse (0.178 vs 0.165). The redraw loss stays on but has no measurable benefit.
 - A score of 0.96 is not "96% planet" (about 13% for one window at the real rate). Adir's rule for the cut: lowest score with <= 0.01 flipped noise events per light curve.
 
 ### Searches (all with the 15 `cf_inv_f{fold}_s{seed}` models; each clean star is scored only by its own fold's models)
 - Fold table `data/catalogs/crossfit_folds.csv` (sha256 9df074d19c1ab4cc824a5a5eb85aa51e28039f015603d3703a24087b85011e9b): NEVER rewrite it, nor `data/catalogs/exofop_toi.csv` (the trained models' masks depend on both).
 - Sectors 99-108 (main list, search 2): cut 0.96, private `results/candidates/search_2026-12-15/`: 1 star "keep", 4 unclear. Sectors 89-98 ("older"): cut 0.97, 0 keep, 1 unclear. Sector 109: nothing.
   Sectors 85-88 (17 Dec): cut 0.93, 0 keep, 2 unclear, private `results/candidates/search_2026-12-17_s85_88/`.
-  Expected yield together ~17 planets with 1-2 transits; 7 known ones found + 1 keep. Probably too few (p < 2%): the estimate leaves out the pixel checks. Open: injected planets through ALL checks. Don't lower the cut.
+  Expected yield together 16.0 planets with 1-2 transits (all checks included, `results/expected_yield_2026-12-17_all_checks_*.md`); 7 known ones found + 1 keep. Probably too few (p 2-3.5%). Not the reason: the automatic checks (script 47,
+  injected planets up to 4 R_earth pass ALL of them in 80-92%, `results/full_chain_2026-12-17.md`), nor the chance to find a dip (script 49: 8.4 known planets with 1-2 transits expected, 7 found, `results/known_planet_yield_2026-12-17.md`).
+  The yield table knows nothing about dips < 1.5 h (no injections there): use `33_expected_yield.py --pass-curve results/candidates/full_chain/pass_curve.csv --min-hours 1.5`. Open: the blind test of the look by eye (script 48). Don't lower the cut.
 - How to search more sectors on the CPU (no GPU needed): `34_new_sector.py --sector N` (safe to repeat until `data/catalogs_sNNN/complete.txt` exists), `34_new_sector.py --merge N M ... --name <name>`,
   `20_search_local.py --models data/processed/models_cf_inv --catalog-dir data/catalogs_<name> --lc-dir data/processed/lc_<name> --fold-sha256 9df0...11e9b --out results/kaggle/<date>/local_search_<name>`
   (1.5-5 h; every finished part is kept in `<out>/parts/`: start the same command again after a stop), `10_search_report.py --outputs <out> --rules 0.5 45 --lc-dir --catalog-dir --md results/search_<date>_<name>.md --private
@@ -92,7 +107,7 @@ confirmation needs follow-up by other teams.
   `baseline.py` (box search, BLS wrapper, metrics), `kaggle_ops.py` (GPU budget, run status).
 - `scripts/01`-`07` (catalog, downloads, baseline, target list, bulk download, dip screen, rotation
   check), `08_evaluate_ensemble.py`, `kaggle_sync_data.py`, `kaggle_run.py`; `kaggle/job/` (GPU notebook).
-  Later scripts (09-46) say in their first lines what they do and how to run them; each is tested (`pytest -q`).
+  Later scripts (09-49) say in their first lines what they do and how to run them; each is tested (`pytest -q`).
 - Model code (29 Nov): `torch_transit.py`, `augment.py`, `model.py`, `losses.py`, `metrics.py`, `train.py`
   (`python -m transit_hunter.train --smoke` for a tiny CPU run). Kaggle `job: train` runs the list in
   `kaggle/job/job.yaml` (`runs:`), outputs in `results/kaggle/<date>/outputs/<run name>/`.

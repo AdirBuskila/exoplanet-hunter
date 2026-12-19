@@ -97,7 +97,9 @@
 # Rule, fixed now: the wide training becomes the recommended one only if more long real transits are found AND the M dwarf recall falls by at
 # most 1 point. The finished searches are not repeated either way (M dwarf transits are short). About 3.2 GPU h. Needs a data sync (config.py, dataset.py).
 #
-# Run 20 (prepared 17 Dec 05:30; write it below INSTEAD of run 19's list as soon as run 19 is RUNNING or collected, not before): the repaired physics head. The head never
+# Run 19 finished 19 Dec 03:00 UTC (3.0 GPU h); analysis: results/wide_transits_2026-12-19.md.
+#
+# Run 20 (prepared 17 Dec 05:30, written in 19 Dec 05:30 after run 19 was collected; write it below INSTEAD of run 19's list as soon as run 19 is RUNNING or collected, not before): the repaired physics head. The head never
 # knew the star's noise level, so its planet size was useless (results/physics_head_2026-12-17.md). Cure: depth_in_noise (results/physics_head_repair_2026-12-17.md).
 #   unet_detloc_noise_s0-4: {model_kw: {detach_locator: true, depth_in_noise: true}, pipeline: {p_neg_invert: 0.25}, epochs: 30, time_budget_h: 0.6}
 #   unet_detloc_noise_norecon_s0-4: the same + loss: {use_recon: false}  (the old "no redraw loss" ablation used the faulty head)
@@ -107,13 +109,13 @@
 job: train
 time_limit_h: 4.5
 runs:
-  - {name: unet_detloc_wide_s0, model_kw: {detach_locator: true}, pipeline: {p_neg_invert: 0.25, p_wide_rho: 0.3}, epochs: 30, time_budget_h: 0.6, seed: 0}
-  - {name: astronet_norm_wide_s0, model: astronet, model_kw: {norm: true}, loss: {seg_weight: 0.0, lambda_phys: 0.0}, pipeline: {p_neg_invert: 0.25, p_wide_rho: 0.3}, amp: false, epochs: 40, time_budget_h: 0.6, seed: 0}
-  - {name: unet_detloc_wide_s1, model_kw: {detach_locator: true}, pipeline: {p_neg_invert: 0.25, p_wide_rho: 0.3}, epochs: 30, time_budget_h: 0.6, seed: 1}
-  - {name: astronet_norm_wide_s1, model: astronet, model_kw: {norm: true}, loss: {seg_weight: 0.0, lambda_phys: 0.0}, pipeline: {p_neg_invert: 0.25, p_wide_rho: 0.3}, amp: false, epochs: 40, time_budget_h: 0.6, seed: 1}
-  - {name: unet_detloc_wide_s2, model_kw: {detach_locator: true}, pipeline: {p_neg_invert: 0.25, p_wide_rho: 0.3}, epochs: 30, time_budget_h: 0.6, seed: 2}
-  - {name: astronet_norm_wide_s2, model: astronet, model_kw: {norm: true}, loss: {seg_weight: 0.0, lambda_phys: 0.0}, pipeline: {p_neg_invert: 0.25, p_wide_rho: 0.3}, amp: false, epochs: 40, time_budget_h: 0.6, seed: 2}
-  - {name: unet_detloc_wide_s3, model_kw: {detach_locator: true}, pipeline: {p_neg_invert: 0.25, p_wide_rho: 0.3}, epochs: 30, time_budget_h: 0.6, seed: 3}
-  - {name: astronet_norm_wide_s3, model: astronet, model_kw: {norm: true}, loss: {seg_weight: 0.0, lambda_phys: 0.0}, pipeline: {p_neg_invert: 0.25, p_wide_rho: 0.3}, amp: false, epochs: 40, time_budget_h: 0.6, seed: 3}
-  - {name: unet_detloc_wide_s4, model_kw: {detach_locator: true}, pipeline: {p_neg_invert: 0.25, p_wide_rho: 0.3}, epochs: 30, time_budget_h: 0.6, seed: 4}
-  - {name: astronet_norm_wide_s4, model: astronet, model_kw: {norm: true}, loss: {seg_weight: 0.0, lambda_phys: 0.0}, pipeline: {p_neg_invert: 0.25, p_wide_rho: 0.3}, amp: false, epochs: 40, time_budget_h: 0.6, seed: 4}
+  - {name: unet_detloc_noise_s0, model_kw: {detach_locator: true, depth_in_noise: true}, pipeline: {p_neg_invert: 0.25}, epochs: 30, time_budget_h: 0.6, seed: 0}
+  - {name: unet_detloc_noise_norecon_s0, model_kw: {detach_locator: true, depth_in_noise: true}, loss: {use_recon: false}, pipeline: {p_neg_invert: 0.25}, epochs: 30, time_budget_h: 0.6, seed: 0}
+  - {name: unet_detloc_noise_s1, model_kw: {detach_locator: true, depth_in_noise: true}, pipeline: {p_neg_invert: 0.25}, epochs: 30, time_budget_h: 0.6, seed: 1}
+  - {name: unet_detloc_noise_norecon_s1, model_kw: {detach_locator: true, depth_in_noise: true}, loss: {use_recon: false}, pipeline: {p_neg_invert: 0.25}, epochs: 30, time_budget_h: 0.6, seed: 1}
+  - {name: unet_detloc_noise_s2, model_kw: {detach_locator: true, depth_in_noise: true}, pipeline: {p_neg_invert: 0.25}, epochs: 30, time_budget_h: 0.6, seed: 2}
+  - {name: unet_detloc_noise_norecon_s2, model_kw: {detach_locator: true, depth_in_noise: true}, loss: {use_recon: false}, pipeline: {p_neg_invert: 0.25}, epochs: 30, time_budget_h: 0.6, seed: 2}
+  - {name: unet_detloc_noise_s3, model_kw: {detach_locator: true, depth_in_noise: true}, pipeline: {p_neg_invert: 0.25}, epochs: 30, time_budget_h: 0.6, seed: 3}
+  - {name: unet_detloc_noise_norecon_s3, model_kw: {detach_locator: true, depth_in_noise: true}, loss: {use_recon: false}, pipeline: {p_neg_invert: 0.25}, epochs: 30, time_budget_h: 0.6, seed: 3}
+  - {name: unet_detloc_noise_s4, model_kw: {detach_locator: true, depth_in_noise: true}, pipeline: {p_neg_invert: 0.25}, epochs: 30, time_budget_h: 0.6, seed: 4}
+  - {name: unet_detloc_noise_norecon_s4, model_kw: {detach_locator: true, depth_in_noise: true}, loss: {use_recon: false}, pipeline: {p_neg_invert: 0.25}, epochs: 30, time_budget_h: 0.6, seed: 4}
