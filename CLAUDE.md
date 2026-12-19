@@ -44,7 +44,8 @@ confirmation needs follow-up by other teams.
   (`kaggle_run.py` only waits and is fine), also reading, writing and small commits.
 - Stopped for this: search of sectors 79-84 ("real" and "inverted" done, "injected" from 300 of 6,452; the same command continues) and `48_blind_look.py --make` (nothing made yet, start again).
 - The branch `auto/2026-12-17` (PR 43, runs 17:30 and 21:30) is pushed but NOT merged: the full test suite has not run on it. When the PC is free: run it, merge.
-- 17 Dec 21:30, 18 Dec 01:30, 13:30, 17:30 and 21:30: checked (PR comments, email), Adir had not said yet that the PC is free. 18 Dec 01:30 work is on branch `auto/2026-12-18` (PR, based on auto/2026-12-17, not merged either).
+- 17 Dec 21:30, 18 Dec 01:30, 13:30, 17:30, 21:30 and 19 Dec 01:30: checked (PR comments, email), Adir had not said yet that the PC is free. 18 Dec 01:30 work is on branch `auto/2026-12-18` (PR 44, based on auto/2026-12-17, not merged either); 19 Dec on `auto/2026-12-19` (based on auto/2026-12-18).
+- 19 Dec 00:01 UTC: run 19 (wide transits) pushed to Kaggle as soon as the GPU week reset. When it is RUNNING or collected, write run 20 into job.yaml (see its comment).
 
 ### Detector (settled)
 - TransitUNet with `model_kw: {detach_locator: true}`, trained with `pipeline: {p_neg_invert: 0.25}` (flipped noise as negatives). Adir chose: keep the physics head, then try detaching it; run 6

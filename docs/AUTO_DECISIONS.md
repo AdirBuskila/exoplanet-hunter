@@ -997,3 +997,10 @@ Format: date, decision, alternatives, why (with numbers), what to review.
 - **Done:** the public README still said "about 4 planets expected, 2 found". It now gives the 17 Dec numbers (about 16 expected over all searches, 7 known + 1 good found, 2-3.5% by chance; checks pass 80-92%; 8.4 vs 7 on known planets), sectors 85-98 with the stray-light false alarm, and the blind spot for dips under 1.5 hours. Numbers copied from `results/full_chain_2026-12-17.md` and `results/known_planet_yield_2026-12-17.md`.
 - **Decision:** none new; text only. PRs 43 and 44 stay unmerged until the full test suite can run.
 - **To review:** whether the public README should state "fewer planets than expected" this plainly.
+
+## 2026-12-19 (daily task, run 01:30): run 19 pushed at the budget reset; pause kept
+- **Pause:** still no word from Adir that the PC is free (no PR comment, no email reply). No search, test suite or download.
+- **Kaggle:** the weekly GPU count restarts Saturday 00:00 UTC. This run waited until 00:01 UTC and started the watcher; run 19 (longer transits in training, detector and AstroNet, 5 seeds each, ~3.2 GPU h; written 16 Dec) was pushed at 00:01 UTC and is queued. Kaggle jobs are allowed during the pause.
+- **Decision:** waited ~20 minutes inside this run instead of leaving the push to the 05:30 run. Alternative: end at once (the GPU would sit idle 4 more hours). Why: the GPU is the only work that can move forward during the pause.
+- **Next:** when run 19 is running or collected, run 20 (repaired physics head) goes into job.yaml, as its comment says; compare run 19 by its fixed rule.
+- **To review:** run 19's rule (more long real transits found AND M dwarf recall down at most 1 point) and why the finished searches are not repeated either way.
