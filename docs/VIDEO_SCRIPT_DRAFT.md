@@ -68,7 +68,7 @@ box search 2. For strong dips the two networks do about the same. In false alarm
 Those transits are artificial. So I also tested real ones: 272 clear single transits that other teams had already found, mostly around stars like the Sun. Here my
 network has no measurable lead. For transits up to about nine hours it finds 80 percent, AstroNet 83, and the box search 36. Longer ones are mostly missed, because the
 training had almost none. If the network looks a second time, with two points averaged into one, it finds half of the long ones, without new training. On small stars that costs three points, so I
-did not use it there. So both networks work on real planets, but my lead over AstroNet is only shown for small stars and artificial planets.
+did not use it there. Training with longer artificial transits also cost one to two points on small stars, so the normal training stays. So both networks work on real planets, but my lead over AstroNet is only shown for small stars and artificial planets.
 
 I also removed parts of the network and trained again. Without the transformer it finds about two points less and marks the place of the dip less
 exactly. A bigger network without the transformer does not repair that. I also checked that the transformer does what it is there for. I mixed up the light curve farther than 12 hours from
@@ -82,7 +82,7 @@ Source: `results/model_results_2026-11-29.md`, `results/known_single_transits_20
 **The physics head made detection worse.** Trained together, detection fell from about 91 to 87 percent. The reason was the path of its gradients into the
 point-by-point output. I stopped the gradient only there. Detection came back, and the estimates of the length and time of the dip got better as well.
 The head had a second fault, which showed only with real planets: it made them more than five times too deep. The network sees every light curve divided by its noise, and nobody told it the noise. So it could not know
-the size. When it gives the depth in units of the noise, the typical error falls to about 15 percent.
+the size. When it gives the depth in units of the noise, the size error on my test transits falls from 28 to about 6 percent, and it finds dips just as well.
 
 **The network raised alarms on noise.** To test the search I turned every light curve upside down. A planet cannot make a bump, so every alarm there is
 false. The first version gave 3,230 strong alarms on the upside-down curves of clean stars and only 174 on the real ones. The network had never seen such
@@ -94,7 +94,7 @@ untrained network. With other starting weights it always learned. Without this c
 [ADIR: which of these was the hardest for you, and what did you learn from it?]
 
 Source: `docs/AUTO_DECISIONS.md` (4, 10, 13, 15 and 16 Dec), `results/search_2026-12-09.md`, `results/search_2026-12-15.md`,
-`results/physics_head_2026-12-17.md`, `results/physics_head_repair_2026-12-17.md`.
+`results/physics_head_2026-12-17.md`, `results/physics_head_repair_2026-12-17.md`, `results/physics_head_run20_2026-12-19.md`.
 
 ## 7. The real search
 Fifteen networks searched the light curves. No star was scored by a network that had trained on it. Above the score limit, 173 events were

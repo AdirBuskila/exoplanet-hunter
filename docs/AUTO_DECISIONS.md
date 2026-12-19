@@ -1027,3 +1027,11 @@ Format: date, decision, alternatives, why (with numbers), what to review.
 - **Decision 4:** no new GPU job queued. Alternatives: a new ensemble with `depth_in_noise` (would not change the detection score), moving the unfinished sector 79-84 injection search to Kaggle (needs a
   ~3 GB data sync, avoided during the pause). The GPU idles until the PC is free or a useful GPU-only step appears.
 - **To review:** why a model that estimates size well and one that does not detect equally well (the detection path is cut off from the head by `detach_locator`); why b got worse.
+
+## 2026-12-19 (daily task, run 13:30): pause kept; runs 19-20 written into the course texts
+- **Pause:** still no word from Adir that the PC is free (no PR comment, no email reply since 17 Dec). Kaggle idle: nothing new to push (watcher: "nothing new").
+- **Decision:** spend the run on text only: `docs/MODEL_EXPLAINED.md` (known faults), README results, `docs/AI_APPENDIX_DRAFT.md` and `docs/VIDEO_SCRIPT_DRAFT.md` (marked drafts) now carry the
+  run 19 and run 20 results. The video draft's old small-scale figure ("about 15 percent" size error) was replaced by the full-scale 28% -> 6% of run 20.
+  Alternatives: a ~3 GB data sync to give Kaggle new work (avoided during the pause, as at 09:30); nothing else useful runs without the CPU.
+- **To review:** the two numbers mean different things: "five times too deep" was measured on REAL known planets with the old head; 28% -> 6.4% is the typical error on ARTIFICIAL test transits.
+  The repaired head has not yet been measured on the real planets (scripts 27/42, waits for the free PC).
