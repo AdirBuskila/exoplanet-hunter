@@ -950,3 +950,24 @@ Format: date, decision, alternatives, why (with numbers), what to review.
   7 known ones found, 1 good and 7 unclear stars. If only the known and the good one are real, that is 8 of 17, which happens by chance in under 2% of cases. So the calculation is probably too high, or our checks and eyes throw real planets away. The
   calculation leaves out the pixel checks and uses a pass rate that was not measured for weak dips. **Next step for this:** send injected planets through every check, the pixel ones too.
 - **To review:** why light curves turned upside down cannot warn about every kind of noise; whether "8 of 17" should be said in the video (Claude thinks yes).
+
+## 2026-12-17 (daily task, run 17:30): the automatic checks do not throw planets away
+- **Why:** the three big searches should have found about 17 planets with one or two transits, and found fewer. Either the estimate is too high or our checks reject real planets.
+- **Test** (`scripts/47_full_chain_injection.py`, `results/full_chain_2026-12-17.md`): 10,085 artificial planets that the searches found went through the light-curve checks; 225 of the survivors (up to 4 Earth radii) also through the
+  pixel and catalogue checks, with the same dip put into the pixel images (`pixel_injection.py`).
+- **Result:** 80% pass everything below SNR 7, 89% at 7-10, 91-92% above. The pixel and catalogue checks reject 7 of 225. The dips in the pixels are as strong as those of confirmed planets (0.69 against 0.62 of the light-curve strength).
+- **Conclusion:** the checks do not explain the missing planets. Left: the estimate, or the look by eye. 28% of these real dips are too weak to be placed in the pixels, so "no clear spot" alone is no reason to reject a weak dip.
+- **Not included:** checks that compare two dips, and the look by eye. A blind test for the eye is written (`scripts/48_blind_look.py`) but has not run.
+- **Stopped early:** Adir needed the PC, so the search of sectors 79-84, the blind test and the full test suite wait.
+- **To review:** why artificial planets must go through the same steps as a real candidate, with the start and end that the search gives them.
+
+## 2026-12-17 (daily task, run 21:30): the estimate of 17 planets tested on known planets; heavy work still paused
+- **Pause:** Adir has not said that the PC is free. No search, training, download or full test run; only runs of under 30 seconds on one core at the lowest priority.
+- **Test** (`scripts/49_known_planet_yield.py`, `results/known_planet_yield_2026-12-17.md`; rule written before the numbers): how many of the known planets should the search have found, by our own estimate?
+  With one or two transits: 8.4 expected, 7 found, passed. With three or more: 20.2 expected, 10 found, failed.
+- **Cause of the failure:** dips of 1-1.5 hours. The artificial planets hardly contain any (< 1%), so the estimate used the success rate of longer dips. Really found: 0 of 119.
+- **Decision 1:** the estimate counts dips under 1.5 hours as never found (`--min-hours 1.5`). Alternative: inject short dips and measure (better, needs a new search; only useful if we claim something about short periods).
+  The limit was chosen after seeing the data, and the report says so.
+- **Decision 2:** the estimate now uses the pass rates of ALL checks (script 47). New total for one or two transits: 16.0 (before 16.6). 8 real ones would still be unlikely (2 to 3.5%).
+- **Conclusion:** neither the checks nor the chance to find a dip explain the gap. Left: the look by eye (blind test, script 48) and the planet frequencies themselves.
+- **To review:** why an estimate made from artificial planets is only good for the kinds of planets that were put in.
