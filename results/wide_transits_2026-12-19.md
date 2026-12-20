@@ -37,3 +37,15 @@ information for the report: if wide training finds clearly more long real transi
 ## What this means in plain words
 Teaching the networks that transits can be longer made them a little worse at the short M dwarf transits they are built for.
 Whether it bought anything on long transits is still to be measured.
+
+## Update 20 Dec (run 21:30): drawing the test stars again (`scripts/27_star_bootstrap.py`)
+AI-assisted (Claude), daily task. Same method as in `results/physics_head_run20_2026-12-19.md` (1,184 test stars, 2,000 draws).
+
+| group | findable R@1% | difference | 95% interval | share of draws <= 0 |
+|---|---|---|---|---|
+| chosen detector `unet_detloc_inv` (n=5) | 0.898 | reference | | |
+| wide transits `unet_detloc_wide` (n=5) | 0.887 | -0.010 | -0.026 to +0.005 | 0.89 |
+
+The wide training loses about 1 point on M dwarfs; over stars the loss is not certain (the interval reaches +0.5 points), but in 89% of
+draws it is a loss. Together with the real-transit test (`results/known_single_transits_wide_2026-12-20.md`: long transits 17% -> 61%,
+shorter ones unchanged) the decision stands: normal training for the M dwarf search; wide training is a "future work" point for longer transits.

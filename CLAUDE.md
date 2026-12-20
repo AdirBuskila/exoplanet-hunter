@@ -46,7 +46,11 @@ confirmation needs follow-up by other teams.
 - Done in the same run: script 38 with run 19's wide models (long real transits 17% -> 61%; run 19 decision stands, `results/known_single_transits_wide_2026-12-20.md`;
   script 38 overwrites `data/processed/known_transits/scores.npz`: final detectors' scores restored from `run17_backup/`), script 42 `--models` on run 20 (real depth error 445% -> 12.0%,
   `results/physics_head_noise_2026-12-20.md`), blind look judged by a fresh agent (planets 9 keep / 11 unclear / 0 reject, noise 4 / 6 / 10, `results/blind_look_2026-12-20.md`).
-- Still to run: report + cut of the 79-84 search when it ends, script 27 on run 20, the notebook on the repaired size head (`depth_in_noise`).
+- 20 Dec 21:30 run: 79-84 search DONE (6,452 light curves). Cut 0.97 by Adir's rule (0.96 gives 0.0107 flipped events per light curve); 126 dips on 58 stars, 6 pass all checks;
+  by eye 1 keep (a dip that repeats every ~10.7 d over 2 years: periodic, outside the single-transit niche), 2 unclear (stars with a listed object), 3 rejected; private
+  `results/candidates/search_2026-12-20_s79_84/` (by_eye_2026-12-20.csv). Expected yield at 0.97 only 3.1 planets with 1-2 transits (6.5 at 0.9): noisier sectors, cut costs more.
+  Script 27 on runs 19-20: depth_in_noise -0.1 point (95% -1.3 to +1.3) over stars; wide -1.0 (-2.6 to +0.5). Decisions stand.
+- Still to run: the notebook on the repaired size head (`depth_in_noise`); the periodic keep of 79-84 needs a proper period fit (BLS over all sectors) before anyone believes it.
 - 19 Dec 00:01 UTC: run 19 (wide transits) pushed to Kaggle as soon as the GPU week reset; collected 03:00 UTC. By its fixed rule the NORMAL training stays (detector -1.04 points on M dwarfs, AstroNet -2.0;
   `results/wide_transits_2026-12-19.md`). Still to run when the PC is free: script 38 with `unet_detloc_wide_s*` / `astronet_norm_wide_s*` (results/kaggle/2026-12-19/outputs) on the real transits, as information.
 - 19 Dec 05:41: run 20 (repaired physics head, 10 models, ~3 GPU h) collected 06:22 UTC (2.76 GPU h). PASSES its rule: recall 0.897 = 0.897, Rp/Rs error 28.2% -> 6.4%
@@ -69,6 +73,7 @@ confirmation needs follow-up by other teams.
 - Fold table `data/catalogs/crossfit_folds.csv` (sha256 9df074d19c1ab4cc824a5a5eb85aa51e28039f015603d3703a24087b85011e9b): NEVER rewrite it, nor `data/catalogs/exofop_toi.csv` (the trained models' masks depend on both).
 - Sectors 99-108 (main list, search 2): cut 0.96, private `results/candidates/search_2026-12-15/`: 1 star "keep", 4 unclear. Sectors 89-98 ("older"): cut 0.97, 0 keep, 1 unclear. Sector 109: nothing.
   Sectors 85-88 (17 Dec): cut 0.93, 0 keep, 2 unclear, private `results/candidates/search_2026-12-17_s85_88/`.
+  Sectors 79-84 (20 Dec): cut 0.97, 1 keep (periodic ~10.7 d, not single), 2 unclear, private `results/candidates/search_2026-12-20_s79_84/`.
   Expected yield together 16.0 planets with 1-2 transits (all checks included, `results/expected_yield_2026-12-17_all_checks_*.md`); 7 known ones found + 1 keep. Probably too few (p 2-3.5%). Not the reason: the automatic checks (script 47,
   injected planets up to 4 R_earth pass ALL of them in 80-92%, `results/full_chain_2026-12-17.md`), nor the chance to find a dip (script 49: 8.4 known planets with 1-2 transits expected, 7 found, `results/known_planet_yield_2026-12-17.md`).
   The yield table knows nothing about dips < 1.5 h (no injections there): use `33_expected_yield.py --pass-curve results/candidates/full_chain/pass_curve.csv --min-hours 1.5`. Open: the blind test of the look by eye (script 48). Don't lower the cut.

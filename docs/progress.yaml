@@ -16,10 +16,10 @@ stages:
     detail: All 15 trained (89-94% of clear dips on unseen stars)
     status: done
   - title: Run the search on every star
-    detail: 39,067 light curves of sectors 85-108 searched
+    detail: 45,519 light curves of sectors 79-108 searched
     status: done
   - title: Check the dips it finds
-    detail: "blind test: 0/20 planets rejected, 11 unclear"
+    detail: "79-84: 126 dips, 6 pass checks, 1 periodic keep"
     status: now
   - title: Submit candidates, notebook, video
     detail: Notebook runs; video script, slides drafted; due 14 Feb
