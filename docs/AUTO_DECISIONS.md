@@ -1060,3 +1060,15 @@ Format: date, decision, alternatives, why (with numbers), what to review.
 - **Run 20 head on real transits** (script 42, `results/physics_head_noise_2026-12-20.md`): depth error 445% -> 12.0% (217 real transits), as good as the simple fit (11.6%); duration 9.8%, mid-time 6.6 min as before.
 - **Kaggle:** idle (5.7 of 25 GPU h this week). Nothing GPU-only is waiting; the CPU is free again.
 - **To review:** whether "unclear" dips should count half in the yield comparison; why a fixed rule (run 19) is kept although wide training clearly helps long transits; try the blind test yourself (`results/candidates/full_chain/blind/`, answers in a csv like `case,verdict,reason`, then `48_blind_look.py --score`).
+
+## 2026-12-20 (daily task, run 21:30): sectors 79-84 reported; star bootstrap of runs 19-20
+- **Search of sectors 79-84** (6,452 light curves, 4,920 stars, `results/search_2026-12-20_s79_84.md`): event rules of the main search (`--rules 0.5 45`, as for 85-88).
+- **Decision 1: cut 0.97** by Adir's rule (lowest score with <= 0.01 flipped noise events per light curve, in steps of 0.01: 0.96 gives 0.0107, 0.97 gives 0.0068). The report's own suggestion agrees (0.970).
+  Findable completeness at this cut 0.75. Alternative: a common cut with 85-88 (0.93); not taken, each half gets its own cut (decision of 17 Dec).
+- **Result** (`results/candidates_search_2026-12-20_s79_84_2026-12-20.md`): 126 dips on 58 stars; 38 on known objects, 26 eclipsing binaries, 56 failed checks, 6 pass. By eye (Claude): 1 keep, 2 unclear, 3 rejected.
+  The keep is NOT a single transit: its dip repeats about every 10.7 days in four other sectors over two years (whole numbers of cycles). It stays private; a period fit over all sectors (BLS) comes before anything else.
+  One rejection was a star with eclipses every 8.2 d of two depths (eclipsing binary seen only in the other-sector pictures).
+- **Expected yield at 0.97** (`results/expected_yield_2026-12-20_all_checks_s79_84.md`): 3.1 planets with one or two transits (6.5 at 0.9); known ones with 1-2 transits: 0 of 8 found at 0.97. These sectors are noisier, so the cut costs more.
+- **Decision 2: script 27 (star bootstrap) on runs 19 and 20** (results appended to `results/physics_head_run20_2026-12-19.md` and `results/wide_transits_2026-12-19.md`): `depth_in_noise` -0.1 point (95% -1.3 to +1.3), wide training
+  -1.0 (-2.6 to +0.5, a loss in 89% of draws). Both earlier decisions stand. Every rescored model matched its Kaggle number (within 0.002).
+- **To review:** whether 79-84 should share a cut with other sectors (a lower common cut would find more planets but let in more noise); whether a periodic find belongs in the project at all (the niche is single transits; Claude thinks: yes, as a side result, only after a period fit and only if it is not already a known object under another name).

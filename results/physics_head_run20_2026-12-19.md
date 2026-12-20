@@ -47,3 +47,18 @@ better with it over the whole 95% range. The searches are not repeated.
 
 ## Not done (Adir's pause: no heavy work on this PC)
 Script 27 and script 42 (the head's estimates on real known transits) need model scoring on the CPU; to run when the PC is free.
+
+## Update 20 Dec (run 21:30): drawing the test stars again (`scripts/27_star_bootstrap.py`)
+AI-assisted (Claude), daily task. The t-test above is over seeds only; all seeds see the same test stars. Script 27 scores every model
+on the test split again on this PC, then draws the 1,184 test stars (and the 5 seeds of each group) again with replacement, 2,000 times.
+Each draw gives the difference in findable recall at 1% false alarms against the chosen detector.
+
+| group | findable R@1% | difference | 95% interval | share of draws <= 0 |
+|---|---|---|---|---|
+| chosen detector `unet_detloc_inv` (n=5) | 0.898 | reference | | |
+| + depth_in_noise (n=5) | 0.897 | -0.001 | -0.013 to +0.013 | 0.50 |
+| + depth_in_noise, no redraw loss (n=5) | 0.897 | -0.001 | -0.015 to +0.013 | 0.52 |
+
+Every rescored model matches its Kaggle metrics.json (within 0.002). Result: the repaired size head costs nothing measurable in
+detection, also when the test stars change: the interval is centred on zero. The decision of 19 Dec stands.
+Cache: `results/kaggle/2026-12-20/star_bootstrap_run19_20.npz` (git-ignored).
