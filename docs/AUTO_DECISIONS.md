@@ -997,3 +997,50 @@ Format: date, decision, alternatives, why (with numbers), what to review.
 - **Done:** the public README still said "about 4 planets expected, 2 found". It now gives the 17 Dec numbers (about 16 expected over all searches, 7 known + 1 good found, 2-3.5% by chance; checks pass 80-92%; 8.4 vs 7 on known planets), sectors 85-98 with the stray-light false alarm, and the blind spot for dips under 1.5 hours. Numbers copied from `results/full_chain_2026-12-17.md` and `results/known_planet_yield_2026-12-17.md`.
 - **Decision:** none new; text only. PRs 43 and 44 stay unmerged until the full test suite can run.
 - **To review:** whether the public README should state "fewer planets than expected" this plainly.
+
+## 2026-12-19 (daily task, run 01:30): run 19 pushed at the budget reset; pause kept
+- **Pause:** still no word from Adir that the PC is free (no PR comment, no email reply). No search, test suite or download.
+- **Kaggle:** the weekly GPU count restarts Saturday 00:00 UTC. This run waited until 00:01 UTC and started the watcher; run 19 (longer transits in training, detector and AstroNet, 5 seeds each, ~3.2 GPU h; written 16 Dec) was pushed at 00:01 UTC and is queued. Kaggle jobs are allowed during the pause.
+- **Decision:** waited ~20 minutes inside this run instead of leaving the push to the 05:30 run. Alternative: end at once (the GPU would sit idle 4 more hours). Why: the GPU is the only work that can move forward during the pause.
+- **Next:** when run 19 is running or collected, run 20 (repaired physics head) goes into job.yaml, as its comment says; compare run 19 by its fixed rule.
+- **To review:** run 19's rule (more long real transits found AND M dwarf recall down at most 1 point) and why the finished searches are not repeated either way.
+
+## 2026-12-19 (daily task, run 05:30): run 19 by its fixed rule: the normal training stays; run 20 pushed
+- **Pause:** still no word from Adir that the PC is free (no PR comment, no email reply). Only reading saved metrics; no model scoring on the CPU.
+- **Run 19** (wide transits, collected 03:00 UTC, 3.0 GPU h; `results/wide_transits_2026-12-19.md`): M dwarf findable recall at 1% false alarms 0.897 -> 0.887 for the detector (-1.04 points, p = 0.008),
+  0.862 -> 0.842 for AstroNet (-2.0). The fixed rule allowed at most -1 point.
+- **Decision:** the normal training stays the recommended one. Alternatives: call -1.04 "about 1 point" and wait for the long-transit test (the rule was fixed before the run; one window is 0.2 points, so this is
+  a narrow miss, but bending it after seeing the number is what the fixed rule is there to prevent); ask Adir (full autonomy; nothing finished depends on it).
+- **Still to run when the PC is free:** script 38 with the wide models on the 272 real transits (information for "future work", not a decision), script 27.
+- **Kaggle:** run 20 (repaired physics head: `depth_in_noise`, with and without the redraw loss, 5 seeds each) written into job.yaml as prepared on 17 Dec and pushed 05:41 local; running.
+- **To review:** why a rule fixed before the run is kept even when the result misses it by 0.04 points; what wide training would cost the M dwarf search.
+
+## 2026-12-19 (daily task, run 09:30): run 20 by its fixed rule: the repaired physics head is recommended
+- **Pause:** still no word from Adir that the PC is free (no PR comment, no email reply). Only reading saved metrics.
+- **Run 20** (collected 06:22 UTC, 2.76 GPU h; `results/physics_head_run20_2026-12-19.md`): `depth_in_noise` (the physics head is given the star's noise level), 5 seeds with and 5 without the redraw loss,
+  against `unet_detloc_inv_s0-4`. Findable recall at 1% false alarms 0.897 -> 0.897 (p = 0.84); Rp/Rs error 0.282 -> 0.064 (p = 1e-8); b error 0.165 -> 0.178 (p = 0.0006); duration and t0 unchanged.
+- **Decision 1:** `depth_in_noise` becomes the recommended detector setting (rule of 17 Dec: recall at most 1 point lower AND Rp/Rs error below half; both clearly met). Alternative: keep the old head
+  (its size estimate is useless). Cost: b slightly worse; b is used by nothing downstream.
+- **Decision 2:** the redraw loss is not called useful (rule: recall, duration or Rp/Rs better over the whole 95% range; none is). Only t0 is 0.4 min better (95% interval -0.8 to -0.06 min, p = 0.03 of 9
+  metrics). It stays on as the default: no harm, and changing defaults now would make the course notebook differ from the measured models.
+- **Decision 3:** the searches are not repeated (fixed before the run; the detection score is unchanged, sizes come from the trapezoid fit).
+- **Decision 4:** no new GPU job queued. Alternatives: a new ensemble with `depth_in_noise` (would not change the detection score), moving the unfinished sector 79-84 injection search to Kaggle (needs a
+  ~3 GB data sync, avoided during the pause). The GPU idles until the PC is free or a useful GPU-only step appears.
+- **To review:** why a model that estimates size well and one that does not detect equally well (the detection path is cut off from the head by `detach_locator`); why b got worse.
+
+## 2026-12-19 (daily task, run 13:30): pause kept; runs 19-20 written into the course texts
+- **Pause:** still no word from Adir that the PC is free (no PR comment, no email reply since 17 Dec). Kaggle idle: nothing new to push (watcher: "nothing new").
+- **Decision:** spend the run on text only: `docs/MODEL_EXPLAINED.md` (known faults), README results, `docs/AI_APPENDIX_DRAFT.md` and `docs/VIDEO_SCRIPT_DRAFT.md` (marked drafts) now carry the
+  run 19 and run 20 results. The video draft's old small-scale figure ("about 15 percent" size error) was replaced by the full-scale 28% -> 6% of run 20.
+  Alternatives: a ~3 GB data sync to give Kaggle new work (avoided during the pause, as at 09:30); nothing else useful runs without the CPU.
+- **To review:** the two numbers mean different things: "five times too deep" was measured on REAL known planets with the old head; 28% -> 6.4% is the typical error on ARTIFICIAL test transits.
+  The repaired head has not yet been measured on the real planets (scripts 27/42, waits for the free PC).
+
+## 2026-12-19 (daily task, run 17:30): pause kept; runs 19-20 in the course notebook
+- **Pause:** still no word from Adir that the PC is free (no PR comment, no email reply). Kaggle idle (watcher: "nothing new"); 5.7 of 25 GPU hours this week.
+- **Done:** the course notebook (`scripts/19_build_notebook.py` -> `notebooks/transit_hunter.ipynb`) still said "a training run with longer transits is planned" and did not have the
+  full-scale size-head result. Section 5 now names `depth_in_noise` as the repair, section 11 gives run 20 (size error 28% -> 6.4%, detection 0.897 both), section 12 gives run 19
+  (wide training costs 1 point on small stars, so the normal training stays; long real transits not measured yet). Notebook tests (15) pass.
+- **Decision:** none new; text only. The notebook's own models still use the old head, so it says their Rp/Rs is not usable. Alternative: switch the notebook to `depth_in_noise`
+  (would make it differ from the measured search models; left for when the PC is free and the change can be run end to end).
+- **To review:** whether the notebook should train with `depth_in_noise` in the final version.

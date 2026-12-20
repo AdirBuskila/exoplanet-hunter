@@ -31,6 +31,9 @@ Main number: how many clear transits (signal-to-noise ratio of at least 7) are f
   7 known ones and 1 good new dip (that few happens by chance in 2 to 3.5% of cases). Artificial planets pass every check, pixel checks included, in 80-92% of cases,
   and on known planets the estimate holds for one or two transits (8.4 expected, 7 found). Blind spot: dips shorter than 1.5 hours are almost never found (0 of 119).
   Details: [`full_chain`](results/full_chain_2026-12-17.md), [`known_planet_yield`](results/known_planet_yield_2026-12-17.md).
+- Two repairs tested on 19 Dec: giving the physics head the noise level cuts its planet-size error from 28% to 6% with the same detection (now recommended,
+  [`physics_head_run20`](results/physics_head_run20_2026-12-19.md)); training with longer transits costs 1-2 points on M dwarfs, so it is not used
+  ([`wide_transits`](results/wide_transits_2026-12-19.md)).
 - Try it: [`notebooks/transit_hunter.ipynb`](notebooks/transit_hunter.ipynb) downloads a small sample, trains both networks and runs a small search
   (16 minutes on a Kaggle T4 GPU).
 

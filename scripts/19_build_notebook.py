@@ -1,4 +1,4 @@
-# AI-assisted (Claude), 14 Dec: writes the course notebook from the cell list below. 18 Dec: section 11-12 brought up to date.
+# AI-assisted (Claude), 14 Dec: writes the course notebook from the cell list below. 18 Dec: section 11-12 brought up to date. 19 Dec: runs 19-20 in sections 5, 11, 12.
 """Builds notebooks/transit_hunter.ipynb (the public PyTorch notebook of the course submission).
 
 The notebook is generated, not hand-edited, so that its code stays in git as readable Python and a test can
@@ -119,7 +119,8 @@ pd.DataFrame(rows).round(3)"""),
 compare with, so the network must judge the dip against the whole window), and a decoder returns to full
 length. Three outputs: a transit probability per time step (where is the dip), one per window (is there a
 dip), and a *physics head* that predicts Rp/Rs (planet size), impact parameter, duration and mid-time and redraws the
-dip with a differentiable transit model. Do not use its Rp/Rs: the input is divided by the noise, so this head cannot know the real depth (section 11). The project found that the physics head's gradient hurt detection
+dip with a differentiable transit model. In the models of this notebook its Rp/Rs is not usable: the input is divided by the noise, so the head cannot know the real depth.
+The setting `depth_in_noise` repairs this (section 11). The project found that the physics head's gradient hurt detection
 when it flowed into the per-step output, so the chosen model *detaches* it there (`detach_locator`).
 
 **AstroNet-style CNN** (baseline): the classic 1D convolutional classifier used for TESS/Kepler vetting,
@@ -298,7 +299,9 @@ been looked at.
 - **A number the network could not know.** On real transits the physics head's duration (typical error 10%) and mid-time (7 minutes) are right, but its
   depth was 5.5 times too large. The network sees each light curve divided by its noise, and nobody told it the noise. When the head names the depth in
   units of the noise instead, the error falls from 46% to 10.5% on artificial and to 14.5% on real transits (only the head was trained again;
-  `results/physics_head_repair_2026-12-17.md`). All planet sizes in this project come from a direct fit to the dip, so no result changed.
+  `results/physics_head_repair_2026-12-17.md`). At full scale (5 trainings, `depth_in_noise`) the size error on artificial test transits falls
+  from 28% to 6.4% with the same detection (0.897 both; `results/physics_head_run20_2026-12-19.md`). All planet sizes in this project
+  come from a direct fit to the dip, so no result changed; the repaired head has not yet been measured on real planets.
 - **A baseline that did not start.** AstroNet's signal vanished in the untrained network (section 6). A weak baseline would have made our
   network look better than it is, so we repaired it first.
 - **Dips that fool the eye.** Two of the best-looking candidates came from stars that dim irregularly in other sectors. And a
@@ -330,7 +333,9 @@ been looked at.
   data hardly contain such short dips. Injecting short dips would fix the training and the estimate.
 - The networks are made for small stars. Transits of bigger stars last longer, and those over about 9 hours are mostly missed. A second look with two
   points averaged into one finds half of them (17% -> 50%) without new training, but costs 3 points on small stars, so the search does not use it
-  (`results/two_scales_2026-12-16.md`). A training run with longer transits is planned.
+  (`results/two_scales_2026-12-16.md`). Training with 30% longer artificial transits cost 1 point on small stars (0.897 -> 0.887; AstroNet
+  0.862 -> 0.842), more than the 1 point allowed before the run, so the search keeps the normal training (`results/wide_transits_2026-12-19.md`).
+  Whether it finds more long real transits is not measured yet; a separate network for bigger stars is the likely way.
 - Flipped light curves are a strict noise test: real light curves have more upward bumps (flare leftovers) than dips.
 - One dip gives only a rough period. From its length and the star's density we can estimate it: on 64 real planets with a measured period the typical error is a factor
   of 1.25, and the error ranges are honest (95% of the true periods lie in the 95% range, `results/period_from_one_dip_2026-12-17.md`). That helps to plan follow-up
