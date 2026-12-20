@@ -43,7 +43,10 @@ confirmation needs follow-up by other teams.
 - 20 Dec 17:30 run: pause block removed, full test suite 359 passed on `auto/2026-12-20` (after rebuilding `presentation/video_DRAFT.html`), PRs 43-46 merged.
   The search of sectors 79-84 was restarted (same command; "injected" goes on from the saved parts): `20_search_local.py --models data/processed/models_cf_inv
   --catalog-dir data/catalogs_s79_84 --lc-dir data/processed/lc_s79_84 --out results/kaggle/2026-12-17/local_search_s79_84`. Then its report and cut, as for 85-88.
-- Still to run: `48_blind_look.py --make` (nothing made yet), script 38 on run 19's models, scripts 27 + 42 on run 20's models, the notebook on the repaired size head.
+- Done in the same run: script 38 with run 19's wide models (long real transits 17% -> 61%; run 19 decision stands, `results/known_single_transits_wide_2026-12-20.md`;
+  script 38 overwrites `data/processed/known_transits/scores.npz`: final detectors' scores restored from `run17_backup/`), script 42 `--models` on run 20 (real depth error 445% -> 12.0%,
+  `results/physics_head_noise_2026-12-20.md`), blind look judged by a fresh agent (planets 9 keep / 11 unclear / 0 reject, noise 4 / 6 / 10, `results/blind_look_2026-12-20.md`).
+- Still to run: report + cut of the 79-84 search when it ends, script 27 on run 20, the notebook on the repaired size head (`depth_in_noise`).
 - 19 Dec 00:01 UTC: run 19 (wide transits) pushed to Kaggle as soon as the GPU week reset; collected 03:00 UTC. By its fixed rule the NORMAL training stays (detector -1.04 points on M dwarfs, AstroNet -2.0;
   `results/wide_transits_2026-12-19.md`). Still to run when the PC is free: script 38 with `unet_detloc_wide_s*` / `astronet_norm_wide_s*` (results/kaggle/2026-12-19/outputs) on the real transits, as information.
 - 19 Dec 05:41: run 20 (repaired physics head, 10 models, ~3 GPU h) collected 06:22 UTC (2.76 GPU h). PASSES its rule: recall 0.897 = 0.897, Rp/Rs error 28.2% -> 6.4%
