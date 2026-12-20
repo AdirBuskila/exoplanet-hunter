@@ -1,4 +1,4 @@
-DRAFT by Claude (AI), 16 Dec 2026, for Adir to check, correct and rewrite in his own words. Not Adir's own words. Nothing here is final.
+DRAFT by Claude (AI), 16 Dec 2026, part 7 updated 18 Dec, for Adir to check, correct and rewrite in his own words. Not Adir's own words. Nothing here is final.
 
 # Video script: One dip, no repeat
 
@@ -107,18 +107,26 @@ other checks. They lie close to the plane of the planets' orbits, where asteroid
 
 11 dips on 10 stars pass the automatic checks. After looking at each one by eye, one star looks good and four are unclear.
 
-Is that a lot or a little? From how common planets are around small stars I expect about four planets in this search, and two known ones were among the ones it found. So
-about two new ones were possible. A score of 0.96 also does not mean 96 percent planet: the network learned in a world where every second window has a transit, and in the sky it is about
-one in 170. But upside-down noise passes the light-curve checks more often than real dips do, so the list as a whole is not proof of anything. They are
-candidates, not discoveries. Another telescope has to confirm them.
+A score of 0.96 does not mean 96 percent planet: the network learned in a world where every second window has a transit, and in the sky it is about
+one in 170. And upside-down noise passes the light-curve checks more often than real dips do, so the list as a whole proves nothing. They are candidates, not discoveries. Another telescope has to confirm them.
 
-I also searched the ten sectors before, 89 to 98: 14,811 more light curves. 8 dips were left after all automatic checks. By eye, seven are rejected and one is
-unclear. No good new candidate there.
+I also searched older sectors, 85 to 98: about 21,800 more light curves. By eye, no good new candidate there, three unclear. The best-looking dip there was
+not a planet at all: right after a gap in the data, stray light made the whole image darker, also where there is no star. Now a check looks for that.
+
+Is that a lot or a little? From how common planets are around small stars, all three searches together should find about 16 planets with one or two transits.
+We found 7 known ones and one good new dip. So few would happen by chance in only 2 to 3.5 percent of cases. So I tested my own estimate twice.
+First, I sent artificial planets through every check, also the pixel checks: 80 to 92 percent pass, so the checks do not throw the planets away.
+Second, I asked how many already known planets the search should have found. For planets with one or two transits the estimate was right: 8.4 expected, 7 found.
+For planets with many short dips it was wrong, because my artificial planets almost never had dips shorter than an hour and a half. An estimate made with artificial
+planets is only good for the kinds of planets you put in. What is left: either my look by eye is too strict, or such planets are rarer around these stars than the
+Kepler numbers say.
+[ADIR: say which of the two you think it is, once the blind test of the look by eye has run.]
 
 [Do not show star names before the candidates are on ExoFOP.]
 
 Source: `results/candidates_search_2026-12-15_2026-12-15.md`, `results/candidates_search_2026-12-16_older_2026-12-16.md`,
-`results/background_known_2026-12-16.md`, `results/background_ecliptic_2026-12-16.md`, `results/expected_yield_2026-12-16.md`,
+`results/candidates_search_2026-12-17_s85_88_2026-12-17.md`, `results/background_known_2026-12-16.md`, `results/background_ecliptic_2026-12-16.md`,
+`results/expected_yield_2026-12-17_all_checks_*.md`, `results/full_chain_2026-12-17.md`, `results/known_planet_yield_2026-12-17.md`,
 `results/calibration_2026-12-16.md`.
 
 ## 8. Limits, next steps, use of AI

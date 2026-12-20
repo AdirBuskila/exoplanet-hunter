@@ -1,4 +1,4 @@
-# AI-assisted (Claude), 14 Dec: writes the course notebook from the cell list below.
+# AI-assisted (Claude), 14 Dec: writes the course notebook from the cell list below. 18 Dec: section 11-12 brought up to date.
 """Builds notebooks/transit_hunter.ipynb (the public PyTorch notebook of the course submission).
 
 The notebook is generated, not hand-edited, so that its code stays in git as readable Python and a test can
@@ -307,9 +307,14 @@ been looked at.
   subtracts too much light from the star, which leaves a smooth dip of a few hours. In the older sectors 22 of the 35 dips that had passed all
   other checks were such cases. Flipped light curves cannot show this noise, because asteroids only make dips. We now test whether the empty pixels
   around the star lost the same light; this flags none of 1,191 dips of confirmed planets.
-- **Few planets to find.** From how common planets are around small stars we expect that the search finds about 4 planets with one or two transits, and 2 of
-  those it found were already known. More upside-down dips than real ones (92 against 40) pass the light-curve checks, so the
+- **Few planets to find.** From how common planets are around small stars, all our searches together should find about 16 planets with one or two transits
+  (up to 4 Earth radii). They found 7 known planets and 1 good new dip; so few happens by chance in only 2-3.5% of cases. Two tests ruled out
+  two explanations: artificial planets pass every automatic check, the pixel ones too, in 80-92% of cases (`results/full_chain_2026-12-17.md`), and on known planets
+  the estimate holds for one or two transits (8.4 expected, 7 found; `results/known_planet_yield_2026-12-17.md`). Left open: the look by eye, and the planet
+  frequencies themselves. More upside-down dips than real ones (92 against 40) pass the light-curve checks, so the
   list as a whole is not a detection: each candidate needs its own evidence.
+- **Stray light after a gap.** The best-looking dip of sectors 85-88 was scattered light right after a data gap, and no check could see it. A new caution
+  asks whether the empty pixels changed as strongly as the star during the dip, bright on one side and dark on the other; it marks 1 of 1,234 real planet transits.
 
 - **"Clear" dips that are not clear.** TransitUNet misses 51 of 501 clear test dips, and AstroNet misses 48 of the same 51. They are mostly
   bad luck: noise left only 80% of the depth (100% in the found ones), and points are missing more often. Our own cleaning removes just 8% of these dips.
@@ -321,6 +326,8 @@ been looked at.
 ## 12. Limits and future work
 - The 2-day detrending does not remove the spots of stars that rotate in about a day.
 - Planets with periods under 3 days are mostly missed: their transits are too short for this search. Other pipelines cover them.
+- Transits shorter than 1.5 hours are almost never found: 0 of 119 known ones of 1-1.5 hours, because the artificial planets of the training
+  data hardly contain such short dips. Injecting short dips would fix the training and the estimate.
 - The networks are made for small stars. Transits of bigger stars last longer, and those over about 9 hours are mostly missed. A second look with two
   points averaged into one finds half of them (17% -> 50%) without new training, but costs 3 points on small stars, so the search does not use it
   (`results/two_scales_2026-12-16.md`). A training run with longer transits is planned.

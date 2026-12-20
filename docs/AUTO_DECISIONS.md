@@ -971,3 +971,29 @@ Format: date, decision, alternatives, why (with numbers), what to review.
 - **Decision 2:** the estimate now uses the pass rates of ALL checks (script 47). New total for one or two transits: 16.0 (before 16.6). 8 real ones would still be unlikely (2 to 3.5%).
 - **Conclusion:** neither the checks nor the chance to find a dip explain the gap. Left: the look by eye (blind test, script 48) and the planet frequencies themselves.
 - **To review:** why an estimate made from artificial planets is only good for the kinds of planets that were put in.
+
+## 2026-12-18 (daily task, run 01:30): pause kept; video draft brought up to date
+- **Pause:** Adir has not said that the PC is free (no PR comment, no email reply). No search, test suite or download; Kaggle skipped (24.2 of 25 GPU hours this week).
+- **Decision:** today's branch starts from `auto/2026-12-17` (PR 43, not merged), not from master, so the two do not conflict. Alternative: from master (would miss the 17 Dec files the draft cites).
+- **Done:** part 7 of `docs/VIDEO_SCRIPT_DRAFT.md` now uses the 17 Dec numbers (16.0 planets expected, 7 known + 1 good found, 2-3.5% by chance; checks pass 80-92%; 8.4 vs 7 on known planets; stray light). It was still saying "about four planets".
+- **To review:** whether "too few planets" belongs in the video, and which explanation you believe after the blind test.
+
+## 2026-12-18 (daily task, run 13:30): pause kept; AI appendix draft brought up to date
+- **Pause:** still no word from Adir that the PC is free (no PR comment, no email reply since 17 Dec 18:50). Kaggle skipped (24.2 of 25 GPU hours this week).
+- **Done:** `docs/AI_APPENDIX_DRAFT.md` now covers 16-18 Dec: three more of Adir's choices and five more AI mistakes that were found and corrected (dates and numbers from this log).
+- **Decision:** the score-cut rule is listed under Adir's choices, with a note asking him to check it: it was set in the 13 Dec chat in which he asked the AI to pick the best options. Alternative: list it under "AI decided alone".
+- **Not merged:** PRs 43 and 44 wait for the full test suite (needs the free PC). Today's change is text only.
+- **To review:** whether each item in "What I decided" really was your decision, and whether you can explain each "mistake" in the video.
+
+## 2026-12-18 (daily task, run 17:30): pause kept; notebook sections 11-12 brought up to date
+- **Pause:** still no word from Adir that the PC is free (no PR comment, no email reply). Kaggle skipped (24.2 of 25 GPU hours this week; the budget resets Saturday 00:00 UTC).
+- **Done:** the course notebook (`scripts/19_build_notebook.py` -> `notebooks/transit_hunter.ipynb`) still said "about 4 planets expected, 2 found". Section 11 now gives the 17 Dec numbers
+  (about 16 expected over all searches, 7 known + 1 good found, 2-3.5% by chance; checks pass 80-92%; 8.4 vs 7 on known planets) and the stray-light false alarm; section 12 adds the blind spot for dips under 1.5 hours (0 of 119).
+- **Decision:** none new; text only. The notebook tests (15) pass; the full suite still waits for the free PC, so PRs 43 and 44 stay unmerged.
+- **To review:** whether the notebook should say "too few planets" this plainly (same question as for the video).
+
+## 2026-12-18 (daily task, run 21:30): pause kept; README results brought up to date
+- **Pause:** still no word from Adir that the PC is free (no PR comment, no email reply). Kaggle skipped (24.2 of 25 GPU hours this week; the budget resets Saturday 00:00 UTC).
+- **Done:** the public README still said "about 4 planets expected, 2 found". It now gives the 17 Dec numbers (about 16 expected over all searches, 7 known + 1 good found, 2-3.5% by chance; checks pass 80-92%; 8.4 vs 7 on known planets), sectors 85-98 with the stray-light false alarm, and the blind spot for dips under 1.5 hours. Numbers copied from `results/full_chain_2026-12-17.md` and `results/known_planet_yield_2026-12-17.md`.
+- **Decision:** none new; text only. PRs 43 and 44 stay unmerged until the full test suite can run.
+- **To review:** whether the public README should state "fewer planets than expected" this plainly.
