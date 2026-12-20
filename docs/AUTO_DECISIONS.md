@@ -1044,3 +1044,19 @@ Format: date, decision, alternatives, why (with numbers), what to review.
 - **Decision:** none new; text only. The notebook's own models still use the old head, so it says their Rp/Rs is not usable. Alternative: switch the notebook to `depth_in_noise`
   (would make it differ from the measured search models; left for when the PC is free and the change can be run end to end).
 - **To review:** whether the notebook should train with `depth_in_noise` in the final version.
+
+## 2026-12-20 (daily task, run 17:30): pause over; tests, merges, three of the waiting checks
+- **Pause ended:** PR 46 carries Adir's "PC free" (relayed from his chat of 20 Dec ~13:50). PAUSE block removed from CLAUDE.md (open work listed in its place).
+- **Tests and merges:** the full suite failed once (`presentation/video_DRAFT.html` was not rebuilt after the 17-19 Dec note changes); rebuilt, then 359 passed. PRs 43, 44 and 45 merged; 46 (today) at the end of the run.
+- **Resumed:** the search of sectors 79-84 (same command, "injected" continues from the saved parts; 2,100 of 6,452 at 19:00).
+- **Run 19's wide models on 272 real known transits** (script 38, `results/known_single_transits_wide_2026-12-20.md`): long transits (> 9.2 h) found 17% -> 61% (detector), 28% -> 54% (AstroNet);
+  shorter ones unchanged (79.5% -> 80.7%). **Decision:** the run 19 rule stands (normal training for the M dwarf search; it was fixed beforehand on the search's own stars, where wide costs 1.04 points).
+  The gain goes into "future work": a search of Sun-like stars should use the wide training. Script 38 overwrites its saved scores, which script 42 checks against; the final detectors' scores were restored
+  from a backup (the wide ones are kept in `data/processed/known_transits/wide_2026-12-20/`).
+- **Blind test of the look by eye** (script 48, `results/blind_look_2026-12-20.md`): judged by a NEW Claude agent that saw only the 40 pictures. Planets 9 keep / 11 unclear / 0 reject; noise 4 / 6 / 10.
+  **Reading:** the look does not throw planets away but parks half as "unclear". Alternative judge: Adir himself (best, but it needs his time; the pictures stay ready). Why an agent: the earlier looks were by Claude too, so the
+  same kind of judge is tested.
+- **Script 42** got a `--models` option and now hands the networks the noise level (run 20's repaired head needs it); tests added.
+- **Run 20 head on real transits** (script 42, `results/physics_head_noise_2026-12-20.md`): depth error 445% -> 12.0% (217 real transits), as good as the simple fit (11.6%); duration 9.8%, mid-time 6.6 min as before.
+- **Kaggle:** idle (5.7 of 25 GPU h this week). Nothing GPU-only is waiting; the CPU is free again.
+- **To review:** whether "unclear" dips should count half in the yield comparison; why a fixed rule (run 19) is kept although wide training clearly helps long transits; try the blind test yourself (`results/candidates/full_chain/blind/`, answers in a csv like `case,verdict,reason`, then `48_blind_look.py --score`).

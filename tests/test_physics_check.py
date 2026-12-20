@@ -57,3 +57,29 @@ def test_compare_gives_negative_difference_when_the_reference_is_better():
 
 def test_rel_error():
     assert rel_error([1.1, 0.5], [1.0, 1.0]) == pytest.approx([0.1, 0.5])
+
+
+# AI-assisted (Claude), 20 Dec: script 42 on other networks (run 20's repaired head needs the noise level)
+def test_script42_cache_per_model_set():
+    from conftest import load_script
+    s42 = load_script("42_physics_head_check.py", "s42")
+    assert s42.cache_for(None) == s42.CACHE
+    c = s42.cache_for("results/kaggle/2026-12-19/outputs/unet_detloc_noise_s*")
+    assert c.name == "physics_check_unet_detloc_noise_s.npz" and c != s42.CACHE
+
+
+def test_script42_hands_the_noise_to_a_depth_in_noise_head():
+    import torch
+    from conftest import load_script
+    from transit_hunter.model import build_model
+    s42 = load_script("42_physics_head_check.py", "s42")
+    torch.manual_seed(0)
+    new = build_model("unet", depth_in_noise=True).eval()
+    old = build_model("unet").eval()
+    x = np.random.default_rng(0).normal(size=(3, 2, 1024)).astype(np.float32)
+    x[:, 1] = 1.0
+    ph, win = s42.read_heads([("new", new), ("old", old)], x, np.array([1e-3, 2e-3, 4e-3]))
+    assert win.shape == (2, 3) and ph["rp"].shape == (2, 3)
+    assert np.isfinite(ph["rp"]).all()                 # without the noise, the repaired head would give NaN
+    raw = ph["rp"][0] ** 2 / np.array([1e-3, 2e-3, 4e-3])   # rp^2 / sigma: the same network output in noise units
+    assert np.all(raw > 0)

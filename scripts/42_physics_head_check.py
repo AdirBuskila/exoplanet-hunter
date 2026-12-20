@@ -13,6 +13,9 @@ of the training transits stay below). Typical error = median of |estimate / trut
 
 Usage (CPU, ~15 min the first time, then cached):
     python scripts/42_physics_head_check.py --date 2026-12-16 --md results/physics_head_<date>.md
+20 Dec: --models "<glob>" reads other networks (e.g. run 20's unet_detloc_noise_s*, whose head needs the star's noise level, which
+is now always handed to the networks; the old ones ignore it). Their cache is a file of its own, and their window scores are not
+compared with script 38's (those belong to the five final detectors).
 """
 import argparse
 import importlib.util
@@ -42,7 +45,16 @@ def _script(name):
     return mod
 
 
-def real_windows(nets):
+# AI-assisted (Claude), 20 Dec: cache per set of networks
+def cache_for(models):
+    """The default (five final detectors) keeps its old cache; any other set gets data/processed/physics_check_<folder name>.npz."""
+    if not models:
+        return CACHE
+    name = Path(models.rstrip("*/\\")).name.rstrip("_*") or "models"
+    return CACHE.with_name(f"physics_check_{name}.npz")
+
+
+def real_windows(nets, check_scores=True):
     """Windows of the real transits, rebuilt from script 38's list; stops if the networks do not give the scores saved there."""
     from transit_hunter.search import render_window
     cfg = replace(PipelineConfig(), max_nan_frac=0.25)
@@ -57,20 +69,22 @@ def real_windows(nets):
         xs.append(x), sig.append(s), frac.append((r.t0 - a) / (b - a))
     x = np.stack(xs)
     old = np.load(FOLDER / "scores.npz")["scores_TransitUNet"][:, pos]
-    _, win = read_heads(nets, x)
-    if not np.allclose(win, old, atol=1e-2):
+    _, win = read_heads(nets, x, np.array(sig))
+    if check_scores and not np.allclose(win, old, atol=1e-2):
         raise SystemExit(f"scores differ from script 38 (largest difference {np.abs(win - old).max():.3g})")
     return x, dict(dur=w["duration_days"].to_numpy(), depth=w["depth_ppm"].to_numpy() * 1e-6, t0=np.array(frac), sigma=np.array(sig),
                    snr=w["snr"].to_numpy(), tic=w["tic"].to_numpy(), teff=w["teff"].to_numpy(), single=(w["group"] == "single").to_numpy())
 
 
-def read_heads(nets, x):
-    """Physics head outputs [networks, windows] and window logits."""
+def read_heads(nets, x, sigma):
+    """Physics head outputs [networks, windows] and window logits. sigma [windows]: noise of one point (relative flux); only
+    networks with depth_in_noise use it (20 Dec, AI-assisted (Claude))."""
     import torch
     out, win = {k: [] for k in ("rp", "b", "dur", "t0")}, []
+    xs, ss = torch.from_numpy(x).split(256), torch.as_tensor(np.asarray(sigma), dtype=torch.float32).split(256)
     with torch.no_grad():
         for _, m in nets:
-            parts = [m(c) for c in torch.from_numpy(x).split(256)]
+            parts = [m(c, s) for c, s in zip(xs, ss)]
             for k in out:
                 out[k].append(torch.cat([p["phys"][k] for p in parts]).float().numpy())
             win.append(torch.cat([p["window"] for p in parts]).float().numpy())
@@ -81,7 +95,7 @@ def estimates(nets, x, sigma, cadence: float, log=print) -> dict:
     """duration (days), depth (relative flux) and mid-time (fraction of the window) by every method, [networks or 1, transits]."""
     from concurrent.futures import ThreadPoolExecutor
     span = (x.shape[-1] - 1) * cadence
-    ph, _ = read_heads(nets, x)
+    ph, _ = read_heads(nets, x, sigma)
     out = {"head_dur": ph["dur"], "head_t0": ph["t0"],
            "head_depth": np.stack([head_depth({k: v[i] for k, v in ph.items()}, cadence) for i in range(len(nets))])}
     durations = default_durations(cadence)
@@ -97,12 +111,12 @@ def estimates(nets, x, sigma, cadence: float, log=print) -> dict:
     return out
 
 
-def compute() -> dict:
+def compute(models=None) -> dict:
     s38, s41 = _script("38_known_single_transits.py"), _script("41_context_use.py")
     cfg = PipelineConfig()
-    nets = s38.load_models(s41.GROUPS["unet_inv"][1])
+    nets = s38.load_models(models or s41.GROUPS["unet_inv"][1])
     d = {}
-    x, truth = real_windows(nets)
+    x, truth = real_windows(nets, check_scores=not models)
     print(len(x), "real transits, scores as in script 38", flush=True)
     d.update({f"real_{k}": v for k, v in {**truth, **estimates(nets, x, truth["sigma"], cfg.cadence_days)}.items()})
     x, y, snr, _, par, sigma, tic, _, _ = s41.test_windows()
@@ -167,10 +181,12 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", required=True, help="date of the ExoFOP table that script 38 used")
     ap.add_argument("--md")
+    ap.add_argument("--models", help="glob of run folders; default: the five final detectors (unet_detloc_inv)")
     a = ap.parse_args(argv)
-    if not CACHE.exists():
-        np.savez_compressed(CACHE, **compute())
-    text = report(dict(np.load(CACHE)), a.date)
+    cache = cache_for(a.models)
+    if not cache.exists():
+        np.savez_compressed(cache, **compute(a.models))
+    text = report(dict(np.load(cache)), a.date)
     print(text)
     if a.md:
         Path(a.md).write_text(text, encoding="utf-8")
