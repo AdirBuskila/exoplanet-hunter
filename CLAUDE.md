@@ -56,6 +56,8 @@ confirmation needs follow-up by other teams.
 - 21 Dec 13:30 run: STAR-NOISE TEST (`variability.py`, script 52, `results/star_noise_2026-12-21.md`): a noise model of each star does NOT separate planets from noise that passed the checks (AUC 0.55 at equal
   strength, 257 + 257 dips). No verdict changed; don't try more light-curve-only tests on the unclear dips, they need new data or pixels. Expected yield with 79-84: 19.1 planets with 1-2 transits, found 7 known + 1 good
   (chance 0.4-0.9%). README, notebook text, video draft, PLAN updated. Full tests fastest as 5 parallel pytest processes over the test files (~1 min).
+- 21 Dec 17:30 run: FINAL FIGURES: `53_report_figures.py` draws five pictures (`docs/img/results/`) from `results/figures_data.json`; `--collect` rebuilds that file from the raw runs (only on Adir's PC). After a new search or
+  yield table: add it to `YIELDS` there, run `--collect`, then `presentation/make_video_deck.py` (its planet slide reads the same file) and `19_build_notebook.py`. Run 22 = the notebook with these pictures.
 - 19 Dec 00:01 UTC: run 19 (wide transits) pushed to Kaggle as soon as the GPU week reset; collected 03:00 UTC. By its fixed rule the NORMAL training stays (detector -1.04 points on M dwarfs, AstroNet -2.0;
   `results/wide_transits_2026-12-19.md`). Still to run when the PC is free: script 38 with `unet_detloc_wide_s*` / `astronet_norm_wide_s*` (results/kaggle/2026-12-19/outputs) on the real transits, as information.
 - 19 Dec 05:41: run 20 (repaired physics head, 10 models, ~3 GPU h) collected 06:22 UTC (2.76 GPU h). PASSES its rule: recall 0.897 = 0.897, Rp/Rs error 28.2% -> 6.4%
@@ -118,7 +120,7 @@ confirmation needs follow-up by other teams.
   `baseline.py` (box search, BLS wrapper, metrics), `kaggle_ops.py` (GPU budget, run status).
 - `scripts/01`-`07` (catalog, downloads, baseline, target list, bulk download, dip screen, rotation
   check), `08_evaluate_ensemble.py`, `kaggle_sync_data.py`, `kaggle_run.py`; `kaggle/job/` (GPU notebook).
-  Later scripts (09-52) say in their first lines what they do and how to run them; each is tested (`pytest -q`).
+  Later scripts (09-53) say in their first lines what they do and how to run them; each is tested (`pytest -q`).
 - Model code (29 Nov): `torch_transit.py`, `augment.py`, `model.py`, `losses.py`, `metrics.py`, `train.py`
   (`python -m transit_hunter.train --smoke` for a tiny CPU run). Kaggle `job: train` runs the list in
   `kaggle/job/job.yaml` (`runs:`), outputs in `results/kaggle/<date>/outputs/<run name>/`.

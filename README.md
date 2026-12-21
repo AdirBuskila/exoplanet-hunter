@@ -11,7 +11,7 @@ Standard planet searches need repeating dips, so long-period planets are often m
 > marked `# AI-assisted (Claude)`. Claude also ran most experiments on its own. What was done when: [`docs/AI_USAGE.md`](docs/AI_USAGE.md);
 > every decision with its reason: [`docs/AUTO_DECISIONS.md`](docs/AUTO_DECISIONS.md).
 
-## Results so far (16 Dec 2026)
+## Results so far (21 Dec 2026)
 Main number: how many clear transits (signal-to-noise ratio of at least 7) are found when 1% of the empty windows give a false alarm.
 
 | Method | Artificial transits, unseen M dwarfs | Real single transits up to 9.2 h (217) | Longer real ones (55) |
@@ -19,6 +19,8 @@ Main number: how many clear transits (signal-to-noise ratio of at least 7) are f
 | **TransitUNet** (ours) | **89.7%** | 79.5% | 17% |
 | AstroNet-style CNN (strongest of 3 versions) | 86.2% | 83.3% | 28% |
 | Box search (classical) | 11% at signal-to-noise 10-15 | 36.4% | 45% |
+
+![Share of artificial transits found, by strength of the dip: TransitUNet leads for faint dips](docs/img/results/recovery_by_snr.png)
 
 - The lead over AstroNet is 3.6 points (95% range 1.4 to 5.7) on artificial transits (2.2 points, 0.2 to 4.6, when 5 trainings of each vote together). On real transits found by other teams, mostly around Sun-like stars, there is
   **no measurable lead**. Details: [`model_results`](results/model_results_2026-11-29.md), [`known_single_transits`](results/known_single_transits_2026-12-16.md).
@@ -37,6 +39,15 @@ Main number: how many clear transits (signal-to-noise ratio of at least 7) are f
   ([`wide_transits`](results/wide_transits_2026-12-19.md)).
 - Try it: [`notebooks/transit_hunter.ipynb`](notebooks/transit_hunter.ipynb) downloads a small sample, trains both networks and runs a small search
   (16 minutes on a Kaggle T4 GPU).
+
+| | |
+|---|---|
+| ![Every training as one dot](docs/img/results/every_training.png) | ![False alarms on upside-down light curves before and after training with them](docs/img/results/upside_down.png) |
+| **Which part helps.** Without the transformer about 2 points are lost; the physics head hurts if it is trained jointly. | **Upside-down test.** No planet can make a bump, so every alarm there is false. |
+| ![Depth of real transits by the physics head, before and after the repair](docs/img/results/planet_size.png) | ![Expected and found planets](docs/img/results/expected_vs_found.png) |
+| **The repaired physics head.** Once it is told the noise, its depths of real transits are right. | **Fewer planets than expected**, see above. |
+
+The figures come from `scripts/53_report_figures.py` and `results/figures_data.json`.
 
 ## The idea in five slides
 From the proposal deck in [`presentation/`](presentation/): reveal.js with WebGL graphics. Run `presentation/present.cmd` to show it, or open [`presentation/deck.pdf`](presentation/deck.pdf).
