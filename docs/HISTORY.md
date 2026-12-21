@@ -356,4 +356,4 @@ at the end of this file. Decisions with their reasons: `docs/AUTO_DECISIONS.md`.
 - 21 Dec 13:30 (daily task): star-noise test of the unclear dips (`variability.py`, script 52, `results/star_noise_2026-12-21.md`): AUC 0.55, no verdict changed. Expected yield with sectors 79-84: 19.1 planets, 8 found
   (chance 0.4-0.9%). README, notebook text, video draft and PLAN updated. No GPU job.
 - 21 Dec 17:30 (daily task): final figures (`scripts/53_report_figures.py`, data `results/figures_data.json`, pictures `docs/img/results/`), in README and notebook; stale planet slide (~4 -> 19 expected) and physics-head slide
-  (15% -> 12%) of the video draft corrected. Run 22 = the notebook with the pictures.
+  (15% -> 12%) of the video draft corrected. Run 22 (notebook with the pictures): 17 of 17 cells ran, 9 minutes; AstroNet 57% (66% in run 21) at that small scale: luck.
