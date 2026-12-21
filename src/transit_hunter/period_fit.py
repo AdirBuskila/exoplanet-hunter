@@ -40,10 +40,10 @@ def shifted(segments, rng):
 
 
 def box_at(t, f, e, centre: float, dur: float) -> tuple[float, float, int]:
-    """(depth, error, points) in a box, measured against the light 1-3 durations to its sides (at least 6 points in and 6 beside)."""
+    """(depth, error, points) in a box, measured against the light 1-3 durations to its sides (at least 3 points in and 6 beside)."""
     d = np.abs(t - centre)
     a, b = d < dur / 2, (d > dur) & (d < 3 * dur)
-    if a.sum() < 6 or b.sum() < 6:
+    if a.sum() < 3 or b.sum() < 6:
         return np.nan, np.nan, int(a.sum())
     return float(f[b].mean() - f[a].mean()), float(np.sqrt((e[a] ** 2).sum() / a.sum() ** 2 + (e[b] ** 2).sum() / b.sum() ** 2)), int(a.sum())
 
@@ -95,8 +95,42 @@ def report(t, f, e, fit: dict) -> dict:
         if np.isfinite(d):
             second.append((d / err, ph, d, err))
     z = np.array([s[0] for s in second])
-    top = max(second)
+    top = max(second, default=(np.nan,) * 4)
     chi2 = sum(((r["depth"] - mean_depth(rows)[0]) / r["error"]) ** 2 for r in rows)
     return dict(transits=rows, depth=mean_depth(rows), odd=odd, even=even, odd_even_sigma=abs(odd[0] - even[0]) / np.hypot(odd[1], even[1]),
                 chi2=float(chi2), half=mean_depth(each_transit(t, f, e, P, t0, T, 0.5)),
-                other=dict(phase=top[1], depth=top[2], error=top[3], sigma=top[0]), phase_scatter=float(np.std(z)))
+                other=dict(phase=top[1], depth=top[2], error=top[3], sigma=top[0]), phase_scatter=float(np.std(z)) if len(z) else float("nan"))
+
+
+def size_grid(t, f, e, fit: dict, rho: float, rho_err: float = 0.2, cadence_d: float = 10 / 1440, inflate: float = 1.0,
+              ks=np.exp(np.linspace(np.log(0.05), np.log(1.0), 45)), n_b: int = 41, n_rho: int = 7) -> dict:
+    """Size of the object when the period is KNOWN: the star's density (in solar units, log error rho_err) then fixes how long a central
+    transit lasts, so the length of the dip says how far from the middle it crosses (b), and b decides how deep a given size looks.
+    Weights over a grid of k = Rp/Rs, b (0 to 1 + k, even) and density, circular orbit, even in log k. Use data of one exposure length only.
+    inflate: factor on the errors (red noise). Returns k, b, weight (flat arrays) and chi2 of the best model with its number of points."""
+    import batman
+    P, T = fit["period"], fit["duration"]
+    x = (t - fit["t0"] + P / 2) % P - P / 2
+    w = cadence_d / 2                                          # fold into 5-minute bins
+    use = np.abs(x) < 4 * T
+    i = np.floor(x[use] / w).astype(int); i -= i.min()
+    iv = np.bincount(i, e[use] ** -2)
+    ok = iv > 0
+    y, c = np.bincount(i, f[use] * e[use] ** -2)[ok] / iv[ok], np.bincount(i, x[use] * e[use] ** -2)[ok] / iv[ok]
+    iv = iv[ok] / inflate ** 2
+    p = batman.TransitParams()
+    p.t0, p.per, p.rp, p.a, p.inc, p.ecc, p.w, p.limb_dark, p.u = 0.0, P, 0.1, 20.0, 90.0, 0.0, 90.0, "quadratic", [0.3, 0.3]
+    m = batman.TransitModel(p, c, supersample_factor=7, exp_time=cadence_d)
+    out = []
+    for z in np.linspace(-2, 2, n_rho):
+        p.a = 4.2083 * (rho * np.exp(z * rho_err)) ** (1 / 3) * P ** (2 / 3)     # Kepler's third law: a / R*
+        for k in ks:
+            for b in np.linspace(0, 1 + k, n_b):
+                p.rp, p.inc = float(k), float(np.degrees(np.arccos(b / p.a)))
+                r = y - (m.light_curve(p) - 1)
+                r = r - (iv * r).sum() / iv.sum()                # free zero level
+                out.append((k, b, z, (iv * r * r).sum(), -0.5 * z * z + np.log(1 + k)))
+    k, b, z, chi2, prior = np.array(out).T
+    lw = -0.5 * (chi2 - chi2.min()) + prior
+    wt = np.exp(lw - lw.max())
+    return dict(k=k, b=b, weight=wt / wt.sum(), chi2=float(chi2.min()), n=len(y), best=(float(k[chi2.argmin()]), float(b[chi2.argmin()])))

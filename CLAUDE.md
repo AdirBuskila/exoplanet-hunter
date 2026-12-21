@@ -50,7 +50,9 @@ confirmation needs follow-up by other teams.
   by eye 1 keep (a dip that repeats every ~10.7 d over 2 years: periodic, outside the single-transit niche), 2 unclear (stars with a listed object), 3 rejected; private
   `results/candidates/search_2026-12-20_s79_84/` (by_eye_2026-12-20.csv). Expected yield at 0.97 only 3.1 planets with 1-2 transits (6.5 at 0.9): noisier sectors, cut costs more.
   Script 27 on runs 19-20: depth_in_noise -0.1 point (95% -1.3 to +1.3) over stars; wide -1.0 (-2.6 to +0.5). Decisions stand.
-- Still to run: the notebook on the repaired size head (`depth_in_noise`); the periodic keep of 79-84 needs a proper period fit (BLS over all sectors) before anyone believes it.
+- 21 Dec 09:30 run: PERIOD FIT (`period_fit.py`, `50_period_fit.py --star R M`; tested on 24 confirmed planets, script 51, `results/period_fit_check_2026-12-21.md`: size within 10% for 22). The periodic keep of 79-84 is
+  a real 10.7 d signal but grazing and at least ~15 Earth radii: downgraded to "probably a small star or brown dwarf" (private note in `results/candidates/period_fit/`). So 79-84 has 0 keeps.
+  The course notebook now trains with `depth_in_noise` (sections 5-7; `plot_steps` did not hand over the noise level: fixed); run 21 = that notebook on a Kaggle GPU: every cell ran (6 min); at that scale the size error is no better than the old head's (25% vs 19%, 44 dips), and the notebook says so.
 - 19 Dec 00:01 UTC: run 19 (wide transits) pushed to Kaggle as soon as the GPU week reset; collected 03:00 UTC. By its fixed rule the NORMAL training stays (detector -1.04 points on M dwarfs, AstroNet -2.0;
   `results/wide_transits_2026-12-19.md`). Still to run when the PC is free: script 38 with `unet_detloc_wide_s*` / `astronet_norm_wide_s*` (results/kaggle/2026-12-19/outputs) on the real transits, as information.
 - 19 Dec 05:41: run 20 (repaired physics head, 10 models, ~3 GPU h) collected 06:22 UTC (2.76 GPU h). PASSES its rule: recall 0.897 = 0.897, Rp/Rs error 28.2% -> 6.4%
@@ -73,7 +75,7 @@ confirmation needs follow-up by other teams.
 - Fold table `data/catalogs/crossfit_folds.csv` (sha256 9df074d19c1ab4cc824a5a5eb85aa51e28039f015603d3703a24087b85011e9b): NEVER rewrite it, nor `data/catalogs/exofop_toi.csv` (the trained models' masks depend on both).
 - Sectors 99-108 (main list, search 2): cut 0.96, private `results/candidates/search_2026-12-15/`: 1 star "keep", 4 unclear. Sectors 89-98 ("older"): cut 0.97, 0 keep, 1 unclear. Sector 109: nothing.
   Sectors 85-88 (17 Dec): cut 0.93, 0 keep, 2 unclear, private `results/candidates/search_2026-12-17_s85_88/`.
-  Sectors 79-84 (20 Dec): cut 0.97, 1 keep (periodic ~10.7 d, not single), 2 unclear, private `results/candidates/search_2026-12-20_s79_84/`.
+  Sectors 79-84 (20 Dec): cut 0.97, 0 keep (the periodic one was downgraded 21 Dec: grazing, too large), 2 unclear, private `results/candidates/search_2026-12-20_s79_84/`.
   Expected yield together 16.0 planets with 1-2 transits (all checks included, `results/expected_yield_2026-12-17_all_checks_*.md`); 7 known ones found + 1 keep. Probably too few (p 2-3.5%). Not the reason: the automatic checks (script 47,
   injected planets up to 4 R_earth pass ALL of them in 80-92%, `results/full_chain_2026-12-17.md`), nor the chance to find a dip (script 49: 8.4 known planets with 1-2 transits expected, 7 found, `results/known_planet_yield_2026-12-17.md`).
   The yield table knows nothing about dips < 1.5 h (no injections there): use `33_expected_yield.py --pass-curve results/candidates/full_chain/pass_curve.csv --min-hours 1.5`. Open: the blind test of the look by eye (script 48). Don't lower the cut.
@@ -92,8 +94,7 @@ confirmation needs follow-up by other teams.
 
 ### Kaggle
 - Each job is written into `kaggle/job/job.yaml` with a comment block; the watcher only pushes when it or the data changed. Compare runs with `26_compare_runs.py` + `27_star_bootstrap.py`.
-- RUN 19 is in job.yaml (longer training transits; the weekly budget lets it out Sat 19 Dec; the rule is in its comment). RUN 20 (repaired physics head) is prepared there as a comment: write it in when run 19 is running or
-  collected. The dataset was synced 17 Dec.
+- Runs 19-21 are collected; nothing is queued (21 Dec). Comments in job.yaml count as a change: add a finished run's result there only when writing the next job, or it is pushed again. The dataset was synced 17 Dec.
 
 ### Deliverables
 - `docs/MODEL_EXPLAINED.md` (17 Dec): the network step by step for Adir, with picture and questions (`look_inside.py`, script 46; a test keeps its numbers equal to the code). The notebook has the same picture for its own network.
@@ -114,7 +115,7 @@ confirmation needs follow-up by other teams.
   `baseline.py` (box search, BLS wrapper, metrics), `kaggle_ops.py` (GPU budget, run status).
 - `scripts/01`-`07` (catalog, downloads, baseline, target list, bulk download, dip screen, rotation
   check), `08_evaluate_ensemble.py`, `kaggle_sync_data.py`, `kaggle_run.py`; `kaggle/job/` (GPU notebook).
-  Later scripts (09-49) say in their first lines what they do and how to run them; each is tested (`pytest -q`).
+  Later scripts (09-51) say in their first lines what they do and how to run them; each is tested (`pytest -q`).
 - Model code (29 Nov): `torch_transit.py`, `augment.py`, `model.py`, `losses.py`, `metrics.py`, `train.py`
   (`python -m transit_hunter.train --smoke` for a tiny CPU run). Kaggle `job: train` runs the list in
   `kaggle/job/job.yaml` (`runs:`), outputs in `results/kaggle/<date>/outputs/<run name>/`.

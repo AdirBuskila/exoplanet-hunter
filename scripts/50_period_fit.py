@@ -16,6 +16,8 @@ from transit_hunter import period_fit as pf
 from transit_hunter.config import PipelineConfig
 from transit_hunter.dataset import load_binned
 from transit_hunter.download import star_light_curves
+from transit_hunter.inject import star_density
+from transit_hunter.single_period import quantiles, radius_earth
 
 
 def segments_of(tic: int) -> dict:
@@ -70,6 +72,8 @@ def main(argv=None):
     ap.add_argument("--p-min", type=float, default=1.0)
     ap.add_argument("--p-max", type=float, default=30.0)
     ap.add_argument("--nulls", type=int, default=14)
+    ap.add_argument("--star", type=float, nargs=2, action="append", metavar=("RADIUS", "MASS"), default=[],
+                    help="star in solar units: also fit the object's size (repeat it when catalogues disagree)")
     ap.add_argument("--workers", type=int, default=14)
     a = ap.parse_args(argv)
     lcs = segments_of(a.tic)
@@ -86,6 +90,17 @@ def main(argv=None):
     fit = pf.refine(t, f, e, best["period"], best["t0"], best["duration"])
     rep = pf.report(t, f, e, fit)
     out = dict(tic=a.tic, sectors=[f"{s} {src}" for s, src in lcs], bls=best, flipped_snr=res[1][1]["snr"], shifted_snr=sorted(null), fit=fit, **rep)
+    # Size: only sectors with images of 10 minutes or shorter (from sector 27 on; 30-minute images smear a short dip).
+    ts, fs, es = pf.join([v for (s, _), v in lcs.items() if s >= 27])
+    out["size"] = []
+    for radius, mass in a.star:
+        g = pf.size_grid(ts, fs, es, fit, star_density(mass, radius))
+        g = pf.size_grid(ts, fs, es, fit, star_density(mass, radius), inflate=max(1.0, np.sqrt(g["chi2"] / g["n"])))
+        q = quantiles(g["k"], g["weight"], [0.025, 0.16, 0.5, 0.84, 0.975])
+        out["size"].append(dict(star_radius=radius, star_mass=mass, chi2=g["chi2"], bins=g["n"], best_k_b=g["best"], k=list(q),
+                                radius_earth=list(radius_earth(q, radius)), b=list(quantiles(g["b"], g["weight"], [0.025, 0.5, 0.975])),
+                                p_larger_than_22_earth=float(g["weight"][radius_earth(g["k"], radius) > 22].sum()),
+                                p_grazing=float(g["weight"][g["b"] > 1 - g["k"]].sum())))
     a.out_dir.mkdir(parents=True, exist_ok=True)
     (a.out_dir / f"TIC{a.tic}_period.json").write_text(json.dumps(out, indent=1))
     picture(a.out_dir / f"TIC{a.tic}_period.png", a.tic, t, f, e, fit, rep, len(rep["transits"]))

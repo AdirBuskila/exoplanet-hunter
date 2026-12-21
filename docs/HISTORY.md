@@ -350,3 +350,6 @@ at the end of this file. Decisions with their reasons: `docs/AUTO_DECISIONS.md`.
   recall 0.897 (same), Rp/Rs error 28.2% -> 6.4% (all 10 models, p = 1e-8), b 0.165 -> 0.178, duration and t0 unchanged; redraw loss not useful by its rule (t0 only 0.4 min better)
   (`results/physics_head_run20_2026-12-19.md`). `depth_in_noise` recommended; searches not repeated. Runs 19-20 written into README, MODEL_EXPLAINED, the drafts and the notebook. Week: 5.7 of 25 GPU h.
   Still to run when the PC is free: full tests and merge of PRs 43-45, script 38 on run 19, scripts 27 + 42 on run 20, search of sectors 79-84, `48_blind_look.py --make`.
+- 21 Dec (daily task): PERIOD AND SIZE FIT over all sectors (`period_fit.py`, scripts 50-51, `results/period_fit_check_2026-12-21.md`: size within 10% for 22 of 24 confirmed planets). The periodic keep of 79-84: real 10.7 d
+  signal, but grazing and at least ~15 Earth radii: downgraded, probably a small star or brown dwarf. Course notebook on `depth_in_noise`; run 21 (0.19 GPU h): all cells run in 6 minutes; size error 25% at that scale
+  (old head 19%, 44 dips): the repair shows only with the full training. Week: 5.9 of 25 GPU h.
