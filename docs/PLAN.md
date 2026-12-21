@@ -1,16 +1,16 @@
 # Plan
 
-Proposal due 7 Jan 2027. Final submission 14 Feb 2027. Updated by Claude on 19 Dec 2026.
+Proposal due 7 Jan 2027. Final submission 14 Feb 2027. Updated by Claude on 21 Dec 2026.
 
 | Dates | Work | Status |
 |---|---|---|
 | 22 Nov - 12 Dec | Star sample (M dwarfs, sectors 99-108), download, cleaning, artificial transits, box search | done |
 | 29 Nov - 16 Dec | TransitUNet and AstroNet, trained and compared with several seeds; parts removed one by one | done |
 | 5 - 15 Dec | Search of sectors 99-108 with 15 networks; checks of the dips found | done: 1 star looks good, 4 unclear |
-| 16 - 20 Dec | Older sectors 79-98 and new sector 109 | 85-98 and 109 done; 79-84 two thirds done, paused (PC in use) |
+| 16 - 20 Dec | Older sectors 79-98 and new sector 109 | done: no good new candidate, 5 unclear |
 | 19 Dec | GPU: run 19 (longer transits), run 20 (repaired physics head) | done: normal training stays; size error 28% -> 6.4% |
 | until 7 Jan | Proposal | written; Adir hands it in |
-| until mid-January | Final notebook and numbers fixed | notebook runs on a Kaggle GPU; has runs 19-20; its networks still use the old size head |
+| until mid-January | Final notebook and numbers fixed | notebook runs on a Kaggle GPU; has runs 19-20 and the repaired size head (run 21) |
 | January - 14 Feb | Video, report texts, AI appendix: Adir's own words | drafts exist (`docs/VIDEO_SCRIPT_DRAFT.md`, `docs/AI_APPENDIX_DRAFT.md`) |
 | February and later | Candidates to ExoFOP (Adir), optional Research Note | open |
 

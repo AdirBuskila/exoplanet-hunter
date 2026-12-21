@@ -1085,3 +1085,12 @@ Format: date, decision, alternatives, why (with numbers), what to review.
 - **Run 21 (added after it finished, 0.19 GPU h):** every cell of the public notebook ran in 6 minutes. At this small scale the repaired head's size error is 25%, the old head's was 19% in the same notebook (44 dips, one
   training each, so no real difference): the repair only shows with the full training (6.4% against 28.2%, 5 trainings). **Decision 3: keep the new head in the notebook** (it is the recommended setting and can use the full
   data) and say this openly there. Findable recall 0.614 (0.636 before), AstroNet 0.659: 2 dips of 44 apart, as noisy as the notebook's text warns.
+
+## 2026-12-21 (daily task, run 13:30): a noise model of the star does not settle the unclear dips
+- **Built and tested** (`variability.py`, `scripts/52_star_noise_check.py`, `results/star_noise_2026-12-21.md`): is a dip deeper than the star's own flickering explains? 257 noise dips against 257 artificial planets of equal
+  strength: AUC 0.55 (0.50-0.60), close to a coin toss.
+- **Decision 1: no verdict changes because of this test**, although one open dip came out as "noise-like" and none as "supported". Each answer shifts the odds by less than a factor of 2. Alternative: follow the rule's
+  labels; not taken, because the calibration shows that they mean almost nothing.
+- **Decision 2: stop light-curve-only tests on the unclear dips.** New information is needed (other sectors, pixels, other telescopes).
+- **Decision 3: the expected number of planets now includes sectors 79-84:** 19.1 instead of 16.0, against 8 found (chance 0.4-0.9%). README, notebook text and the video draft say so, together with the blind test.
+- **To review:** why both groups must have the same strength before comparing them (otherwise the test only rediscovers "stronger is better"); why a failed test is reported.

@@ -353,3 +353,5 @@ at the end of this file. Decisions with their reasons: `docs/AUTO_DECISIONS.md`.
 - 21 Dec (daily task): PERIOD AND SIZE FIT over all sectors (`period_fit.py`, scripts 50-51, `results/period_fit_check_2026-12-21.md`: size within 10% for 22 of 24 confirmed planets). The periodic keep of 79-84: real 10.7 d
   signal, but grazing and at least ~15 Earth radii: downgraded, probably a small star or brown dwarf. Course notebook on `depth_in_noise`; run 21 (0.19 GPU h): all cells run in 6 minutes; size error 25% at that scale
   (old head 19%, 44 dips): the repair shows only with the full training. Week: 5.9 of 25 GPU h.
+- 21 Dec 13:30 (daily task): star-noise test of the unclear dips (`variability.py`, script 52, `results/star_noise_2026-12-21.md`): AUC 0.55, no verdict changed. Expected yield with sectors 79-84: 19.1 planets, 8 found
+  (chance 0.4-0.9%). README, notebook text, video draft and PLAN updated. No GPU job.
