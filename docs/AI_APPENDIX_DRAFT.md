@@ -1,4 +1,4 @@
-DRAFT by Claude (AI), 15 Dec 2026, updated 18 Dec 2026, for Adir to check, correct and rewrite. Not Adir's own words. Nothing here is final.
+DRAFT by Claude (AI), 15 Dec 2026, updated 21 Dec 2026, for Adir to check, correct and rewrite. Not Adir's own words. Nothing here is final.
 
 # Appendix: use of AI in this project
 
@@ -50,6 +50,8 @@ reject. All are in `docs/AUTO_DECISIONS.md` with the evidence and a "to review" 
 - All results came from artificial transits. On 272 real known transits there was no measurable lead over AstroNet; the report now says both. (16 Dec)
 - The estimate of how many planets we should find counted short dips (under 1.5 hours) as findable; on known planets the search found 0 of 119. (17 Dec)
 - One "good" dip was stray light behind a data gap; a new caution marks such dips. (17 Dec)
+- A dip that repeats every 10.7 days was first judged "good" by eye. A fit over all sectors showed that it only grazes its star and is probably a small star or a brown dwarf, not a planet. (21 Dec)
+- Two slides of the video draft still showed old numbers after the results had changed; the planet slide now reads them from the results file. (21 Dec)
 
 ## What I learned from working this way
 **[Adir: your own words.]**

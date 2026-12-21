@@ -57,7 +57,7 @@ confirmation needs follow-up by other teams.
   strength, 257 + 257 dips). No verdict changed; don't try more light-curve-only tests on the unclear dips, they need new data or pixels. Expected yield with 79-84: 19.1 planets with 1-2 transits, found 7 known + 1 good
   (chance 0.4-0.9%). README, notebook text, video draft, PLAN updated. Full tests fastest as 5 parallel pytest processes over the test files (~1 min).
 - 21 Dec 17:30 run: FINAL FIGURES: `53_report_figures.py` draws five pictures (`docs/img/results/`) from `results/figures_data.json`; `--collect` rebuilds that file from the raw runs (only on Adir's PC). After a new search or
-  yield table: add it to `YIELDS` there, run `--collect`, then `presentation/make_video_deck.py` (its planet slide reads the same file) and `19_build_notebook.py`. Run 22 = the notebook with these pictures.
+  yield table: add it to `YIELDS` there, run `--collect`, then `presentation/make_video_deck.py` (its planet slide reads the same file) and `19_build_notebook.py`. Run 22 = the notebook with these pictures: every cell ran (21 Dec, 0.2 GPU h).
 - 19 Dec 00:01 UTC: run 19 (wide transits) pushed to Kaggle as soon as the GPU week reset; collected 03:00 UTC. By its fixed rule the NORMAL training stays (detector -1.04 points on M dwarfs, AstroNet -2.0;
   `results/wide_transits_2026-12-19.md`). Still to run when the PC is free: script 38 with `unet_detloc_wide_s*` / `astronet_norm_wide_s*` (results/kaggle/2026-12-19/outputs) on the real transits, as information.
 - 19 Dec 05:41: run 20 (repaired physics head, 10 models, ~3 GPU h) collected 06:22 UTC (2.76 GPU h). PASSES its rule: recall 0.897 = 0.897, Rp/Rs error 28.2% -> 6.4%
@@ -99,7 +99,7 @@ confirmation needs follow-up by other teams.
 
 ### Kaggle
 - Each job is written into `kaggle/job/job.yaml` with a comment block; the watcher only pushes when it or the data changed. Compare runs with `26_compare_runs.py` + `27_star_bootstrap.py`.
-- Runs 19-21 are collected; nothing is queued (21 Dec). Comments in job.yaml count as a change: add a finished run's result there only when writing the next job, or it is pushed again. The dataset was synced 17 Dec.
+- Runs 19-22 are collected; nothing is queued (21 Dec). Comments in job.yaml count as a change: add a finished run's result there only when writing the next job, or it is pushed again. The dataset was synced 17 Dec.
 
 ### Deliverables
 - `docs/MODEL_EXPLAINED.md` (17 Dec): the network step by step for Adir, with picture and questions (`look_inside.py`, script 46; a test keeps its numbers equal to the code). The notebook has the same picture for its own network.
