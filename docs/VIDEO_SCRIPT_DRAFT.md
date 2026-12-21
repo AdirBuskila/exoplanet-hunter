@@ -110,7 +110,7 @@ other checks. They lie close to the plane of the planets' orbits, where asteroid
 A score of 0.96 does not mean 96 percent planet: the network learned in a world where every second window has a transit, and in the sky it is about
 one in 170. And upside-down noise passes the light-curve checks more often than real dips do, so the list as a whole proves nothing. They are candidates, not discoveries. Another telescope has to confirm them.
 
-I also searched older sectors, 79 to 98: about 28,200 more light curves. By eye, no good new candidate there, five unclear. The best-looking dip there was
+I also searched older sectors, 79 to 98: about 28,200 more light curves. By eye, no good new candidate there, four unclear. The best-looking dip there was
 not a planet at all: right after a gap in the data, stray light made the whole image darker, also where there is no star. Now a check looks for that.
 
 Is that a lot or a little? From how common planets are around small stars, all searches together should find about 19 planets with one or two transits.
