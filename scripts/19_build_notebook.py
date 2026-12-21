@@ -53,6 +53,7 @@ subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-e", str(ROOT), "
 sys.path.insert(0, str(ROOT / "src"))
 print("project folder:", ROOT)"""),
     (CODE, """import numpy as np, pandas as pd, torch, matplotlib.pyplot as plt
+from IPython.display import Image, display
 from transit_hunter import demo
 from transit_hunter.config import PipelineConfig
 from transit_hunter.dataset import InjectionDataset, split_by_star, load_binned
@@ -203,7 +204,9 @@ includes zero means: not proven.
   TransitUNet finds 10 points fewer dips with random order than in the control (4 to 19); for the equally big network without transformer the
   two are the same (-0.3 points, range -8 to +9). So only the network with the transformer uses the order of the far light curve (`results/context_use_2026-12-17.md`).
 - The **redraw-the-dip loss** and the **synthetic flares and spots** show no measurable benefit for detection."""),
-    (CODE, """display(demo.ABLATIONS)"""),
+    (CODE, """display(demo.ABLATIONS)
+# full scale, drawn by scripts/53_report_figures.py from results/figures_data.json
+display(Image(filename=str(ROOT / "docs/img/results/every_training.png"), width=1000))"""),
     (MD, """### A fair comparison with the baseline
 The networks that search the real data were also trained on noise turned upside down (next section explains why). To compare
 fairly, the baseline got the same training data. We also tried to make the baseline as strong as we could: He starting weights, and
@@ -334,7 +337,11 @@ been looked at.
   one window is worth about 13%, and less for small planets (`results/calibration_2026-12-16.md`). That is why the score limit comes from upside-down light curves
   and every dip is checked afterwards.
 
-## 12. Limits and future work
+Three of these stories as pictures (full scale): the alarms on upside-down light curves, the physics head before and after it was told the noise,
+and the number of planets expected and found."""),
+    (CODE, """for name in ("upside_down", "planet_size", "expected_vs_found"):
+    display(Image(filename=str(ROOT / f"docs/img/results/{name}.png"), width=900))"""),
+    (MD, """## 12. Limits and future work
 - The 2-day detrending does not remove the spots of stars that rotate in about a day.
 - Planets with periods under 3 days are mostly missed: their transits are too short for this search. Other pipelines cover them.
 - Transits shorter than 1.5 hours are almost never found: 0 of 119 known ones of 1-1.5 hours, because the artificial planets of the training

@@ -6,6 +6,7 @@ Edit THIS file or docs/VIDEO_SCRIPT_DRAFT.md, never the HTML. Serve the folder w
 proposal deck (index.html), the chart numbers from transit_hunter.demo, and the speaker notes are the paragraphs of the script draft.
 No star names: the candidates are not public.
 """
+import json
 import re
 from html import escape
 from pathlib import Path
@@ -101,6 +102,8 @@ def slides() -> list[tuple[str, str]]:
     """(slide HTML, speaker notes) in order."""
     eq = EQUAL_TERMS[EQUAL_TERMS["flipped_noise_in_training"]].set_index("model")["findable_recall_at_1pct"] * 100
     ours, best = eq["TransitUNet"], eq["AstroNet, batch normalization (strongest baseline)"]
+    planets = json.loads((HERE.parent / "results" / "figures_data.json").read_text(encoding="utf-8"))["yield"]      # 21 Dec: all four searches
+    expected, known, new = (sum(r[k] for r in planets) for k in ("expected", "known", "new"))
     title = proposal_slide(1).replace("Final project proposal", "DRAFT <span class=\"n\">·</span> Final project")
     title = re.sub(r'<p class="lede">.*?</p>', '<p class="lede">Can a neural network find a planet from a single dip in the light of a star?</p>', title, flags=re.S)
     fold = re.sub(r'<span class="n">\d+</span>', "", proposal_slide(3))
@@ -145,8 +148,8 @@ def slides() -> list[tuple[str, str]]:
     out.append((frame("What went wrong · 1", "The physics head made detection <span class='hl'>worse</span>.", '<div class="cols c55-45" style="align-items:start"><figure class="chart" style="margin:0">' + bars(
         ["no physics head", "trained together", "one path cut"], [("TransitUNet", OURS)], [[90.8], [86.7], [90.6]], width=900, height=480, label="{:.1f}%", title="Clear dips found") + """</figure><ul class="bul">
         <li>Both tasks trained together: <b>4 points lost</b>.</li><li>Cause: its gradients changed the point-by-point output.</li>
-        <li>Fix: stop the gradient <b>only there</b>.</li><li>The length of the dip got more exact too: error 9.3% → <b>6.9%</b>.</li><li>Second fault: it never knew the star's noise, so real dips came out <b>5.5 times too deep</b>. Repaired head: 15% error.</li></ul></div>""",
-                      foot="Clear dips found at 1% false alarms, 5 trainings each. Source: results/model_results_2026-11-29.md (2 Dec), results/physics_head_repair_2026-12-17.md"), script_notes(6, 0, 1)))
+        <li>Fix: stop the gradient <b>only there</b>.</li><li>The length of the dip got more exact too: error 9.3% → <b>6.9%</b>.</li><li>Second fault: it never knew the star's noise, so real dips came out <b>5.5 times too deep</b>. Told the noise: typical error 12%.</li></ul></div>""",
+                      foot="Clear dips found at 1% false alarms, 5 trainings each. Source: results/model_results_2026-11-29.md (2 Dec), results/physics_head_2026-12-17.md, results/physics_head_noise_2026-12-20.md"), script_notes(6, 0, 1)))
     out.append((frame("What went wrong · 2", "Upside down, no planet is possible. The network still <span class='hl'>raised alarms</span>.", """
       <div class="cols c2" style="gap:80px;align-items:start"><div class="card"><h3>First search</h3><div class="stat hl" style="margin:24px 0 10px">3,230</div>
       <p>strong alarms on upside-down light curves of clean stars, against 174 on the real ones</p></div>
@@ -168,10 +171,10 @@ def slides() -> list[tuple[str, str]]:
       {card("The check", "Is the same light also missing in the empty pixels around the star?")}{card("The evidence", "19 of the 29 rejected stars lie close to the plane of the planets, against 5 of 40 others.", "on")}</div>
       <div class="cols c3" style="margin-top:60px;align-items:start">{stat("0 of 1,191", "dips of confirmed planets rejected", "ok")}{stat("7 of 40", "dips rejected in sectors 99-108")}{stat("22 of 35", "dips rejected in sectors 89-98", "hl")}</div>""", top=250,
                       foot="Source: results/background_known_2026-12-16.md, results/background_ecliptic_2026-12-16.md"), script_notes(7, 1, 2)))
-    out.append((frame("How many should there be?", "About what the <span class='x'>statistics</span> allow.", f"""
-      <div class="cols c3" style="align-items:start">{stat("~4", "planets expected in this search, from how common they are around small stars", "x")}{stat("2", "known ones among those it found")}{stat("1 + 4", "new stars: one good, four unclear", "hl")}</div>
-      <p class="lede" style="margin-top:60px !important">But noise passes the light-curve checks more often than real dips do. The list as a whole proves nothing.</p>
-      <p class="lede">Ten older sectors (14,811 light curves): no good new candidate, one unclear star.</p>""", foot="Source: results/expected_yield_2026-12-16.md, results/candidates_search_2026-12-16_older_2026-12-16.md"), script_notes(7, 3)))
+    out.append((frame("How many should there be?", "Fewer planets than the <span class='x'>statistics</span> promise.", f"""
+      <div class="cols c3" style="align-items:start">{stat(f"~{expected:.0f}", "planets with one or two transits expected in all searches (sectors 79-108)", "x")}{stat(f"{known}", "known ones found")}{stat(f"{new}", "good new dip; more may wait among the unclear ones", "hl")}</div>
+      <p class="lede" style="margin-top:60px !important">So few by chance: less than 1 in 100. The checks are not the reason: artificial planets pass them in 80-92% of cases.</p>
+      <p class="lede">In a blind test the look by eye threw out no planet, but called 11 of 20 “unclear”.</p>""", foot="Planets of 0.5-4 Earth radii. Source: results/expected_yield_2026-12-17_all_checks_*.md, results/expected_yield_2026-12-20_all_checks_s79_84.md, results/full_chain_2026-12-17.md, results/blind_look_2026-12-20.md"), script_notes(7, 3)))
     out.append((frame("Limits, next steps, use of AI", "What I would do next.", f"""
       <div class="cols c3" style="align-items:stretch">{card("Limits", "Planets with periods under three days are mostly missed. So are transits longer than nine hours, unless the network looks a second time at half the resolution (17% → 50%).")}
       {card("Next", "Give the network the pixel images as a second input: they show when a dip comes from a neighbour star.", "on")}

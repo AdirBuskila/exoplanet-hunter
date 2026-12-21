@@ -1094,3 +1094,12 @@ Format: date, decision, alternatives, why (with numbers), what to review.
 - **Decision 2: stop light-curve-only tests on the unclear dips.** New information is needed (other sectors, pixels, other telescopes).
 - **Decision 3: the expected number of planets now includes sectors 79-84:** 19.1 instead of 16.0, against 8 found (chance 0.4-0.9%). README, notebook text and the video draft say so, together with the blind test.
 - **To review:** why both groups must have the same strength before comparing them (otherwise the test only rediscovers "stronger is better"); why a failed test is reported.
+
+## 2026-12-21 (daily task, run 17:30): final result figures; two slides of the video draft corrected
+- **Built** `scripts/53_report_figures.py`: five figures in `docs/img/results/`, drawn from `results/figures_data.json` (public, no star names). They are in the README and, except the first, in the notebook.
+- **Decision 1: every training is shown as its own dot**, not only averages, so a reader sees how much luck of the start there is. Alternative: bars with error bars; not taken, they hide that only 5 trainings exist.
+- **Decision 2: the two sides of `every_training` are not compared with each other**, because the networks on the right had other training data (upside-down noise).
+- **Decision 3: two slides of the video draft were out of date and are corrected.** The planet slide still said "about 4 expected" (first search only, before all checks were counted) and "about what the statistics allow". The spoken text
+  has said 19 expected and 8 found since this afternoon. The slide now reads its numbers from the figure file. The physics-head slide said 15% error (the small trial); the full training gives 12% on real transits.
+- **Run 22** (Kaggle, ~0.2 GPU h): the public notebook once more, to check that a fresh clone shows the new pictures.
+- **To review:** which figures you want in the video; be able to say in one sentence what each one shows.

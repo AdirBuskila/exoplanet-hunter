@@ -113,6 +113,10 @@
 # (depth_in_noise), the "look inside" picture hands the network the noise level, and section 7 prints the physics head's errors.
 # What we learn: does every cell still run, and does the size head learn at the notebook's small scale (the old one was useless by design).
 # Expected ~0.3 GPU h. No data sync needed (the notebook clones the public repository).
+# Run 21 finished 21 Dec 09:34 UTC (0.19 GPU h): every cell ran, 6 minutes.
+#
+# Run 22 (written 21 Dec 17:50): the public course notebook once more, now with the four full-scale result pictures (docs/img/results/, script 53).
+# What we learn: does a stranger's clone find and show them. Everything else is as in run 21. Expected ~0.2 GPU h. No data sync needed.
 job: notebook
 time_limit_h: 1
 repo: https://github.com/AdirBuskila/exoplanet-hunter
