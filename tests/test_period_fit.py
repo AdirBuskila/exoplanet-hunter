@@ -47,3 +47,24 @@ def test_two_stars_show_as_odd_even_or_second_dip():
 def test_box_needs_data():
     t = np.arange(0, 1, CAD)
     assert np.isnan(pf.box_at(t, np.zeros(len(t)), np.ones(len(t)), 5.0, 0.1)[0])
+
+
+def folded(k, b, rho=4.0, period=10.0, noise=0.01, seed=0):
+    import batman
+    rng = np.random.default_rng(seed)
+    t = np.concatenate([s + np.arange(0, 25, CAD) for s in (100.0, 260.0, 475.0, 700.0)])
+    p = batman.TransitParams()
+    a = 4.2083 * rho ** (1 / 3) * period ** (2 / 3)
+    p.t0, p.per, p.rp, p.a, p.inc, p.ecc, p.w, p.limb_dark, p.u = 105.0, period, k, a, np.degrees(np.arccos(b / a)), 0.0, 90.0, "quadratic", [0.3, 0.3]
+    f = batman.TransitModel(p, t, supersample_factor=7, exp_time=CAD).light_curve(p) - 1 + rng.normal(0, noise, len(t))
+    return t, f, np.full(len(t), noise), dict(period=period, t0=105.0, duration=0.08)
+
+
+def test_size_with_a_known_period():
+    from transit_hunter.single_period import quantiles
+    g = pf.size_grid(*folded(0.2, 0.3), rho=4.0, n_rho=3, n_b=21, ks=np.linspace(0.17, 0.24, 36))   # strong dip: needs a fine grid
+    lo, hi = quantiles(g["k"], g["weight"], [0.01, 0.99])
+    assert lo < 0.2 < hi and hi < 0.26 and g["chi2"] < 1.6 * g["n"]
+    g = pf.size_grid(*folded(0.45, 1.15), rho=4.0, n_rho=3, n_b=21)           # grazing: only a wide range of sizes, not a false small planet
+    lo, hi = quantiles(g["k"], g["weight"], [0.02, 0.98])
+    assert lo < 0.45 < hi and hi - lo > 0.1

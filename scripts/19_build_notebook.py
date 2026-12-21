@@ -162,7 +162,10 @@ for name, conf in {
 The demo numbers come from ~600 stars and one training per network (only
 ~150 empty test windows, so "recall at 1% false alarms" rests on 1-2 windows): they are noisy and lower than the
 full-scale ones. Both networks should beat the box search clearly. The gap between the two networks is not reliable here; at full scale AstroNet finds 87% of the findable transits, about 4 points behind TransitUNet. The fair comparison is the full-scale table: the project's test split
-(1,376 clean M dwarfs, 5 seeds per network)."""),
+(1,376 clean M dwarfs, 5 seeds per network).
+
+The last line gives the physics head's errors. They rest on about 44 dips and one short training: here the repaired size head is no better than the old one
+was (25% against 19% in two runs of this notebook). The repair shows only with the full training (6.4% against 28%)."""),
     (CODE, """rows += [demo.metrics_row(k, v) for k, v in metrics.items()]
 print("Demo (this notebook):")
 display(pd.DataFrame(rows).round(3))

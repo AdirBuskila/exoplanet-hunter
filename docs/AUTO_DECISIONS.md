@@ -1072,3 +1072,16 @@ Format: date, decision, alternatives, why (with numbers), what to review.
 - **Decision 2: script 27 (star bootstrap) on runs 19 and 20** (results appended to `results/physics_head_run20_2026-12-19.md` and `results/wide_transits_2026-12-19.md`): `depth_in_noise` -0.1 point (95% -1.3 to +1.3), wide training
   -1.0 (-2.6 to +0.5, a loss in 89% of draws). Both earlier decisions stand. Every rescored model matched its Kaggle number (within 0.002).
 - **To review:** whether 79-84 should share a cut with other sectors (a lower common cut would find more planets but let in more noise); whether a periodic find belongs in the project at all (the niche is single transits; Claude thinks: yes, as a side result, only after a period fit and only if it is not already a known object under another name).
+
+## 2026-12-21 (daily task, run 09:30, started 11:17): the periodic dip is probably not a planet; notebook on the repaired size head
+- **Period fit over all sectors** (new `period_fit.py`, scripts 50 and 51, `results/period_fit_check_2026-12-21.md`): the repeating dip of sectors 79-84 is real (folded signal 22 against at most 10.8 in 14 copies with
+  scrambled sector times; present at all 23 transit times with data; odd and even equally deep).
+- **Decision 1: downgraded from "keep" to "probably not a planet".** With the period known, the star's density says how long a central transit would last; this dip is much shorter, so it grazes the star's edge, and the object must be
+  at least ~15 Earth radii (97.5% sure; 20 with Gaia's larger star). The same method gives the published size within 10% for 22 of 24 confirmed planets, all below 14 Earth radii. A small star or brown dwarf fits better.
+  Alternative: keep it as a giant-planet candidate; not taken, because the evidence points the other way and only radial velocities could decide. It assumes a circular orbit; a stretched orbit could also shorten the dip.
+- **Decision 2: the course notebook trains its TransitUNet with `depth_in_noise`** (recommended since run 20). It now differs from the 15 search models in this one switch; the notebook says so. Found on the way: the "look inside"
+  picture never handed the network the noise level, so with the new head its redrawn dip would have been empty. Fixed, with a test. Run 21 (Kaggle) runs the public notebook end to end.
+- **To review:** be able to explain why a short, V-shaped dip means "grazing", and why a grazing object is larger than its depth suggests.
+- **Run 21 (added after it finished, 0.19 GPU h):** every cell of the public notebook ran in 6 minutes. At this small scale the repaired head's size error is 25%, the old head's was 19% in the same notebook (44 dips, one
+  training each, so no real difference): the repair only shows with the full training (6.4% against 28.2%, 5 trainings). **Decision 3: keep the new head in the notebook** (it is the recommended setting and can use the full
+  data) and say this openly there. Findable recall 0.614 (0.636 before), AstroNet 0.659: 2 dips of 44 apart, as noisy as the notebook's text warns.
