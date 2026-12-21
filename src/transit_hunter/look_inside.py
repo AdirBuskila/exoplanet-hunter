@@ -80,8 +80,9 @@ def plot_steps(net: TransitUNet, x: np.ndarray, sigma: float, cfg, t0: float):
     from matplotlib.colors import LinearSegmentedColormap
     one = torch.from_numpy(x[None])
     with torch.no_grad():
-        out = net(one)
-        redraw = render(out["phys"], torch.tensor([sigma], dtype=torch.float32), x.shape[-1], cfg.cadence_days)[0].numpy()
+        noise = torch.tensor([sigma], dtype=torch.float32)
+        out = net(one, noise)   # AI-assisted (Claude), 21 Dec: a depth_in_noise head needs the noise level, else its size is NaN
+        redraw = render(out["phys"], noise, x.shape[-1], cfg.cadence_days)[0].numpy()
     maps = [m[0].numpy() for m in encoder_maps(net, one)]
     weights, prob = attention(net, one)[0][0].numpy(), torch.sigmoid(out["seg"][0]).numpy()
     centre = round(t0 * (x.shape[-1] - 1))

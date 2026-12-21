@@ -106,16 +106,13 @@
 # Compare with unet_detloc_inv_s0-4 (findable R@1% 0.897), scripts 26 + 27, and the depth and duration errors (param_errors in metrics.json; script 42 on real transits).
 # Rule, fixed now: depth_in_noise becomes the recommended detector if findable recall is not more than 1 point lower (mean of 5) and the Rp/Rs error is below half of the old one.
 # The redraw loss is called useful only if recall, duration or Rp/Rs is better with it over the whole 95% range. The searches are not repeated. ~3 GPU h, no further data sync (done 17 Dec).
-job: train
-time_limit_h: 4.5
-runs:
-  - {name: unet_detloc_noise_s0, model_kw: {detach_locator: true, depth_in_noise: true}, pipeline: {p_neg_invert: 0.25}, epochs: 30, time_budget_h: 0.6, seed: 0}
-  - {name: unet_detloc_noise_norecon_s0, model_kw: {detach_locator: true, depth_in_noise: true}, loss: {use_recon: false}, pipeline: {p_neg_invert: 0.25}, epochs: 30, time_budget_h: 0.6, seed: 0}
-  - {name: unet_detloc_noise_s1, model_kw: {detach_locator: true, depth_in_noise: true}, pipeline: {p_neg_invert: 0.25}, epochs: 30, time_budget_h: 0.6, seed: 1}
-  - {name: unet_detloc_noise_norecon_s1, model_kw: {detach_locator: true, depth_in_noise: true}, loss: {use_recon: false}, pipeline: {p_neg_invert: 0.25}, epochs: 30, time_budget_h: 0.6, seed: 1}
-  - {name: unet_detloc_noise_s2, model_kw: {detach_locator: true, depth_in_noise: true}, pipeline: {p_neg_invert: 0.25}, epochs: 30, time_budget_h: 0.6, seed: 2}
-  - {name: unet_detloc_noise_norecon_s2, model_kw: {detach_locator: true, depth_in_noise: true}, loss: {use_recon: false}, pipeline: {p_neg_invert: 0.25}, epochs: 30, time_budget_h: 0.6, seed: 2}
-  - {name: unet_detloc_noise_s3, model_kw: {detach_locator: true, depth_in_noise: true}, pipeline: {p_neg_invert: 0.25}, epochs: 30, time_budget_h: 0.6, seed: 3}
-  - {name: unet_detloc_noise_norecon_s3, model_kw: {detach_locator: true, depth_in_noise: true}, loss: {use_recon: false}, pipeline: {p_neg_invert: 0.25}, epochs: 30, time_budget_h: 0.6, seed: 3}
-  - {name: unet_detloc_noise_s4, model_kw: {detach_locator: true, depth_in_noise: true}, pipeline: {p_neg_invert: 0.25}, epochs: 30, time_budget_h: 0.6, seed: 4}
-  - {name: unet_detloc_noise_norecon_s4, model_kw: {detach_locator: true, depth_in_noise: true}, loss: {use_recon: false}, pipeline: {p_neg_invert: 0.25}, epochs: 30, time_budget_h: 0.6, seed: 4}
+#
+# Run 20 finished 19 Dec 06:22 UTC (2.8 GPU h): passes its rule (results/physics_head_run20_2026-12-19.md).
+#
+# Run 21 (written 21 Dec 11:45): the public course notebook again, end to end on a clean GPU machine. Its TransitUNet now uses the repaired size head
+# (depth_in_noise), the "look inside" picture hands the network the noise level, and section 7 prints the physics head's errors.
+# What we learn: does every cell still run, and does the size head learn at the notebook's small scale (the old one was useless by design).
+# Expected ~0.3 GPU h. No data sync needed (the notebook clones the public repository).
+job: notebook
+time_limit_h: 1
+repo: https://github.com/AdirBuskila/exoplanet-hunter
