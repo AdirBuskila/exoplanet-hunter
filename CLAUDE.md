@@ -58,6 +58,9 @@ confirmation needs follow-up by other teams.
   (chance 0.4-0.9%). README, notebook text, video draft, PLAN updated. Full tests fastest as 5 parallel pytest processes over the test files (~1 min).
 - 21 Dec 17:30 run: FINAL FIGURES: `53_report_figures.py` draws five pictures (`docs/img/results/`) from `results/figures_data.json`; `--collect` rebuilds that file from the raw runs (only on Adir's PC). After a new search or
   yield table: add it to `YIELDS` there, run `--collect`, then `presentation/make_video_deck.py` (its planet slide reads the same file) and `19_build_notebook.py`. Run 22 = the notebook with these pictures: every cell ran (21 Dec, 0.2 GPU h).
+- 21 Dec 21:30 run: UNIT MISTAKE IN EXOFOP'S CTOI TABLE: 1,084 community entries (almost all user "montalto", also "cloutier") list the transit length in DAYS under "hrs"; `exofop.durations_in_days` repairs it, `54_recheck_exofop.py`
+  matched all six searches again (`results/exofop_units_2026-12-21.md`): one unclear dip of 79-84 is a listed CTOI (P 17.8 d, confirmed by `50_period_fit.py`). Unclear dips now 8 (4 in 99-108, 4 in 79-98). The other one of 79-84 sits on a
+  star with a single-transit TOI; whether both dips are one planet stays open (depths 2 sigma apart; periods of 167 d and more have no data at the other times). Sector 110 is not out yet (21 Dec).
 - 19 Dec 00:01 UTC: run 19 (wide transits) pushed to Kaggle as soon as the GPU week reset; collected 03:00 UTC. By its fixed rule the NORMAL training stays (detector -1.04 points on M dwarfs, AstroNet -2.0;
   `results/wide_transits_2026-12-19.md`). Still to run when the PC is free: script 38 with `unet_detloc_wide_s*` / `astronet_norm_wide_s*` (results/kaggle/2026-12-19/outputs) on the real transits, as information.
 - 19 Dec 05:41: run 20 (repaired physics head, 10 models, ~3 GPU h) collected 06:22 UTC (2.76 GPU h). PASSES its rule: recall 0.897 = 0.897, Rp/Rs error 28.2% -> 6.4%
@@ -80,7 +83,7 @@ confirmation needs follow-up by other teams.
 - Fold table `data/catalogs/crossfit_folds.csv` (sha256 9df074d19c1ab4cc824a5a5eb85aa51e28039f015603d3703a24087b85011e9b): NEVER rewrite it, nor `data/catalogs/exofop_toi.csv` (the trained models' masks depend on both).
 - Sectors 99-108 (main list, search 2): cut 0.96, private `results/candidates/search_2026-12-15/`: 1 star "keep", 4 unclear. Sectors 89-98 ("older"): cut 0.97, 0 keep, 1 unclear. Sector 109: nothing.
   Sectors 85-88 (17 Dec): cut 0.93, 0 keep, 2 unclear, private `results/candidates/search_2026-12-17_s85_88/`.
-  Sectors 79-84 (20 Dec): cut 0.97, 0 keep (the periodic one was downgraded 21 Dec: grazing, too large), 2 unclear, private `results/candidates/search_2026-12-20_s79_84/`.
+  Sectors 79-84 (20 Dec): cut 0.97, 0 keep (the periodic one was downgraded 21 Dec: grazing, too large), 1 unclear (the second was a listed CTOI), private `results/candidates/search_2026-12-20_s79_84/`.
   Expected yield together 19.1 planets with 1-2 transits (16.0 without 79-84; all checks included, `results/expected_yield_2026-12-17_all_checks_*.md`); 7 known ones found + 1 keep. Too few (p 0.4-0.9%). Not the reason: the automatic checks (script 47,
   injected planets up to 4 R_earth pass ALL of them in 80-92%, `results/full_chain_2026-12-17.md`), nor the chance to find a dip (script 49: 8.4 known planets with 1-2 transits expected, 7 found, `results/known_planet_yield_2026-12-17.md`).
   The yield table knows nothing about dips < 1.5 h (no injections there): use `33_expected_yield.py --pass-curve results/candidates/full_chain/pass_curve.csv --min-hours 1.5`. The look by eye (script 48) rejects no planet but calls half of them unclear. Don't lower the cut.
@@ -120,7 +123,7 @@ confirmation needs follow-up by other teams.
   `baseline.py` (box search, BLS wrapper, metrics), `kaggle_ops.py` (GPU budget, run status).
 - `scripts/01`-`07` (catalog, downloads, baseline, target list, bulk download, dip screen, rotation
   check), `08_evaluate_ensemble.py`, `kaggle_sync_data.py`, `kaggle_run.py`; `kaggle/job/` (GPU notebook).
-  Later scripts (09-53) say in their first lines what they do and how to run them; each is tested (`pytest -q`).
+  Later scripts (09-54) say in their first lines what they do and how to run them; each is tested (`pytest -q`).
 - Model code (29 Nov): `torch_transit.py`, `augment.py`, `model.py`, `losses.py`, `metrics.py`, `train.py`
   (`python -m transit_hunter.train --smoke` for a tiny CPU run). Kaggle `job: train` runs the list in
   `kaggle/job/job.yaml` (`runs:`), outputs in `results/kaggle/<date>/outputs/<run name>/`.

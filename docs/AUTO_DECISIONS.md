@@ -1103,3 +1103,12 @@ Format: date, decision, alternatives, why (with numbers), what to review.
   has said 19 expected and 8 found since this afternoon. The slide now reads its numbers from the figure file. The physics-head slide said 15% error (the small trial); the full training gives 12% on real transits.
 - **Run 22** (Kaggle, ~0.2 GPU h): the public notebook once more, to check that a fresh clone shows the new pictures.
 - **To review:** which figures you want in the video; be able to say in one sentence what each one shows.
+
+## 2026-12-21 (daily task, run 21:30): one unclear dip was already on ExoFOP; a unit mistake had hidden it
+- **Found:** ExoFOP's community list gives the transit length of 1,084 of 5,139 entries in days under a heading that says hours (`results/exofop_units_2026-12-21.md`). Our "same length and depth" rule could therefore never match them.
+- **Decision 1: repair the reader with a physical rule** (a length that is impossible in hours and ordinary in days), not with a list of user names. Alternative: a fixed list of two teams; simpler, but it misses single entries and breaks
+  if a team corrects its rows. The rule leaves 8 entries of the main team untouched and may be wrong for up to 5 single entries of others; neither touches our dips.
+- **Decision 2: the dip goes from "unclear" to "known".** Folded over 8 sectors it repeats every 17.8022 days, 31.6 times stronger than the noise, at all 11 transit times with data. Unclear dips: 9 -> 8.
+- **Decision 3: the unclear dip on a star with a listed SINGLE transit stays unclear.** The listed transit and our dip are both about 5 sigma, their depths differ by 2 sigma, and the long shared periods (167 days and more) have no data at
+  the other transit times. Calling them one planet would be a guess.
+- **To review:** be able to explain why "not on ExoFOP" depends on our matching rule as well as on the list. Before any candidate goes to ExoFOP, look the star up on the website by hand.

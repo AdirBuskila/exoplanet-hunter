@@ -1,8 +1,9 @@
 # AI-assisted (Claude): tests for the ExoFOP TOI / CTOI cross-match, 14 Dec 2026.
 import numpy as np
 import pandas as pd
+from conftest import load_script
 
-from transit_hunter.exofop import (crossmatch, load_ephemerides, new_since, similar_shape, to_btjd,
+from transit_hunter.exofop import (crossmatch, durations_in_days, load_ephemerides, new_since, similar_shape, to_btjd,
                                    transit_offset)
 
 
@@ -99,3 +100,34 @@ def test_planet_of_a_neighbouring_star_is_recognised():
     assert list(out["flags"]) == [NEARBY_FLAG, "", "", "v_shaped"]   # 11: wrong time; 12: ephemeris too uncertain
     assert out["nk_name"].iloc[0] == "TOI 277.01" and abs(out["nk_offset_h"].iloc[0] - 0.48) < 0.01
     assert list(out["passed"]) == [False, True, True, False]
+
+
+# AI-assisted (Claude), 21 Dec 2026: community entries whose length is in days although the column says hours
+def test_durations_in_days_only_flags_impossible_lengths():
+    # 10 d around the Sun: a central transit lasts about 4 h. 0.17 "hours" = 4.1 h if it is days
+    got = durations_in_days([0.17, 4.0, 1.0, 0.001, np.nan, 0.17, 0.17], [10, 10, 10, 10, 10, np.nan, 10],
+                            [4.438] * 6 + [np.nan], [1.0] * 6 + [np.nan])
+    assert got.tolist() == [True, False, False, False, False, False, True]
+    # a grazing 2 h transit of a 300 d planet of a large star is short, but 2 days would be absurd
+    assert not durations_in_days([2.0], [300.68], [4.2146], [1.70964])[0]
+
+
+def test_ctoi_table_length_in_days_is_repaired(tmp_path):
+    from transit_hunter.exofop import _CTOI_COLS
+    base = {c: np.nan for c in _CTOI_COLS}
+    rows = [dict(base, **{"TIC ID": i, "CTOI": f"{i}.01", "Transit Epoch (BJD)": 2459000.0, "Period (days)": 10.0, "Depth ppm": 1000,
+                          "Duration (hrs)": d, "Stellar log(g) (cm/s^2)": 4.438, "Stellar Radius (R_Sun)": 1.0})
+            for i, d in ((1, 0.17), (2, 4.08))]
+    pd.DataFrame(rows).to_csv(tmp_path / "c.csv", index=False)
+    got = load_ephemerides(tmp_path / "c.csv", "ctoi")
+    assert np.allclose(got["duration_days"], 0.17)
+    ev = pd.DataFrame(dict(tic=[1], t_mid=[2005.0], duration_h=[4.0], depth=[0.0012]))    # half an orbit off, same shape
+    assert crossmatch(ev, got.iloc[:0], got)["xm_status"].tolist() == ["ctoi_similar"]
+
+
+def test_recheck_script_lists_only_changed_dips():
+    s54 = load_script("54_recheck_exofop.py")
+    old = pd.DataFrame(dict(tic=[1, 2], t_mid=[1.0, 2.0], xm_status=["star_has_ctoi", "not_on_exofop"]))
+    new = old.assign(xm_status=["ctoi_transit", "not_on_exofop"], xm_match=["CTOI 1.01", ""], xm_offset_h=[-3.0, np.nan])
+    got = s54.changes(old, new)
+    assert got["tic"].tolist() == [1] and got["was"].tolist() == ["star_has_ctoi"] and got["now"].tolist() == ["ctoi_transit"]

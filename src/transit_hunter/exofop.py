@@ -65,6 +65,25 @@ def to_btjd(epoch) -> np.ndarray:
     return out
 
 
+# ---------------------------------------------------------------- AI-assisted (Claude), 21 Dec 2026
+DAYS_RATIO = 0.15    # a listed length below this part of a central transit's length ...
+DAYS_SANE = (0.2, 3.0)   # ... that becomes this ordinary once multiplied by 24, was typed in days
+DAYS_MAX_LISTED = 0.7    # longer listed values stay hours (0.7 d = 17 h is already a very long transit)
+
+
+def durations_in_days(duration, period, logg, radius) -> np.ndarray:
+    """True where a catalogue duration "in hours" is really in days. About 1,000 community entries (almost all of two
+    teams) are: their transits would last a few minutes. Yardstick: the length of a central transit on a circular orbit,
+    from the period and the star's surface gravity and radius (the Sun's density where these are missing)."""
+    d, p, g, r = (pd.to_numeric(pd.Series(v), errors="coerce").to_numpy(float) for v in (duration, period, logg, radius))
+    with np.errstate(all="ignore"):
+        rho = 1.41 * 10 ** (g - 4.438) / r                                    # g/cm^3; the Sun has 1.41 and log g 4.438
+        rho = np.where(np.isfinite(rho) & (rho > 0), rho, 1.41)
+        a_r = (6.674e-8 * rho * (p * 86400.0) ** 2 / (3 * np.pi)) ** (1 / 3)
+        ratio = d / (24.0 * p / np.pi * np.arcsin(np.clip(1 / a_r, 0, 1)))
+        return (d < DAYS_MAX_LISTED) & (ratio > 0) & (ratio < DAYS_RATIO) & (24 * ratio >= DAYS_SANE[0]) & (24 * ratio <= DAYS_SANE[1])
+
+
 def load_ephemerides(path: Path, kind: str) -> pd.DataFrame:
     """TOI or CTOI table -> one tidy table: tic, name, kind, disposition, epoch_btjd, epoch_err, period,
     period_err, duration_days, depth_ppm, date (+ promoted_toi for CTOIs)."""
@@ -82,6 +101,10 @@ def load_ephemerides(path: Path, kind: str) -> pd.DataFrame:
     for c in ("epoch_err", "period", "period_err", "duration_hours", "depth_ppm"):
         df[c] = pd.to_numeric(df[c], errors="coerce")
     df["duration_days"] = df["duration_hours"] / 24.0
+    star = ["Stellar log(g) (cm/s^2)", "Stellar Radius (R_Sun)"]
+    if kind == "ctoi" and set(star) <= set(raw.columns):      # AI-assisted (Claude), 21 Dec: some entries are in days
+        in_days = durations_in_days(df["duration_hours"], df["period"], *(raw.loc[df.index, c] for c in star))
+        df.loc[in_days, "duration_days"] = df.loc[in_days, "duration_hours"]
     return df.drop(columns=["epoch", "duration_hours"]).reset_index(drop=True)
 
 
