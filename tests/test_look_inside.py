@@ -79,3 +79,15 @@ def test_picture_of_every_step_with_the_notebooks_call(net):
     fig, out = plot_steps(net, x, 0.01, PipelineConfig(), 0.4)
     assert len(fig.axes) == 6 and out["seg"].shape == (1, 1024)
     plt.close(fig)
+
+
+def test_picture_redraws_the_dip_with_the_repaired_size_head():   # 21 Dec: without the noise level the redrawn dip was empty (NaN)
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    from transit_hunter.config import PipelineConfig
+    x = np.ones((2, 1024), np.float32)
+    fig, out = plot_steps(TransitUNet(ModelConfig(detach_locator=True, depth_in_noise=True)).eval(), x, 0.01, PipelineConfig(), 0.4)
+    assert torch.isfinite(out["phys"]["rp"]).all() and np.isfinite(fig.axes[5].lines[1].get_ydata()).all()
+    plt.close(fig)

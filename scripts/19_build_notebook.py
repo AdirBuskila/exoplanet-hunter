@@ -1,4 +1,4 @@
-# AI-assisted (Claude), 14 Dec: writes the course notebook from the cell list below. 18 Dec: section 11-12 brought up to date. 19 Dec: runs 19-20 in sections 5, 11, 12.
+# AI-assisted (Claude), 14 Dec: writes the course notebook from the cell list below. 18 Dec: section 11-12 brought up to date. 19 Dec: runs 19-20 in sections 5, 11, 12. 21 Dec: the networks here use the repaired size head.
 """Builds notebooks/transit_hunter.ipynb (the public PyTorch notebook of the course submission).
 
 The notebook is generated, not hand-edited, so that its code stays in git as readable Python and a test can
@@ -119,17 +119,17 @@ pd.DataFrame(rows).round(3)"""),
 compare with, so the network must judge the dip against the whole window), and a decoder returns to full
 length. Three outputs: a transit probability per time step (where is the dip), one per window (is there a
 dip), and a *physics head* that predicts Rp/Rs (planet size), impact parameter, duration and mid-time and redraws the
-dip with a differentiable transit model. In the models of this notebook its Rp/Rs is not usable: the input is divided by the noise, so the head cannot know the real depth.
-The setting `depth_in_noise` repairs this (section 11). The project found that the physics head's gradient hurt detection
+dip with a differentiable transit model. The input is divided by the noise, so the head alone cannot know the real depth;
+with the setting `depth_in_noise` it names the depth in units of the noise and is then told the noise (section 11). The project found that the physics head's gradient hurt detection
 when it flowed into the per-step output, so the chosen model *detaches* it there (`detach_locator`).
 
 **AstroNet-style CNN** (baseline): the classic 1D convolutional classifier used for TESS/Kepler vetting,
 one probability per window."""),
-    (CODE, """unet = build_model("unet", detach_locator=True)
+    (CODE, """unet = build_model("unet", detach_locator=True, depth_in_noise=True)
 astronet = build_model("astronet")
 print(f"TransitUNet: {n_params(unet):,} parameters | AstroNet: {n_params(astronet):,} parameters")
 xb = torch.stack([test_ds[0]["x"], test_ds[1]["x"]])
-out = unet(xb)
+out = unet(xb, torch.tensor([float(test_ds[0]["sigma"]), float(test_ds[1]["sigma"])]))   # window + its noise level
 print({k: (tuple(v.shape) if torch.is_tensor(v) else {kk: tuple(vv.shape) for kk, vv in v.items()})
        for k, v in out.items() if v is not None})"""),
     (MD, """## 6. Training (demo scale)
@@ -153,7 +153,7 @@ common = dict(epochs=EPOCHS, epoch_windows=EPOCH_WINDOWS, val_windows=1000, batc
 empty_catalogs = DEMO / "catalogs"; empty_catalogs.mkdir(parents=True, exist_ok=True)
 metrics = {}
 for name, conf in {
-    "TransitUNet (detach_locator)": dict(model="unet", model_kw=dict(detach_locator=True), **common),
+    "TransitUNet (detach_locator)": dict(model="unet", model_kw=dict(detach_locator=True, depth_in_noise=True), **common),
     "AstroNet CNN": dict(model="astronet", model_kw=dict(init="he"), amp=False, **common),   # AstroNet diverges in fp16
 }.items():
     print("===", name)
@@ -167,12 +167,15 @@ full-scale ones. Both networks should beat the box search clearly. The gap betwe
 print("Demo (this notebook):")
 display(pd.DataFrame(rows).round(3))
 print("Full scale (project results):")
-display(demo.FULL_SCALE)"""),
+display(demo.FULL_SCALE)
+pe = metrics["TransitUNet (detach_locator)"]["test"]["param_errors"]
+print(f"Physics head on the {pe['n']} findable test dips, typical (median) error: planet size Rp/Rs {pe['rp_rel_err_median']:.0%}, "
+      f"duration {pe['dur_rel_err_median']:.0%}, mid-time {60 * pe['t0_abs_err_hours_median']:.0f} minutes (full scale: 6.4% for the size)")"""),
     (MD, """### Look inside our network
 One clear test dip on its way through the TransitUNet you just trained: what goes in, what the first and the last stage of the encoder make of it, where the
 transformer looks, and what comes out. Picture 4 describes where the network *looks*; whether it *needs* that light is tested in the next section.
 At full scale (501 clear dips, 5 networks) the share of the attention on light more than 12 hours away falls from 86% in layer 1 to 61% in layer 4; in
-empty windows it stays at 75-80%. In picture 6 expect the right place and length, but not the right depth (section 11).
+empty windows it stays at 75-80%. Picture 6 is the dip redrawn from the physics head's four numbers; after this short training expect it to be rough.
 Every step in plain words: `docs/MODEL_EXPLAINED.md`."""),
     (CODE, """from transit_hunter.look_inside import plot_steps
 
@@ -301,7 +304,8 @@ been looked at.
   units of the noise instead, the error falls from 46% to 10.5% on artificial and to 14.5% on real transits (only the head was trained again;
   `results/physics_head_repair_2026-12-17.md`). At full scale (5 trainings, `depth_in_noise`) the size error on artificial test transits falls
   from 28% to 6.4% with the same detection (0.897 both; `results/physics_head_run20_2026-12-19.md`). All planet sizes in this project
-  come from a direct fit to the dip, so no result changed; the repaired head has not yet been measured on real planets.
+  come from a direct fit to the dip, so no result changed; on 217 real known transits the depth error falls from 445% to 12%
+  (`results/physics_head_noise_2026-12-20.md`).
 - **A baseline that did not start.** AstroNet's signal vanished in the untrained network (section 6). A weak baseline would have made our
   network look better than it is, so we repaired it first.
 - **Dips that fool the eye.** Two of the best-looking candidates came from stars that dim irregularly in other sectors. And a
@@ -335,7 +339,8 @@ been looked at.
   points averaged into one finds half of them (17% -> 50%) without new training, but costs 3 points on small stars, so the search does not use it
   (`results/two_scales_2026-12-16.md`). Training with 30% longer artificial transits cost 1 point on small stars (0.897 -> 0.887; AstroNet
   0.862 -> 0.842), more than the 1 point allowed before the run, so the search keeps the normal training (`results/wide_transits_2026-12-19.md`).
-  Whether it finds more long real transits is not measured yet; a separate network for bigger stars is the likely way.
+  It does find more of the long real transits (17% -> 61%, `results/known_single_transits_wide_2026-12-20.md`),
+  so a separate network for bigger stars is the likely way.
 - Flipped light curves are a strict noise test: real light curves have more upward bumps (flare leftovers) than dips.
 - One dip gives only a rough period. From its length and the star's density we can estimate it: on 64 real planets with a measured period the typical error is a factor
   of 1.25, and the error ranges are honest (95% of the true periods lie in the 95% range, `results/period_from_one_dip_2026-12-17.md`). That helps to plan follow-up
