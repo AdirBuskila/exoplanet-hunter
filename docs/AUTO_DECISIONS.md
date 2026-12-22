@@ -1147,3 +1147,10 @@ Format: date, decision, alternatives, why (with numbers), what to review.
 - **Rules fixed before any of these light curves is searched:** same 15 networks and fold table, `--rules 0.5 45`; two halves, 28-30 and 25-27, each with its own cut = lowest score (steps of 0.01) with at most 0.01 upside-down noise events
   per light curve; checks and limits unchanged; the result is reported whatever it is, and the expected number is calculated again from the real noise (script 33).
 - **To review:** say so if you do not want sectors this old. Be able to explain why a bright star gives more planets (less noise, so shallower dips are visible).
+
+## 2026-12-23 (daily task, run 01:30): one command searches a block of sectors
+- **Decision 1: the steps from download to expected number are now one script** (`scripts/57_sector_block.py`), and it runs unattended for sectors 28-30 and then 25-27. Alternative: ten commands by hand in each run, as for sectors 73-88;
+  not taken, because every hand-over between runs costs up to four hours. The rules fixed on 22 Dec (21:30) are written into it and were not changed.
+- **Checked:** its score cut equals the one used in all six earlier searches (0.96, 0.97, 0.93, 0.97, 0.91, 0.96). The whole chain ran on a test block of 30 light curves, including a stop in the middle.
+- **Not automatic on purpose:** the look by eye. A dip that passes the automatic checks is not yet a candidate.
+- **To review:** be able to explain the cut: turn every light curve upside down, so real dips cannot trigger; what still triggers is noise; take the lowest score at which this happens at most once per 100 light curves.
