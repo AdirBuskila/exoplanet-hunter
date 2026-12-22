@@ -71,6 +71,10 @@ confirmation needs follow-up by other teams.
 - 22 Dec 21:30 run: SECTOR RANKING from star lists alone (`56_sector_ranking.py`, `results/sector_ranking_2026-12-22.md`): sectors 1-60 are rich (~119 planets with 1-2 transits expected in 1-72; factor 2 uncertain per block), 70-78 the poor exception.
   NEXT: SEARCH 25-30 (rules fixed in AUTO_DECISIONS, 22 Dec 21:30). Download started: run `34_new_sector.py --sector N` for N = 30 29 28 27 26 25 until each has `data/catalogs_s0NN/complete.txt`; then `--merge 28 29 30 --name s28_30` and
   `--merge 25 26 27 --name s25_27`, search with `--variant` x 3, then as for 73-78. Then add the yields to script 53. Most finds there will be known objects.
+- 23 Dec 01:30 run: ONE COMMAND PER BLOCK, `57_sector_block.py --sectors 28 29 30 --name s28_30 --date 2026-12-23 [--wait]`: merge, search (3 processes), report, cut by Adir's rule, vetting, yield; finished steps are skipped, so the same
+  command WITH THE SAME DATE continues after a stop. The cut it computes equals the one used in all six earlier searches. It was left running in the background for s28_30, then s25_27 (logs `results/daily/block_*_main.log`), waiting for the downloads
+  (~640 light curves/h per process, two at a time: about 10 h for all). `download_retry.log` = helper that fetches the few failed files. If these processes are gone: finish the downloads (`34_new_sector.py --sector N`, 25-30), then start the two
+  commands again. What stays by hand: sheets (18), other sectors (23), the look by eye, the result page, YIELDS in script 53.
 - 19 Dec 00:01 UTC: run 19 (wide transits) pushed to Kaggle as soon as the GPU week reset; collected 03:00 UTC. By its fixed rule the NORMAL training stays (detector -1.04 points on M dwarfs, AstroNet -2.0;
   `results/wide_transits_2026-12-19.md`). Still to run when the PC is free: script 38 with `unet_detloc_wide_s*` / `astronet_norm_wide_s*` (results/kaggle/2026-12-19/outputs) on the real transits, as information.
 - 19 Dec 05:41: run 20 (repaired physics head, 10 models, ~3 GPU h) collected 06:22 UTC (2.76 GPU h). PASSES its rule: recall 0.897 = 0.897, Rp/Rs error 28.2% -> 6.4%
@@ -133,7 +137,7 @@ confirmation needs follow-up by other teams.
   `baseline.py` (box search, BLS wrapper, metrics), `kaggle_ops.py` (GPU budget, run status).
 - `scripts/01`-`07` (catalog, downloads, baseline, target list, bulk download, dip screen, rotation
   check), `08_evaluate_ensemble.py`, `kaggle_sync_data.py`, `kaggle_run.py`; `kaggle/job/` (GPU notebook).
-  Later scripts (09-56) say in their first lines what they do and how to run them; each is tested (`pytest -q`).
+  Later scripts (09-57) say in their first lines what they do and how to run them; each is tested (`pytest -q`).
 - Model code (29 Nov): `torch_transit.py`, `augment.py`, `model.py`, `losses.py`, `metrics.py`, `train.py`
   (`python -m transit_hunter.train --smoke` for a tiny CPU run). Kaggle `job: train` runs the list in
   `kaggle/job/job.yaml` (`runs:`), outputs in `results/kaggle/<date>/outputs/<run name>/`.
