@@ -1112,3 +1112,14 @@ Format: date, decision, alternatives, why (with numbers), what to review.
 - **Decision 3: the unclear dip on a star with a listed SINGLE transit stays unclear.** The listed transit and our dip are both about 5 sigma, their depths differ by 2 sigma, and the long shared periods (167 days and more) have no data at
   the other transit times. Calling them one planet would be a guess.
 - **To review:** be able to explain why "not on ExoFOP" depends on our matching rule as well as on the list. Before any candidate goes to ExoFOP, look the star up on the website by hand.
+
+## 2026-12-22 (daily task, run 09:30, started 11:12): no training on short dips; a guard for the private candidate list
+- **Question:** the GPU has about 19 free hours this week. The one known blind spot of the search is dips under 1.5 hours. Is it worth closing?
+- **Calculated** (`results/short_dips_2026-12-22.md`): even if short dips were found as well as those of nearly 2 hours, planets with one or two transits would rise from 19.1 to 20.0 expected. Repeating ones: 18.6 to 30.8.
+- **Decision 1: no new training.** Alternative: 15 networks again (~10 GPU h) and four new searches; not taken, because short dips belong to planets on orbits of a few days, which others find by stacking. The GPU stays idle rather than
+  busy with something that cannot change our result. The notebook's section on limits said that short dips "would fix the training"; it now gives this number.
+- **Decision 2: a test guards the private list** (`scripts/55_public_check.py`). It fails when a file that is or would be committed names a star that was judged by eye. All commits so far are clean. Five log files on this PC did name such
+  stars and were not ignored by git, so one careless "add everything" would have published them; run logs are now ignored. Alternative: only be careful; not taken, with six automatic runs a day.
+  Limits: it knows star numbers only (not positions or other names) and does not read pictures or PDFs. Tables of the whole star sample are allowed, because they single nobody out.
+- **Checked:** a fresh clone of the public repository, set up exactly as the README says, passes all tests in 53 seconds.
+- **To review:** be able to explain why a planet seen only once usually has a LONG transit (slow orbit), so that a blind spot for short dips costs us little.

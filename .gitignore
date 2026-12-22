@@ -30,3 +30,6 @@ proposal*.pdf
 
 # the scheduled task's one-run-at-a-time lock (in its worktree)
 .auto_run.lock
+
+# run logs of the scheduled task: some name private candidate stars (found 22 Dec by scripts/55_public_check.py)
+results/daily/*.log
