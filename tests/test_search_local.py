@@ -34,3 +34,17 @@ def test_mixed_searches_are_refused(tmp_path):
     (tmp_path / "summary_real.json").write_text(json.dumps(_summary("real", n=4)))
     with pytest.raises(SystemExit):
         mod.run_variants(tmp_path, _summary)
+
+
+# AI-assisted (Claude), 22 Dec
+def test_variants_searched_side_by_side_are_joined_by_a_last_call(tmp_path):
+    """Each process does one variant and must not say that the whole search is complete; the last call joins them."""
+    mod = load_script("20_search_local.py")
+    for v in mod.VARIANTS:
+        mod.run_variants(tmp_path, _summary, variants=(v,), final=False)
+    assert not (tmp_path / "summary_local.json").exists()
+
+    def never(v):
+        raise AssertionError("searched again")
+    assert set(mod.run_variants(tmp_path, never)["variants"]) == set(mod.VARIANTS)
+    assert (tmp_path / "summary_local.json").exists()

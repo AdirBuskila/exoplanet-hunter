@@ -1123,3 +1123,9 @@ Format: date, decision, alternatives, why (with numbers), what to review.
   Limits: it knows star numbers only (not positions or other names) and does not read pictures or PDFs. Tables of the whole star sample are allowed, because they single nobody out.
 - **Checked:** a fresh clone of the public repository, set up exactly as the README says, passes all tests in 53 seconds.
 - **To review:** be able to explain why a planet seen only once usually has a LONG transit (slow orbit), so that a blind spot for short dips costs us little.
+
+## 2026-12-22 (daily task, run 13:30): sectors 73-78 are searched too
+- **Decision 1: six more sectors (73-78), on the PC's CPU.** Reason: the searches should have found about 19 planets with one or two transits and found 8. More stars tell better whether that shortage is real, and may add a candidate.
+  Alternatives: a new GPU training (nothing useful is ready, see run 09:30) or waiting for sector 110. The sector list was chosen before looking at any data: simply the next six going back.
+- **Rules fixed before the search:** same 15 networks, same event rules (`--rules 0.5 45`), cut = the lowest score (steps of 0.01) with at most 0.01 upside-down noise events per light curve, on this search alone. The result is reported whatever it is.
+- **Decision 2: the three passes of a search (real, upside-down, artificial planets) can run side by side** (`20_search_local.py --variant V --threads 5`). Same numbers to the last digit on 60 light curves, about 1.5 times faster.
