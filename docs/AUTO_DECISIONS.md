@@ -1137,3 +1137,13 @@ Format: date, decision, alternatives, why (with numbers), what to review.
 - **Decision 4: no further sectors back in time without looking at the star list first.** 73-78 have few, faint M dwarfs (1.6 planets expected in all).
 - **Decision 5: the "many stars at once" limit (4 times the usual number) stays**, although the two rejected dips had 2-3 times. Changing a limit after seeing the dips it should remove would be tuning on the answer.
 - **To review:** why a shortage of planets is still "about 1 in 100" and not proof; why the score cut differs between searches (each has its own noise).
+
+## 2026-12-22 (daily task, run 21:30): going back further IS worth it; sectors 25-30 are next
+- **Found** (`scripts/56_sector_ranking.py`, `results/sector_ranking_2026-12-22.md`): sectors 1-60 have many bright M dwarfs. Searching 1-72 should find very roughly 119 planets with one or two transits (20.7 in all searches so far).
+  Estimated from star lists only; on the six finished searches the same estimate gives 18.5 instead of 20.7, but one block was wrong by a factor of 2.
+- **Decision 1: search sectors 25-30 next** (about 14,700 light curves, 11 planets expected), because they promise the most per light curve. This would lift the expected number from about 21 to about 32, so the shortage of planets
+  (10 found) becomes clearly real or clearly luck. Alternatives: stop searching and only polish the course parts (these wait for Adir's words anyway); all of 1-72 (about 195,000 light curves: too much before mid-January).
+- **Against it:** other teams have searched these sectors for years, so few finds will be new; and the sample moves further from Adir's original choice (99-108). Reported apart, as before.
+- **Rules fixed before any of these light curves is searched:** same 15 networks and fold table, `--rules 0.5 45`; two halves, 28-30 and 25-27, each with its own cut = lowest score (steps of 0.01) with at most 0.01 upside-down noise events
+  per light curve; checks and limits unchanged; the result is reported whatever it is, and the expected number is calculated again from the real noise (script 33).
+- **To review:** say so if you do not want sectors this old. Be able to explain why a bright star gives more planets (less noise, so shallower dips are visible).

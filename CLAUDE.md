@@ -66,8 +66,11 @@ confirmation needs follow-up by other teams.
   with 1-2 transits (19.1 -> 20.0): not done, don't propose it again. A fresh clone set up as the README says passes all tests. Sector 110 is still not out (22 Dec).
 - 22 Dec 13:30 run (the PC slept 15:06-19:04, finished ~20:20): SECTORS 73-78 SEARCHED in two halves (`results/sectors_73_78_2026-12-22.md`; private `results/candidates/search_2026-12-22_s76_78/`, `_s73_75/`): cuts 0.91 / 0.96, 0 keep, 1 unclear,
   2 rejected (many stars had weak events at that moment). TOTAL NOW: 20.7 planets with 1-2 transits expected, 10 found = 9 known + 1 keep (chance 0.7-1.6%); the 9 are 8 different planets (TOI-198.01 was found in two searches). Unclear dips 9 (4 in 99-108,
-  5 in 73-98). These numbers replace "19.1 / 7 known / 0.4-0.9%" below. Older sectors have few, faint M dwarfs: check the star list before searching more. FASTER SEARCH: `20_search_local.py --variant real|inverted|injected --threads 5` as three
+  5 in 73-98). These numbers replace "19.1 / 7 known / 0.4-0.9%" below. (73-78 have few, faint M dwarfs; sectors 1-60 do not, see the next entry.) FASTER SEARCH: `20_search_local.py --variant real|inverted|injected --threads 5` as three
   processes, then once without `--variant` (~20 min for 2,200 light curves). README, notebook, figures, video draft updated; notebook text changed only, so it was not run again on Kaggle.
+- 22 Dec 21:30 run: SECTOR RANKING from star lists alone (`56_sector_ranking.py`, `results/sector_ranking_2026-12-22.md`): sectors 1-60 are rich (~119 planets with 1-2 transits expected in 1-72; factor 2 uncertain per block), 70-78 the poor exception.
+  NEXT: SEARCH 25-30 (rules fixed in AUTO_DECISIONS, 22 Dec 21:30). Download started: run `34_new_sector.py --sector N` for N = 30 29 28 27 26 25 until each has `data/catalogs_s0NN/complete.txt`; then `--merge 28 29 30 --name s28_30` and
+  `--merge 25 26 27 --name s25_27`, search with `--variant` x 3, then as for 73-78. Then add the yields to script 53. Most finds there will be known objects.
 - 19 Dec 00:01 UTC: run 19 (wide transits) pushed to Kaggle as soon as the GPU week reset; collected 03:00 UTC. By its fixed rule the NORMAL training stays (detector -1.04 points on M dwarfs, AstroNet -2.0;
   `results/wide_transits_2026-12-19.md`). Still to run when the PC is free: script 38 with `unet_detloc_wide_s*` / `astronet_norm_wide_s*` (results/kaggle/2026-12-19/outputs) on the real transits, as information.
 - 19 Dec 05:41: run 20 (repaired physics head, 10 models, ~3 GPU h) collected 06:22 UTC (2.76 GPU h). PASSES its rule: recall 0.897 = 0.897, Rp/Rs error 28.2% -> 6.4%
@@ -130,7 +133,7 @@ confirmation needs follow-up by other teams.
   `baseline.py` (box search, BLS wrapper, metrics), `kaggle_ops.py` (GPU budget, run status).
 - `scripts/01`-`07` (catalog, downloads, baseline, target list, bulk download, dip screen, rotation
   check), `08_evaluate_ensemble.py`, `kaggle_sync_data.py`, `kaggle_run.py`; `kaggle/job/` (GPU notebook).
-  Later scripts (09-55) say in their first lines what they do and how to run them; each is tested (`pytest -q`).
+  Later scripts (09-56) say in their first lines what they do and how to run them; each is tested (`pytest -q`).
 - Model code (29 Nov): `torch_transit.py`, `augment.py`, `model.py`, `losses.py`, `metrics.py`, `train.py`
   (`python -m transit_hunter.train --smoke` for a tiny CPU run). Kaggle `job: train` runs the list in
   `kaggle/job/job.yaml` (`runs:`), outputs in `results/kaggle/<date>/outputs/<run name>/`.

@@ -72,6 +72,21 @@ def known_planets(search: Path, inj: pd.DataFrame, cuts, lc_dir: Path = LC_DIR, 
     return pd.DataFrame({"known": kind.value_counts(), **{c: g.any().groupby(kind).sum() for c, g in rec.items()}}).reindex(KINDS).fillna(0).astype(int)
 
 
+# AI-assisted (Claude), 22 Dec: moved out of main() so that script 56 (which older sectors are worth searching) uses the same rule
+def found_function(rep: pd.DataFrame, hit: np.ndarray, vetted: np.ndarray):
+    """found_at(snr, duration in days) for yields.expected_by_cell: share of injected transits found (`hit`), by SNR and length, times the share that passes the checks."""
+    overall = binned_share(rep["snr"].to_numpy(), hit)
+    length = np.clip(np.searchsorted(LENGTH_EDGES_H, rep["duration"].to_numpy() * 24, side="right") - 1, 0, 2)
+    by_len = [binned_share(rep["snr"].to_numpy()[length == i], hit[length == i]) for i in range(3)]
+    by_len = np.array([np.where(np.isfinite(x), x, overall) for x in by_len])   # (length, SNR)
+
+    def found_at(snr, dur):
+        each = np.array([yields.curve(snr, SNR_EDGES, row * vetted) for row in by_len])
+        i = np.clip(np.searchsorted(LENGTH_EDGES_H, dur * 24, side="right") - 1, 0, 2)
+        return each[i, np.arange(len(snr))]
+    return found_at
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--search", type=Path, required=True)
@@ -107,14 +122,7 @@ def main(argv=None):
         curves[c] = binned_share(rep["snr"].to_numpy(), hit)
         print(f"cut {c}: by duration at SNR >= 7",
               pd.Series(hit[ok]).groupby(pd.cut(rep.loc[ok, "duration"].to_numpy() * 24, [0, 1.5, 2, 3, 4, 6, 24])).mean().round(2).to_dict())
-        length = np.clip(np.searchsorted(LENGTH_EDGES_H, rep["duration"].to_numpy() * 24, side="right") - 1, 0, 2)
-        by_len = [binned_share(rep["snr"].to_numpy()[length == i], hit[length == i]) for i in range(3)]
-        by_len = np.array([np.where(np.isfinite(x), x, curves[c]) for x in by_len])   # (length, SNR)
-
-        def found_at(snr, dur, table=by_len):
-            each = np.array([yields.curve(snr, SNR_EDGES, row * vetted) for row in table])
-            i = np.clip(np.searchsorted(LENGTH_EDGES_H, dur * 24, side="right") - 1, 0, 2)
-            return each[i, np.arange(len(snr))]
+        found_at = found_function(rep, hit, vetted)
         out[c] = yields.expected_by_cell(stars, lcs, found_at,
                                          np.random.default_rng(0), n=a.n, depth_factor=factor, min_duration_d=a.min_hours / 24)
     rng = np.random.default_rng(1)
