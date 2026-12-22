@@ -61,6 +61,9 @@ confirmation needs follow-up by other teams.
 - 21 Dec 21:30 run: UNIT MISTAKE IN EXOFOP'S CTOI TABLE: 1,084 community entries (almost all user "montalto", also "cloutier") list the transit length in DAYS under "hrs"; `exofop.durations_in_days` repairs it, `54_recheck_exofop.py`
   matched all six searches again (`results/exofop_units_2026-12-21.md`): one unclear dip of 79-84 is a listed CTOI (P 17.8 d, confirmed by `50_period_fit.py`). Unclear dips now 8 (4 in 99-108, 4 in 79-98). The other one of 79-84 sits on a
   star with a single-transit TOI; whether both dips are one planet stays open (depths 2 sigma apart; periods of 167 d and more have no data at the other times). Sector 110 is not out yet (21 Dec).
+- 22 Dec 09:30 run: PRIVACY CHECK `55_public_check.py` (`--history` for all commits): fails when a public file singles out a star that was judged by eye; `tests/test_public_check.py` runs it in every full test run.
+  History is clean; five untracked logs in `results/daily/` named private stars, so `results/daily/*.log` is now git-ignored. SHORT DIPS (`results/short_dips_2026-12-22.md`): retraining for dips < 1.5 h would add at most ~1 planet
+  with 1-2 transits (19.1 -> 20.0): not done, don't propose it again. A fresh clone set up as the README says passes all tests. Sector 110 is still not out (22 Dec).
 - 19 Dec 00:01 UTC: run 19 (wide transits) pushed to Kaggle as soon as the GPU week reset; collected 03:00 UTC. By its fixed rule the NORMAL training stays (detector -1.04 points on M dwarfs, AstroNet -2.0;
   `results/wide_transits_2026-12-19.md`). Still to run when the PC is free: script 38 with `unet_detloc_wide_s*` / `astronet_norm_wide_s*` (results/kaggle/2026-12-19/outputs) on the real transits, as information.
 - 19 Dec 05:41: run 20 (repaired physics head, 10 models, ~3 GPU h) collected 06:22 UTC (2.76 GPU h). PASSES its rule: recall 0.897 = 0.897, Rp/Rs error 28.2% -> 6.4%
@@ -123,7 +126,7 @@ confirmation needs follow-up by other teams.
   `baseline.py` (box search, BLS wrapper, metrics), `kaggle_ops.py` (GPU budget, run status).
 - `scripts/01`-`07` (catalog, downloads, baseline, target list, bulk download, dip screen, rotation
   check), `08_evaluate_ensemble.py`, `kaggle_sync_data.py`, `kaggle_run.py`; `kaggle/job/` (GPU notebook).
-  Later scripts (09-54) say in their first lines what they do and how to run them; each is tested (`pytest -q`).
+  Later scripts (09-55) say in their first lines what they do and how to run them; each is tested (`pytest -q`).
 - Model code (29 Nov): `torch_transit.py`, `augment.py`, `model.py`, `losses.py`, `metrics.py`, `train.py`
   (`python -m transit_hunter.train --smoke` for a tiny CPU run). Kaggle `job: train` runs the list in
   `kaggle/job/job.yaml` (`runs:`), outputs in `results/kaggle/<date>/outputs/<run name>/`.
