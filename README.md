@@ -11,7 +11,7 @@ Standard planet searches need repeating dips, so long-period planets are often m
 > marked `# AI-assisted (Claude)`. Claude also ran most experiments on its own. What was done when: [`docs/AI_USAGE.md`](docs/AI_USAGE.md);
 > every decision with its reason: [`docs/AUTO_DECISIONS.md`](docs/AUTO_DECISIONS.md).
 
-## Results so far (21 Dec 2026)
+## Results so far (22 Dec 2026)
 Main number: how many clear transits (signal-to-noise ratio of at least 7) are found when 1% of the empty windows give a false alarm.
 
 | Method | Artificial transits, unseen M dwarfs | Real single transits up to 9.2 h (217) | Longer real ones (55) |
@@ -26,11 +26,11 @@ Main number: how many clear transits (signal-to-noise ratio of at least 7) are f
   **no measurable lead**. Details: [`model_results`](results/model_results_2026-11-29.md), [`known_single_transits`](results/known_single_transits_2026-12-16.md).
 - The transformer does its job: if the light curve farther than 12 hours from the dip is put in random order, TransitUNet finds 10 points fewer dips (4 to 19) than in a control
   where that part is only reversed; for an equally big network without transformer it makes no difference. Details: [`context_use`](results/context_use_2026-12-17.md).
-- The search of 17,284 light curves (sectors 99-108) ends with 10 stars that pass all automatic checks; by eye, 1 is promising and 4 are unclear. Sectors 79-98
-  (about 28,200 more light curves) gave no promising new candidate; the best-looking dip there was stray light after a data gap, now caught by a check.
+- The search of 17,284 light curves (sectors 99-108) ends with 10 stars that pass all automatic checks; by eye, 1 is promising and 4 are unclear. Sectors 73-98
+  (about 32,600 more light curves) gave no promising new candidate; the best-looking dip there was stray light after a data gap, now caught by a check.
   Candidates are not discoveries; no names are published here.
-- Fewer planets than expected: from planet frequencies around small stars, all searches together should find about 19 planets with one or two transits; we found
-  7 known ones and 1 good new dip (that few happens by chance in 0.4 to 0.9% of cases). Part of the gap is our caution: in a blind test the look by eye
+- Fewer planets than expected: from planet frequencies around small stars, all searches together should find about 21 planets with one or two transits; we found
+  10 (8 known planets, one of them in two searches, and 1 good new dip; that few happens by chance in 0.7 to 1.6% of cases, [`numbers`](results/sectors_73_78_2026-12-22.md)). Part of the gap is our caution: in a blind test the look by eye
   rejected no artificial planet but called half of them "unclear" ([`blind_look`](results/blind_look_2026-12-20.md)). Artificial planets pass every check, pixel checks included, in 80-92% of cases,
   and on known planets the estimate holds for one or two transits (8.4 expected, 7 found). Blind spot: dips shorter than 1.5 hours are almost never found (0 of 119);
   closing it would add at most about 1 planet of the kind we look for ([`short_dips`](results/short_dips_2026-12-22.md)).

@@ -1129,3 +1129,11 @@ Format: date, decision, alternatives, why (with numbers), what to review.
   Alternatives: a new GPU training (nothing useful is ready, see run 09:30) or waiting for sector 110. The sector list was chosen before looking at any data: simply the next six going back.
 - **Rules fixed before the search:** same 15 networks, same event rules (`--rules 0.5 45`), cut = the lowest score (steps of 0.01) with at most 0.01 upside-down noise events per light curve, on this search alone. The result is reported whatever it is.
 - **Decision 2: the three passes of a search (real, upside-down, artificial planets) can run side by side** (`20_search_local.py --variant V --threads 5`). Same numbers to the last digit on 60 light curves, about 1.5 times faster.
+- **Changed at 19:10, before any score was seen:** the PC slept for four hours in the middle of the download. So 76-78 (complete) and 73-75 (not yet) are searched as two halves, each with its own cut by the same rule, as was done for 79-84 and 85-88.
+- **Result** (`results/sectors_73_78_2026-12-22.md`): 4,361 light curves, cuts 0.91 (76-78) and 0.96 (73-75). 3 dips pass the automatic checks; by eye (Claude) none is good, 1 unclear, 2 rejected because many stars had weak events at the same
+  moment. Together: 20.7 planets with one or two transits expected, 10 found (chance 0.7-1.6%; before 0.4-0.9%).
+- **Decision 3: count honestly.** One known planet (TOI-198.01) was found in two searches, so "7 known planets" were 6 different ones, and now "9" are 8. README, notebook text, figure and video draft say so. The expected number counts
+  such stars twice too, so the comparison stays fair.
+- **Decision 4: no further sectors back in time without looking at the star list first.** 73-78 have few, faint M dwarfs (1.6 planets expected in all).
+- **Decision 5: the "many stars at once" limit (4 times the usual number) stays**, although the two rejected dips had 2-3 times. Changing a limit after seeing the dips it should remove would be tuning on the answer.
+- **To review:** why a shortage of planets is still "about 1 in 100" and not proof; why the score cut differs between searches (each has its own noise).

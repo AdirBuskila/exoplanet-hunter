@@ -1212,6 +1212,18 @@
    "expected": 3.1,
    "known": 0,
    "new": 0
+  },
+  {
+   "search": "Sectors 76-78",
+   "expected": 0.7,
+   "known": 0,
+   "new": 0
+  },
+  {
+   "search": "Sectors 73-75",
+   "expected": 0.9,
+   "known": 2,
+   "new": 0
   }
  ]
 }

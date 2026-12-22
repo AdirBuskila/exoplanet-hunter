@@ -1,4 +1,4 @@
-DRAFT by Claude (AI), 16 Dec 2026, part 7 updated 18 Dec, for Adir to check, correct and rewrite in his own words. Not Adir's own words. Nothing here is final.
+DRAFT by Claude (AI), 16 Dec 2026, part 7 updated 22 Dec, for Adir to check, correct and rewrite in his own words. Not Adir's own words. Nothing here is final.
 
 # Video script: One dip, no repeat
 
@@ -110,11 +110,11 @@ other checks. They lie close to the plane of the planets' orbits, where asteroid
 A score of 0.96 does not mean 96 percent planet: the network learned in a world where every second window has a transit, and in the sky it is about
 one in 170. And upside-down noise passes the light-curve checks more often than real dips do, so the list as a whole proves nothing. They are candidates, not discoveries. Another telescope has to confirm them.
 
-I also searched older sectors, 79 to 98: about 28,200 more light curves. By eye, no good new candidate there, four unclear. The best-looking dip there was
+I also searched older sectors, 73 to 98: about 32,600 more light curves. By eye, no good new candidate there, five unclear. The best-looking dip there was
 not a planet at all: right after a gap in the data, stray light made the whole image darker, also where there is no star. Now a check looks for that.
 
-Is that a lot or a little? From how common planets are around small stars, all searches together should find about 19 planets with one or two transits.
-We found 7 known ones and one good new dip. So few would happen by chance in less than 1 percent of cases. So I tested my own work three times.
+Is that a lot or a little? From how common planets are around small stars, all searches together should find about 21 planets with one or two transits.
+We found ten: eight known planets, one of them in two searches, and one good new dip. So few would happen by chance in about 1 percent of cases. So I tested my own work three times.
 First, I sent artificial planets through every check, also the pixel checks: 80 to 92 percent pass, so the checks do not throw the planets away.
 Second, I asked how many already known planets the search should have found. For planets with one or two transits the estimate was right: 8.4 expected, 7 found.
 For planets with many short dips it was wrong, because my artificial planets almost never had dips shorter than an hour and a half. An estimate made with artificial
@@ -127,7 +127,7 @@ than the Kepler numbers say.
 
 Source: `results/candidates_search_2026-12-15_2026-12-15.md`, `results/candidates_search_2026-12-16_older_2026-12-16.md`,
 `results/candidates_search_2026-12-17_s85_88_2026-12-17.md`, `results/background_known_2026-12-16.md`, `results/background_ecliptic_2026-12-16.md`,
-`results/expected_yield_2026-12-17_all_checks_*.md`, `results/expected_yield_2026-12-20_all_checks_s79_84.md`,
+`results/expected_yield_2026-12-17_all_checks_*.md`, `results/expected_yield_2026-12-20_all_checks_s79_84.md`, `results/sectors_73_78_2026-12-22.md`,
 `results/blind_look_2026-12-20.md`, `results/full_chain_2026-12-17.md`, `results/known_planet_yield_2026-12-17.md`,
 `results/calibration_2026-12-16.md`.
 
