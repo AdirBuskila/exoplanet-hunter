@@ -320,8 +320,8 @@ been looked at.
   subtracts too much light from the star, which leaves a smooth dip of a few hours. In the older sectors 22 of the 35 dips that had passed all
   other checks were such cases. Flipped light curves cannot show this noise, because asteroids only make dips. We now test whether the empty pixels
   around the star lost the same light; this flags none of 1,191 dips of confirmed planets.
-- **Few planets to find.** From how common planets are around small stars, all our searches together should find about 19 planets with one or two transits
-  (up to 4 Earth radii). They found 7 known planets and 1 good new dip; so few happens by chance in under 1% of cases. Two tests ruled out
+- **Few planets to find.** From how common planets are around small stars, all our searches together should find about 21 planets with one or two transits
+  (up to 4 Earth radii). They found 10: 8 known planets, one of them in two searches, and 1 good new dip; so few happens by chance in about 1% of cases. Two tests ruled out
   two explanations: artificial planets pass every automatic check, the pixel ones too, in 80-92% of cases (`results/full_chain_2026-12-17.md`), and on known planets
   the estimate holds for one or two transits (8.4 expected, 7 found; `results/known_planet_yield_2026-12-17.md`). Part of the gap is the look by eye: in a
   blind test it rejected none of 20 artificial planets but called 11 of them "unclear" (`results/blind_look_2026-12-20.md`). Left open: the planet
@@ -346,7 +346,7 @@ and the number of planets expected and found."""),
 - Planets with periods under 3 days are mostly missed: their transits are too short for this search. Other pipelines cover them.
 - Transits shorter than 1.5 hours are almost never found: 0 of 119 known ones of 1-1.5 hours, because the artificial planets of the training
   data hardly contain such short dips. Training with short dips would hardly help our goal: at most about 1 more planet with one or two
-  transits (19 -> 20 expected), because planets that cross so rarely have slow, long transits (`results/short_dips_2026-12-22.md`).
+  transits (19 -> 20 expected in sectors 79-108), because planets that cross so rarely have slow, long transits (`results/short_dips_2026-12-22.md`).
 - The networks are made for small stars. Transits of bigger stars last longer, and those over about 9 hours are mostly missed. A second look with two
   points averaged into one finds half of them (17% -> 50%) without new training, but costs 3 points on small stars, so the search does not use it
   (`results/two_scales_2026-12-16.md`). Training with 30% longer artificial transits cost 1 point on small stars (0.897 -> 0.887; AstroNet

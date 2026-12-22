@@ -102,7 +102,7 @@ def slides() -> list[tuple[str, str]]:
     """(slide HTML, speaker notes) in order."""
     eq = EQUAL_TERMS[EQUAL_TERMS["flipped_noise_in_training"]].set_index("model")["findable_recall_at_1pct"] * 100
     ours, best = eq["TransitUNet"], eq["AstroNet, batch normalization (strongest baseline)"]
-    planets = json.loads((HERE.parent / "results" / "figures_data.json").read_text(encoding="utf-8"))["yield"]      # 21 Dec: all four searches
+    planets = json.loads((HERE.parent / "results" / "figures_data.json").read_text(encoding="utf-8"))["yield"]      # 22 Dec: all six searches
     expected, known, new = (sum(r[k] for r in planets) for k in ("expected", "known", "new"))
     title = proposal_slide(1).replace("Final project proposal", "DRAFT <span class=\"n\">·</span> Final project")
     title = re.sub(r'<p class="lede">.*?</p>', '<p class="lede">Can a neural network find a planet from a single dip in the light of a star?</p>', title, flags=re.S)
@@ -172,9 +172,9 @@ def slides() -> list[tuple[str, str]]:
       <div class="cols c3" style="margin-top:60px;align-items:start">{stat("0 of 1,191", "dips of confirmed planets rejected", "ok")}{stat("7 of 40", "dips rejected in sectors 99-108")}{stat("22 of 35", "dips rejected in sectors 89-98", "hl")}</div>""", top=250,
                       foot="Source: results/background_known_2026-12-16.md, results/background_ecliptic_2026-12-16.md"), script_notes(7, 1, 2)))
     out.append((frame("How many should there be?", "Fewer planets than the <span class='x'>statistics</span> promise.", f"""
-      <div class="cols c3" style="align-items:start">{stat(f"~{expected:.0f}", "planets with one or two transits expected in all searches (sectors 79-108)", "x")}{stat(f"{known}", "known ones found")}{stat(f"{new}", "good new dip; more may wait among the unclear ones", "hl")}</div>
-      <p class="lede" style="margin-top:60px !important">So few by chance: less than 1 in 100. The checks are not the reason: artificial planets pass them in 80-92% of cases.</p>
-      <p class="lede">In a blind test the look by eye threw out no planet, but called 11 of 20 “unclear”.</p>""", foot="Planets of 0.5-4 Earth radii. Source: results/expected_yield_2026-12-17_all_checks_*.md, results/expected_yield_2026-12-20_all_checks_s79_84.md, results/full_chain_2026-12-17.md, results/blind_look_2026-12-20.md"), script_notes(7, 3)))
+      <div class="cols c3" style="align-items:start">{stat(f"~{expected:.0f}", "planets with one or two transits expected in all searches (sectors 73-108)", "x")}{stat(f"{known}", "known ones found (one of them in two searches)")}{stat(f"{new}", "good new dip; more may wait among the unclear ones", "hl")}</div>
+      <p class="lede" style="margin-top:60px !important">So few by chance: about 1 in 100. The checks are not the reason: artificial planets pass them in 80-92% of cases.</p>
+      <p class="lede">In a blind test the look by eye threw out no planet, but called 11 of 20 “unclear”.</p>""", foot="Planets of 0.5-4 Earth radii. Source: results/expected_yield_2026-12-17_all_checks_*.md, results/expected_yield_2026-12-20_all_checks_s79_84.md, results/sectors_73_78_2026-12-22.md, results/full_chain_2026-12-17.md, results/blind_look_2026-12-20.md"), script_notes(7, 3)))
     out.append((frame("Limits, next steps, use of AI", "What I would do next.", f"""
       <div class="cols c3" style="align-items:stretch">{card("Limits", "Planets with periods under three days are mostly missed. So are transits longer than nine hours, unless the network looks a second time at half the resolution (17% → 50%).")}
       {card("Next", "Give the network the pixel images as a second input: they show when a dip comes from a neighbour star.", "on")}
