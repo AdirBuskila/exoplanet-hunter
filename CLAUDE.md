@@ -78,6 +78,10 @@ confirmation needs follow-up by other teams.
 - 23 Dec 05:30 run: script 57 now also draws the pictures for the look by eye (sheets + other sectors, private `sheets_candidates/`, `other_sectors/`). The s28_30 process started before this change: when it has finished, start its command
   once more (it only adds the pictures); s25_27 gets them by itself. Script 53 now prints the chance of finding so few planets (Poisson, 14% log-normal error of the frequencies; gives the published 0.7% / 1.6%): use it for the new total.
   Sector 27 is partly fetched early by a helper (`download_s27_early.log`) that stops when the older loop reaches 27.
+- 23 Dec 09:30 run: SECTORS 28-30 SEARCHED (6,512 light curves, cut 0.97, 32 dips, 0 pass all checks, so nothing to look at; page `results/sectors_25_30_2026-12-23.md`, its 25-27 column is empty). Totals so far: 25.9 expected, 10 found (0.03% / 0.2%).
+  README, figures, notebook and video still show the totals of 22 Dec (20.7): update them ONCE, when 25-27 is in (add BOTH blocks to `YIELDS`, then script 53 `--collect`, `make_video_deck.py`, `19_build_notebook.py`). REAL vs ARTIFICIAL transits
+  (`58_real_vs_injected.py`): average rank of real ones 0.43 (0.34-0.51), no proven difference; for 1-2 transits 22% above the cut against 33% of equal artificial ones, so the expected numbers may be up to a third too high. Always say this next to the
+  shortage. Script 49 rerun with all searches (12.4 known expected, 9 found, passes); add new blocks to its `SEARCHES`. TOI-785.01 has a wrong length (30 h) in the catalogue.
 - 19 Dec 00:01 UTC: run 19 (wide transits) pushed to Kaggle as soon as the GPU week reset; collected 03:00 UTC. By its fixed rule the NORMAL training stays (detector -1.04 points on M dwarfs, AstroNet -2.0;
   `results/wide_transits_2026-12-19.md`). Still to run when the PC is free: script 38 with `unet_detloc_wide_s*` / `astronet_norm_wide_s*` (results/kaggle/2026-12-19/outputs) on the real transits, as information.
 - 19 Dec 05:41: run 20 (repaired physics head, 10 models, ~3 GPU h) collected 06:22 UTC (2.76 GPU h). PASSES its rule: recall 0.897 = 0.897, Rp/Rs error 28.2% -> 6.4%
