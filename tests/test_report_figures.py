@@ -72,3 +72,11 @@ def test_notebook_pictures_exist():
     src = text.read_text(encoding="utf-8")
     for name in re.findall(r'docs/img/results/(\w+)\.png', src) + re.findall(r'"(upside_down|planet_size|expected_vs_found)"', src):
         assert (REPO / "docs" / "img" / "results" / f"{name}.png").exists()
+
+
+def test_chance_of_so_few_gives_the_published_numbers():
+    m = load_script("53_report_figures.py")
+    for expected, found, luck, both in ((20.7, 10, 0.007, 0.016), (19.1, 8, 0.004, 0.009)):      # results/sectors_73_78, AUTO_DECISIONS 21 Dec
+        a, b = m.chance_of_so_few(expected, found)
+        assert round(a, 3) == luck and round(b, 3) == both
+    assert m.chance_of_so_few(10, 10)[0] > 0.5

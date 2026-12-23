@@ -9,7 +9,8 @@ The steps that every older block of sectors went through by hand (73-88), in the
     4. cut       Adir's rule (13 Dec), here    lowest score (steps of 0.01) with <= 0.01 upside-down events per light curve
     5. vetting   scripts/15 --centroid         all automatic checks on the events above the cut
     6. yield     scripts/33 --pass-curve       how many planets this block should have found
-Then a person (or Claude) looks at every surviving dip: sheets (18), other sectors (23). That part is not automatic.
+    7. pictures  scripts/18 and 23             one pixel sheet per surviving dip, and each star in all its other sectors
+Then a person (or Claude) looks at every surviving dip in those pictures. That part is not automatic.
 
 A step whose result file exists is skipped, so the same command (with the same --date) continues after a stop, and texts written by
 hand into finished reports stay. Logs: results/daily/block_<name>_<step>.log (git-ignored, they name stars).
@@ -71,6 +72,11 @@ def finish(step: str, *procs) -> None:
         raise SystemExit(f"step '{step}' failed (exit codes {codes}); see results/daily/block_*_{step}*.log")
 
 
+def for_the_eye(table: pd.DataFrame) -> pd.DataFrame:
+    """The dips a person has to look at: those that passed every automatic check, best score first."""
+    return table[table["tier"] == "candidate"].sort_values("score", ascending=False)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--sectors", type=int, nargs="+", required=True)
@@ -110,9 +116,20 @@ def main(argv=None):
                               "--pass-curve", RESULTS_DIR / "candidates" / "full_chain" / "pass_curve.csv", "--min-hours", 1.5,
                               "--date", a.date, "--cuts", *dict.fromkeys([cut, 0.9]), "--lc-dir", p["lcs"], "--targets", targets,
                               "--md", p["yield_md"]))
-    tiers = pd.read_csv(p["private"] / "candidates.csv")["tier"].value_counts()
-    print("dips above the cut:\n" + tiers.to_string(), flush=True)
-    print("next: look at every candidate by eye (scripts 18 and 23), then the result page", flush=True)
+    table = pd.read_csv(p["private"] / "candidates.csv")
+    print("dips above the cut:\n" + table["tier"].value_counts().to_string(), flush=True)
+
+    look, todo = for_the_eye(table), []
+    if len(look):
+        chosen = p["private"] / "sheet_candidates.csv"
+        look.to_csv(chosen, index=False)
+        if not (p["private"] / "sheets_candidates" / "index.csv").exists():
+            todo.append(start(a.name, "sheets", "18_vetting_sheets.py", "--events", chosen, "--out-dir", p["private"] / "sheets_candidates"))
+        if not (p["private"] / "other_sectors" / "other_sectors.csv").exists():
+            todo.append(start(a.name, "other_sectors", "23_other_sectors.py", "--events", chosen, "--out-dir", p["private"] / "other_sectors",
+                              "--tics", ",".join(str(int(t)) for t in look["tic"].drop_duplicates())))
+        finish("pictures", *todo)
+    print(f"next: look at the {len(look)} candidate dips by eye (sheets_candidates, other_sectors), then the result page", flush=True)
 
 
 if __name__ == "__main__":

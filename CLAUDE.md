@@ -74,7 +74,10 @@ confirmation needs follow-up by other teams.
 - 23 Dec 01:30 run: ONE COMMAND PER BLOCK, `57_sector_block.py --sectors 28 29 30 --name s28_30 --date 2026-12-23 [--wait]`: merge, search (3 processes), report, cut by Adir's rule, vetting, yield; finished steps are skipped, so the same
   command WITH THE SAME DATE continues after a stop. The cut it computes equals the one used in all six earlier searches. It was left running in the background for s28_30, then s25_27 (logs `results/daily/block_*_main.log`), waiting for the downloads
   (~640 light curves/h per process, two at a time: about 10 h for all). `download_retry.log` = helper that fetches the few failed files. If these processes are gone: finish the downloads (`34_new_sector.py --sector N`, 25-30), then start the two
-  commands again. What stays by hand: sheets (18), other sectors (23), the look by eye, the result page, YIELDS in script 53.
+  commands again. What stays by hand: the look by eye, the result page, YIELDS in script 53.
+- 23 Dec 05:30 run: script 57 now also draws the pictures for the look by eye (sheets + other sectors, private `sheets_candidates/`, `other_sectors/`). The s28_30 process started before this change: when it has finished, start its command
+  once more (it only adds the pictures); s25_27 gets them by itself. Script 53 now prints the chance of finding so few planets (Poisson, 14% log-normal error of the frequencies; gives the published 0.7% / 1.6%): use it for the new total.
+  Sector 27 is partly fetched early by a helper (`download_s27_early.log`) that stops when the older loop reaches 27.
 - 19 Dec 00:01 UTC: run 19 (wide transits) pushed to Kaggle as soon as the GPU week reset; collected 03:00 UTC. By its fixed rule the NORMAL training stays (detector -1.04 points on M dwarfs, AstroNet -2.0;
   `results/wide_transits_2026-12-19.md`). Still to run when the PC is free: script 38 with `unet_detloc_wide_s*` / `astronet_norm_wide_s*` (results/kaggle/2026-12-19/outputs) on the real transits, as information.
 - 19 Dec 05:41: run 20 (repaired physics head, 10 models, ~3 GPU h) collected 06:22 UTC (2.76 GPU h). PASSES its rule: recall 0.897 = 0.897, Rp/Rs error 28.2% -> 6.4%
