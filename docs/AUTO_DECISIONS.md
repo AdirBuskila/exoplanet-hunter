@@ -1191,3 +1191,12 @@ Format: date, decision, alternatives, why (with numbers), what to review.
   taking the known transits out gives most of the gain at once. Rules fixed before that search: same networks and event rules; each block keeps its own score cut; only dips count that were not above the cut before and that do not touch a stretch that was
   replaced (one transit length on each side); then the usual checks and the look by eye. The result is reported whatever it is.
 - **To review:** be able to explain in the video what a paired test is (same star, same dip, only one thing changed), and why the training data decides what the network can recognise.
+
+## 2026-12-23 (daily task, run 21:30): no hidden second planets around known planet hosts; the 18-day dip is likely, not proven
+- **Result of the search decided at 17:30 (its rules were not changed):** 1,255 light curves, 4 new dips, 0 left: 2 belong to a known planet whose catalogued period is slightly off, 1 failed the checks, 1 was rejected by eye (`results/known_hosts_again_2026-12-23.md`).
+- **Decision 1: no new networks for this.** The alternative was training with two transits per window (~10 GPU h and all searches again). Taking the known dips out was the cheap version of that and gave nothing.
+  This does not prove that retraining would give nothing: planets whose neighbour is unknown too are not covered.
+- **Decision 2: the 18-day dip stays "keep (periodic)", called "likely", never "validated".** TRICERATOPS, told the period, gives a 6% chance that it is not a planet on this star; the published limit for "validated" is 1.5%. It used one of the five dips.
+  The size stays about 2.2 Earth radii with a grid that starts lower (the old one stopped right at that value, so it had to be checked).
+- **Repaired:** script 28 found light curves of sectors 99-108 only; it now finds all blocks.
+- **To review:** why a small error in a period grows with the number of orbits, and why "94% planet" is not a discovery.

@@ -21,9 +21,9 @@ import numpy as np
 import pandas as pd
 
 from transit_hunter.centroid import tpf_path
-from transit_hunter.config import DATA, LC_DIR, RESULTS_DIR, ROOT, PipelineConfig
+from transit_hunter.config import DATA, RESULTS_DIR, ROOT, PipelineConfig
 from transit_hunter.dataset import load_binned
-from transit_hunter.download import lc_path
+from transit_hunter.download import star_light_curves
 from transit_hunter.fpp import P_MAX_D, aperture_offsets, prepare_dip, shortest_period, verdict
 
 TRI_PYTHON = ROOT / ".venv_tri" / "v" / "Scripts" / "python.exe"
@@ -31,31 +31,32 @@ CACHE = DATA / "processed" / "triceratops"
 KNOWN_P_MIN = 1.0          # control: pretend the dip was seen once, so nothing is known about the period
 
 
-def prepare(ev, cfg: PipelineConfig, p_min: float | None = None) -> dict:
+def prepare(ev, cfg: PipelineConfig, p_min: float | None = None, p_max: float = P_MAX_D) -> dict:
     """Everything the worker needs for one event (a row with tic, sector, t_start, t_end)."""
     tic, sector = int(ev.tic), int(ev.sector)
-    time, flux = load_binned(lc_path(tic, sector), cfg)
+    files = star_light_curves(tic)                   # every downloaded block of sectors (23 Dec; before: only 99-108)
+    time, flux = load_binned(files[sector], cfg)
     d = prepare_dip(time, flux, ev.t_start, ev.t_end, getattr(ev, "fit_t0", None))
     if p_min is None:
         good = []
-        for p in sorted(LC_DIR.glob(f"TIC{tic}_S*_SPOC.npz")):
+        for p in files.values():
             t, f = load_binned(p, cfg)
             good.append(t[np.isfinite(f)])
         p_min = shortest_period(np.concatenate(good), d["t0"], ev.t_end - ev.t_start)
     with np.load(tpf_path(tic, sector, DATA / "processed" / "tpf")) as z:
         ap = aperture_offsets(z["aperture"], z["target_xy"])
     return dict(tic=tic, sector=sector, t=d["t"], flux=d["flux"], err=d["err"], depth=d["depth"], ap_offsets=ap,
-                p_min=p_min, p_max=P_MAX_D, exptime=cfg.cadence_days)
+                p_min=p_min, p_max=p_max, exptime=cfg.cadence_days)
 
 
-def run_one(ev, cfg, work: Path, n: int, repeats: int, p_min=None) -> dict:
+def run_one(ev, cfg, work: Path, n: int, repeats: int, p_min=None, p_max: float = P_MAX_D) -> dict:
     """Prepare one event, run the worker (cached by file), return a flat row."""
-    stem = f"TIC{int(ev.tic)}_S{int(ev.sector):03d}_{0.5 * (ev.t_start + ev.t_end):.2f}_N{n}"
+    stem = f"TIC{int(ev.tic)}_S{int(ev.sector):03d}_{0.5 * (ev.t_start + ev.t_end):.2f}_N{n}" + (f"_P{p_min:.2f}-{p_max:.2f}" if p_max != P_MAX_D else "")
     inp, out, log = work / f"{stem}.npz", work / f"{stem}.json", work / f"{stem}.log"
     row = dict(tic=int(ev.tic), sector=int(ev.sector), t_mid=0.5 * (ev.t_start + ev.t_end))
     try:
         if not out.exists():
-            np.savez(inp, **prepare(ev, cfg, p_min))
+            np.savez(inp, **prepare(ev, cfg, p_min, p_max))
             with open(log, "w") as fh:
                 subprocess.run([str(TRI_PYTHON), str(ROOT / "scripts" / "triceratops_worker.py"), str(inp.resolve()),
                                 str(out.resolve()), str(n), str(repeats)], cwd=CACHE, stdout=fh, stderr=fh,
@@ -129,6 +130,7 @@ def main():
     ap.add_argument("--n", type=int, default=1_000_000)
     ap.add_argument("--repeats", type=int, default=3)
     ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--period", type=float, help="AI-assisted (Claude), 23 Dec: the period is known (days, +- 1%): for a dip that comes back")
     a = ap.parse_args()
     if a.known and not a.date:
         ap.error("--known needs --date")
@@ -142,7 +144,10 @@ def main():
     print(f"{len(ev)} dips", flush=True)
 
     def one(e):
-        r = run_one(e, cfg, work, a.n, a.repeats, KNOWN_P_MIN if a.known else None)
+        if a.period:
+            r = run_one(e, cfg, work, a.n, a.repeats, 0.99 * a.period, 1.01 * a.period)
+        else:
+            r = run_one(e, cfg, work, a.n, a.repeats, KNOWN_P_MIN if a.known else None)
         print({k: (round(v, 4) if isinstance(v, float) else v) for k, v in r.items()}, flush=True)
         return r
 

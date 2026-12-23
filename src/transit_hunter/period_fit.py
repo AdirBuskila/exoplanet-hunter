@@ -126,10 +126,11 @@ def report(t, f, e, fit: dict) -> dict:
 
 
 def size_grid(t, f, e, fit: dict, rho: float, rho_err: float = 0.2, cadence_d: float = 10 / 1440, inflate: float = 1.0,
-              ks=np.exp(np.linspace(np.log(0.05), np.log(1.0), 45)), n_b: int = 41, n_rho: int = 7) -> dict:
+              ks=np.exp(np.linspace(np.log(0.015), np.log(1.0), 63)), n_b: int = 41, n_rho: int = 7) -> dict:
     """Size of the object when the period is KNOWN: the star's density (in solar units, log error rho_err) then fixes how long a central
     transit lasts, so the length of the dip says how far from the middle it crosses (b), and b decides how deep a given size looks.
-    Weights over a grid of k = Rp/Rs, b (0 to 1 + k, even) and density, circular orbit, even in log k. Use data of one exposure length only.
+    Weights over a grid of k = Rp/Rs, b (0 to 1 + k, even) and density, circular orbit, even in log k
+    (grid from 0.015 since 23 Dec 21:30; it began at 0.05 before, too high for planets under ~2.3 Earth radii at a 0.41-Rsun star). Use data of one exposure length only.
     inflate: factor on the errors (red noise). Returns k, b, weight (flat arrays) and chi2 of the best model with its number of points."""
     import batman
     P, T = fit["period"], fit["duration"]
