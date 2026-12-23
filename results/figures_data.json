@@ -1224,6 +1224,18 @@
    "expected": 0.9,
    "known": 2,
    "new": 0
+  },
+  {
+   "search": "Sectors 28-30",
+   "expected": 5.2,
+   "known": 0,
+   "new": 0
+  },
+  {
+   "search": "Sectors 25-27",
+   "expected": 11.5,
+   "known": 0,
+   "new": 1
   }
  ]
 }

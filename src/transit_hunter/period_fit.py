@@ -10,11 +10,33 @@ import numpy as np
 from .preprocess import detrend, robust_sigma
 
 
-def join(segments, detrend_points: int = 288):
-    """(time, relative flux, noise of one point) of all segments [(time, flux), ...], each detrended and with its own noise level."""
+def near_edge(time, flux, edge_d: float, gap_d: float = 0.3) -> np.ndarray:
+    """True for points closer than edge_d to the start, the end or a gap longer than gap_d. (AI-assisted (Claude), 23 Dec 2026: stray light and
+    the detrending leave false dips there, up to 10 times deeper than a planet; the box search then locks on them.)"""
+    time = np.asarray(time, float)
+    seen = time[np.isfinite(flux)]
+    if edge_d <= 0 or not len(seen):
+        return np.zeros(len(time), bool)
+    g = np.flatnonzero(np.diff(seen) > gap_d)
+    edges = np.concatenate([seen[[0, -1]], seen[g], seen[g + 1]])
+    return np.abs(time[:, None] - edges[None]).min(axis=1) < edge_d
+
+
+def without(time, flux, stretches) -> np.ndarray:
+    """A copy of flux with NaN inside the given (start, end) stretches of time. AI-assisted (Claude), 23 Dec 2026."""
+    time, out = np.asarray(time, float), np.array(flux, float)
+    for start, end in stretches:
+        out[(time >= start) & (time <= end)] = np.nan
+    return out
+
+
+def join(segments, detrend_points: int = 288, edge_d: float = 0.0):
+    """(time, relative flux, noise of one point) of all segments [(time, flux), ...], each detrended and with its own noise level.
+    edge_d: leave out points closer than this many days to an edge or a long gap."""
     t, f, e = [], [], []
     for time, flux in segments:
         rel = detrend(np.asarray(flux, float), detrend_points)
+        rel = np.where(near_edge(time, flux, edge_d), np.nan, rel)
         ok = np.isfinite(rel)
         t.append(np.asarray(time, float)[ok]); f.append(rel[ok]); e.append(np.full(ok.sum(), robust_sigma(rel)))
     i = np.argsort(np.concatenate(t))
@@ -22,9 +44,10 @@ def join(segments, detrend_points: int = 288):
 
 
 def frequency_periods(p_min: float, p_max: float, dur_d: float, baseline_d: float) -> np.ndarray:
-    """Trial periods, evenly spaced in frequency: the last transit moves by at most a quarter of the duration between neighbours."""
-    n = int(np.ceil((1 / p_min - 1 / p_max) / (0.25 * dur_d / baseline_d))) + 1
-    return 1 / np.linspace(1 / p_max, 1 / p_min, n)
+    """Trial periods, evenly spaced in log period: the last transit moves by at most a quarter of the duration between neighbours.
+    Until 23 Dec 2026 the steps were a factor P (in days) too wide: an 18-day signal over six years fell between two trial periods."""
+    n = int(np.ceil(np.log(p_max / p_min) / (0.25 * dur_d / baseline_d))) + 1
+    return p_min * np.exp(np.linspace(0.0, np.log(p_max / p_min), n))
 
 
 def bls(t, f, e, periods, durations) -> dict:

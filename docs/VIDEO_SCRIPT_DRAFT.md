@@ -110,17 +110,17 @@ other checks. They lie close to the plane of the planets' orbits, where asteroid
 A score of 0.96 does not mean 96 percent planet: the network learned in a world where every second window has a transit, and in the sky it is about
 one in 170. And upside-down noise passes the light-curve checks more often than real dips do, so the list as a whole proves nothing. They are candidates, not discoveries. Another telescope has to confirm them.
 
-I also searched older sectors, 73 to 98: about 32,600 more light curves. By eye, no good new candidate there, five unclear. The best-looking dip there was
+I also searched older sectors, 73 to 98: about 32,600 more light curves. By eye, no good new candidate there, five unclear. Then sectors 25 to 30, 14,000 more: one good dip, which comes back about every 18 days, and four unclear. The best-looking dip there was
 not a planet at all: right after a gap in the data, stray light made the whole image darker, also where there is no star. Now a check looks for that.
 
-Is that a lot or a little? From how common planets are around small stars, all searches together should find about 21 planets with one or two transits.
-We found ten: eight known planets, one of them in two searches, and one good new dip. So few would happen by chance in about 1 percent of cases. So I tested my own work three times.
+Is that a lot or a little? From how common planets are around small stars, all searches together should find about 37 planets with one or two transits.
+We found eleven: eight known planets, one of them in two searches, and two good new dips. That is far too few to be bad luck. So I tested my own work three times.
 First, I sent artificial planets through every check, also the pixel checks: 80 to 92 percent pass, so the checks do not throw the planets away.
-Second, I asked how many already known planets the search should have found. For planets with one or two transits the estimate was right: 8.4 expected, 7 found.
-For planets with many short dips it was wrong, because my artificial planets almost never had dips shorter than an hour and a half. An estimate made with artificial
+Second, I asked how many already known planets the search should have found. For planets with one or two transits my estimate said about 15, and I found 9.
+So my estimate is too high: strong real dips pass the limit less often than equally strong artificial ones, and I do not know why yet. For planets with many short dips it was also wrong, because my artificial planets almost never had dips shorter than an hour and a half. An estimate made with artificial
 planets is only good for the kinds of planets you put in. Third, a blind test of the look by eye, with 20 artificial planets and 20 noise dips mixed. No planet was thrown out, but
-11 of the 20 were called "unclear". So some planets may wait among my unclear dips. The rest of the gap may mean that such planets are rarer around these stars
-than the Kepler numbers say.
+11 of the 20 were called "unclear". So some planets may wait among my unclear dips. Whatever is left may mean that such planets are rarer around these stars
+than the Kepler numbers say, but I cannot claim that.
 [ADIR: the judge in the blind test was a fresh Claude agent, not you: say so. Which explanation do you believe?]
 
 [Do not show star names before the candidates are on ExoFOP.]
@@ -128,7 +128,8 @@ than the Kepler numbers say.
 Source: `results/candidates_search_2026-12-15_2026-12-15.md`, `results/candidates_search_2026-12-16_older_2026-12-16.md`,
 `results/candidates_search_2026-12-17_s85_88_2026-12-17.md`, `results/background_known_2026-12-16.md`, `results/background_ecliptic_2026-12-16.md`,
 `results/expected_yield_2026-12-17_all_checks_*.md`, `results/expected_yield_2026-12-20_all_checks_s79_84.md`, `results/sectors_73_78_2026-12-22.md`,
-`results/blind_look_2026-12-20.md`, `results/full_chain_2026-12-17.md`, `results/known_planet_yield_2026-12-17.md`,
+`results/sectors_25_30_2026-12-23.md`, `results/real_vs_injected_2026-12-23.md`,
+`results/blind_look_2026-12-20.md`, `results/full_chain_2026-12-17.md`, `results/known_planet_yield_2026-12-23.md`,
 `results/calibration_2026-12-16.md`.
 
 ## 8. Limits, next steps, use of AI

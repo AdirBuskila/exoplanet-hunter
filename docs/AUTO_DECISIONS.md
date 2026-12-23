@@ -1169,3 +1169,14 @@ Format: date, decision, alternatives, why (with numbers), what to review.
   includes "no gap" and a correction chosen after the result is not a test. With it, 17 instead of 26 planets would be expected, and 10 found would be a 4-6% case instead of a 0.2% case.
 - **Decision 2: README, figures, notebook and video get new totals only when sectors 25-27 are in** (later today), once instead of twice.
 - **To review:** be able to explain in the video why "we found fewer planets than expected" can be the fault of the estimate: it was measured on planets we made ourselves.
+
+## 2026-12-23 (daily task, run 13:30): a second good dip, a bug in the period fit, and our expected numbers fail their own test
+- **Decision 1: one dip of sectors 25-27 is "keep (periodic)", 4 are unclear, 14 rejected** (looked at by Claude; private list). The good one was first suspected to be a telescope moment, because 151 stars had weak events in the same half day.
+  The control removed that suspicion: at any other time as many stars (2%) show a dip that strong. It then turned out to repeat every ~18 days, with dips at the predicted times in three later sectors.
+- **Evidence:** a blind period search over 8-30 days finds the same period (17.2, against at most 14.4 in 14 scrambled copies and 11.1 upside down). Of 19,977 random timings one does as well in the later sectors.
+- **Against it:** the depths differ more than their errors, a stretch of stray light was masked by hand, and papers are not searched yet (ExoFOP and NASA's table of confirmed planets do not list it). Because the period is known it is a normal periodic candidate, not a single transit.
+- **Decision 2: bug fixed** in `period_fit.frequency_periods` (trial periods too far apart by a factor of the period in days). Found because the period search did NOT confirm the 18 days, and the period itself scored higher than the "best" one. Scripts 50 and 51
+  rerun: no earlier conclusion changes. New options `--mask` and `--edge-d` in script 50.
+- **Decision 3: we no longer say that our estimate holds for known planets.** With all eight searches 14.8 known planets with one or two transits are expected and 9 found (95% range 10-20): the rule written on 17 Dec is failed. README, notebook, figure and
+  video draft now say that the expected number (37.4, against 11 found) is too high at least in part. Alternative: multiply the estimate by the measured factor (0.20 / 0.37, giving about 20); not done, because the factor was seen before it was chosen and its cause is unknown.
+- **To review:** be able to explain why a check that fails is worth reporting, and why known planets test the search without needing to know how common planets are.

@@ -359,3 +359,5 @@ at the end of this file. Decisions with their reasons: `docs/AUTO_DECISIONS.md`.
   (15% -> 12%) of the video draft corrected. Run 22 (notebook with the pictures): 17 of 17 cells ran, 9 minutes; AstroNet 57% (66% in run 21) at that small scale: luck.
 - 21 Dec 21:30 (daily task): 1,084 community entries of ExoFOP give the transit length in days under "hrs" (`exofop.durations_in_days`, script 54, `results/exofop_units_2026-12-21.md`). All searches matched again: one unclear dip of
   79-84 is a listed CTOI (17.8 d); unclear dips 9 -> 8. No GPU job; sector 110 not out yet.
+- 23 Dec 13:30 (daily task): sectors 25-27 searched (`results/sectors_25_30_2026-12-23.md`): 1 good dip that repeats every ~18 days, 4 unclear. Period-fit bug fixed (trial periods too coarse). The expected numbers fail the known-planet check
+  (14.8 expected, 9 found). No GPU job.
