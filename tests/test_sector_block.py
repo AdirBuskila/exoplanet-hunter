@@ -1,4 +1,5 @@
 # AI-assisted (Claude): tests for scripts/57_sector_block.py (one command per block of sectors). 23 Dec 2026.
+import pandas as pd
 import pytest
 
 from conftest import load_script
@@ -46,3 +47,9 @@ def test_a_failed_step_stops_the_chain():
     m.finish("search", Done(0), Done(0))
     with pytest.raises(SystemExit):
         m.finish("search", Done(0), Done(1), Done(0))
+
+
+def test_only_dips_that_passed_every_check_are_drawn():
+    m = load_script("57_sector_block.py")
+    t = pd.DataFrame(dict(tic=[1, 2, 3, 4], score=[0.97, 0.99, 0.98, 0.99], tier=["candidate", "known", "candidate", "blend"]))
+    assert list(m.for_the_eye(t)["tic"]) == [3, 1]

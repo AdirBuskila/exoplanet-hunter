@@ -74,6 +74,14 @@ def one_or_two(text: str) -> tuple[float, int]:
     return float(m.group(1)), int(m.group(2))
 
 
+def chance_of_so_few(expected: float, found: int, rate_error: float = 0.14) -> tuple[float, float]:
+    """How often luck alone gives `found` planets or fewer when `expected` is the true average (Poisson), and the same when the
+    average itself is uncertain by `rate_error` (log-normal: the 14% error of the planet frequencies)."""
+    from scipy.stats import norm, poisson
+    x = norm.ppf((np.arange(4000) + 0.5) / 4000)
+    return float(poisson.cdf(found, expected)), float(poisson.cdf(found, expected * np.exp(rate_error * x)).mean())
+
+
 def flipped_rates(text: str) -> list[dict]:
     """Mean and range of the upside-down windows that pass, from the table "Detector | AstroNet | ... + flipped" of the results file.
     (The runs without upside-down training were scored for this afterwards, so their run folders do not hold the numbers.)"""
@@ -248,7 +256,7 @@ def draw_yield(d):
         ax.barh(i + 0.18, r["new"], 0.32, left=r["known"], color="#6a4ce2", edgecolor=SURFACE, lw=1.5 if r["new"] else 0, label="Found: new, looks good" if i == 0 else None)
         ax.annotate(f"{r['expected']:.1f}", (r["expected"], i - 0.18), (6, 0), textcoords="offset points", va="center")
         ax.annotate(f"{r['known'] + r['new']}", (r["known"] + r["new"], i + 0.18), (6, 0), textcoords="offset points", va="center")
-    ax.set_yticks(range(len(rows)), [r["search"] for r in rows], color=INK), ax.set_ylim(len(rows) - 0.4, -0.6), ax.set_xlim(0, 9)
+    ax.set_yticks(range(len(rows)), [r["search"] for r in rows], color=INK), ax.set_ylim(len(rows) - 0.4, -0.6), ax.set_xlim(0, max(9, 1.12 * max(max(r["expected"], r["known"] + r["new"]) for r in rows)))
     ax.grid(axis="x", color=GRID, lw=1), ax.set_xlabel("Number of planets"), ax.legend(loc="lower right", frameon=False)
     return f
 
@@ -269,6 +277,9 @@ def main(argv=None):
     for name, draw in FIGURES.items():
         draw(d).savefig(a.out / f"{name}.png", dpi=130, facecolor=SURFACE)
         print(a.out / f"{name}.png")
+    exp, found = sum(r["expected"] for r in d["yield"]), sum(r["known"] + r["new"] for r in d["yield"])
+    luck, both = chance_of_so_few(exp, found)
+    print(f"planets with one or two transits: {exp:.1f} expected, {found} found; chance of so few {luck:.1%} (with the error of the frequencies {both:.1%})")
 
 
 if __name__ == "__main__":
