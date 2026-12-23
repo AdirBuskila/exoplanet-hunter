@@ -1,6 +1,6 @@
 # AI-assisted (Claude), 21 Dec 2026: period fit over all sectors for a candidate whose dip comes back.
 """Usage (writes only to the PRIVATE, git-ignored folder):
-    python scripts/50_period_fit.py --tic <star> --duration-h 2.3 --out-dir results/candidates/period_fit [--p-min 1 --p-max 30 --nulls 14]
+    python scripts/50_period_fit.py --tic <star> --duration-h 2.3 --out-dir results/candidates/period_fit [--p-min 1 --p-max 30 --nulls 14 --edge-d 0.5]
 
 Joins the star's 2-minute light curves and its cached full-frame ones (script 23 downloads them), runs BLS on them, on the same data upside
 down, and on `nulls` copies in which every sector is moved by a random time (src/transit_hunter/period_fit.py). Writes numbers and a picture.
@@ -30,10 +30,10 @@ def segments_of(tic: int) -> dict:
 
 
 def one(job):
-    kind, seed, segs, periods, durs = job
+    kind, seed, segs, periods, durs, edge = job
     if kind == "shifted":
         segs = pf.shifted(segs, np.random.default_rng(seed))
-    t, f, e = pf.join(segs)
+    t, f, e = pf.join(segs, edge_d=edge)
     return kind, pf.bls(t, -f if kind == "flipped" else f, e, periods, durs)
 
 
@@ -74,24 +74,27 @@ def main(argv=None):
     ap.add_argument("--nulls", type=int, default=14)
     ap.add_argument("--star", type=float, nargs=2, action="append", metavar=("RADIUS", "MASS"), default=[],
                     help="star in solar units: also fit the object's size (repeat it when catalogues disagree)")
+    ap.add_argument("--mask", type=float, nargs=2, action="append", metavar=("START", "END"), default=[],
+                    help="leave out this stretch of time (BTJD), e.g. stray light seen in the pictures; say so when quoting the result")
+    ap.add_argument("--edge-d", type=float, default=0.0, help="leave out points this many days from an edge or gap (0.5 when stray light at an edge wins)")
     ap.add_argument("--workers", type=int, default=14)
     a = ap.parse_args(argv)
-    lcs = segments_of(a.tic)
+    lcs = {k: (t, pf.without(t, f, a.mask)) for k, (t, f) in segments_of(a.tic).items()}
     segs, T = list(lcs.values()), a.duration_h / 24
-    t, f, e = pf.join(segs)
+    t, f, e = pf.join(segs, edge_d=a.edge_d)
     periods = pf.frequency_periods(a.p_min, a.p_max, T, t[-1] - t[0])
     durs = T * np.array([0.7, 1.0, 1.4])
     print(f"{len(lcs)} sectors, {len(t)} points, {len(periods)} periods", flush=True)
-    jobs = [("real", 0, segs, periods, durs), ("flipped", 0, segs, periods, durs)]
-    jobs += [("shifted", s, segs, periods, durs) for s in range(a.nulls)]
+    jobs = [("real", 0, segs, periods, durs, a.edge_d), ("flipped", 0, segs, periods, durs, a.edge_d)]
+    jobs += [("shifted", s, segs, periods, durs, a.edge_d) for s in range(a.nulls)]
     with ProcessPoolExecutor(a.workers) as pool:
         res = list(pool.map(one, jobs))
     best, null = res[0][1], [r["snr"] for k, r in res if k == "shifted"]
     fit = pf.refine(t, f, e, best["period"], best["t0"], best["duration"])
     rep = pf.report(t, f, e, fit)
-    out = dict(tic=a.tic, sectors=[f"{s} {src}" for s, src in lcs], bls=best, flipped_snr=res[1][1]["snr"], shifted_snr=sorted(null), fit=fit, **rep)
+    out = dict(tic=a.tic, masked=a.mask, edge_d=a.edge_d, sectors=[f"{s} {src}" for s, src in lcs], bls=best, flipped_snr=res[1][1]["snr"], shifted_snr=sorted(null), fit=fit, **rep)
     # Size: only sectors with images of 10 minutes or shorter (from sector 27 on; 30-minute images smear a short dip).
-    ts, fs, es = pf.join([v for (s, _), v in lcs.items() if s >= 27])
+    ts, fs, es = pf.join([v for (s, _), v in lcs.items() if s >= 27], edge_d=a.edge_d)
     out["size"] = []
     for radius, mass in a.star:
         g = pf.size_grid(ts, fs, es, fit, star_density(mass, radius))

@@ -48,3 +48,11 @@ AI-assisted (Claude), script 51. Sizes in Earth radii.
 - But it is almost surely **grazing**, and the object is then at least about 15 Earth radii (star size from the TESS catalogue) or 20 (from Gaia), more likely 20-26. All 24
   confirmed planets above are below 14. So a small star or brown dwarf is more likely than a planet; the light curve alone cannot decide.
 - The pixel test cannot place the dip well (star too faint): the missing light lies 4.8 +- 4.1 arcseconds from our star.
+
+## Correction, 23 Dec 2026: the trial periods were too far apart
+- `frequency_periods` left out a factor of the period, so an 18-day signal over six years could fall between two trial periods. It did: a real one scored 12.2 instead of 16.7. The steps are now right, with a test. The searches
+  themselves never used this function.
+- Everything that did use it was run again. The 24 planets: size / published size still 1.01 in the middle (68%: 0.97 to 1.08, before 0.99 to 1.06); published size inside our 95% range 2 of 24 (before 5), called grazing 3 (before 2),
+  odd and even differ 0 (before 0). One planet newly in the list is far off (1.80, called grazing), so 21 of 24 are within 10%, before 22. The table above is the old run. The 95% ranges are even more clearly too narrow.
+- The repeating dip of sectors 79-84: folded signal 34 (before 22), copies with moved sectors at most 12.1 (before 10.8), upside down 10.5. The conclusion stays.
+- The repeating star with a listed 17.8-day object (21 Dec): folded signal 34 (before 31.6), same period; copies with moved sectors at most 21.0. The conclusion stays.

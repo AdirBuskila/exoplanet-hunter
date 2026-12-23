@@ -27,14 +27,16 @@ Main number: how many clear transits (signal-to-noise ratio of at least 7) are f
 - The transformer does its job: if the light curve farther than 12 hours from the dip is put in random order, TransitUNet finds 10 points fewer dips (4 to 19) than in a control
   where that part is only reversed; for an equally big network without transformer it makes no difference. Details: [`context_use`](results/context_use_2026-12-17.md).
 - The search of 17,284 light curves (sectors 99-108) ends with 10 stars that pass all automatic checks; by eye, 1 is promising and 4 are unclear. Sectors 73-98
-  (about 32,600 more light curves) gave no promising new candidate; the best-looking dip there was stray light after a data gap, now caught by a check.
+  (about 32,600 more light curves) gave no promising new candidate; the best-looking dip there was stray light after a data gap, now caught by a check. Sectors 25-30
+  (13,927 more) gave one good dip, which repeats about every 18 days, and 4 unclear ones ([`sectors_25_30`](results/sectors_25_30_2026-12-23.md)).
   Candidates are not discoveries; no names are published here.
-- Fewer planets than expected: from planet frequencies around small stars, all searches together should find about 21 planets with one or two transits; we found
-  10 (8 known planets, one of them in two searches, and 1 good new dip; that few happens by chance in 0.7 to 1.6% of cases, [`numbers`](results/sectors_73_78_2026-12-22.md)). Part of the gap is our caution: in a blind test the look by eye
-  rejected no artificial planet but called half of them "unclear" ([`blind_look`](results/blind_look_2026-12-20.md)). Artificial planets pass every check, pixel checks included, in 80-92% of cases,
-  and on known planets the estimate holds for one or two transits (8.4 expected, 7 found). Blind spot: dips shorter than 1.5 hours are almost never found (0 of 119);
+- Fewer planets than expected: from planet frequencies around small stars, all searches together should find about 37 planets with one or two transits; we found
+  11 (8 known planets, one of them in two searches, and 2 good new dips, [`numbers`](results/sectors_25_30_2026-12-23.md)). **Our estimate is too high, at least in part:** of the known planets it promises 14.8 and we found 9,
+  and strong real transits pass our score limit less often than equally strong artificial ones ([`real_vs_injected`](results/real_vs_injected_2026-12-23.md)); the cause is still open. Another part is our caution: in a blind test the look by eye
+  rejected no artificial planet but called half of them "unclear" ([`blind_look`](results/blind_look_2026-12-20.md)). Artificial planets pass every check, pixel checks included, in 80-92% of cases.
+  Blind spot: dips shorter than 1.5 hours are almost never found (0 of 119);
   closing it would add at most about 1 planet of the kind we look for ([`short_dips`](results/short_dips_2026-12-22.md)).
-  Details: [`full_chain`](results/full_chain_2026-12-17.md), [`known_planet_yield`](results/known_planet_yield_2026-12-17.md).
+  Details: [`full_chain`](results/full_chain_2026-12-17.md), [`known_planet_yield`](results/known_planet_yield_2026-12-23.md).
 - Two repairs tested on 19 Dec: giving the physics head the noise level cuts its planet-size error from 28% to 6% with the same detection (now recommended,
   [`physics_head_run20`](results/physics_head_run20_2026-12-19.md)); training with longer transits costs 1-2 points on M dwarfs, so it is not used
   ([`wide_transits`](results/wide_transits_2026-12-19.md)).

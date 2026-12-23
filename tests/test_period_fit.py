@@ -68,3 +68,31 @@ def test_size_with_a_known_period():
     g = pf.size_grid(*folded(0.45, 1.15), rho=4.0, n_rho=3, n_b=21)           # grazing: only a wide range of sizes, not a false small planet
     lo, hi = quantiles(g["k"], g["weight"], [0.02, 0.98])
     assert lo < 0.45 < hi and hi - lo > 0.1
+
+
+# AI-assisted (Claude), 23 Dec 2026
+def test_edge_points_are_left_out_only_when_asked():
+    t = np.concatenate([np.arange(0, 10, 1 / 144), np.arange(12, 20, 1 / 144)])
+    y = 1 + 1e-4 * np.random.default_rng(0).normal(size=len(t))
+    bad = pf.near_edge(t, y, 0.5)
+    for c, expected in ((0.2, True), (5, False), (9.8, True), (12.3, True), (16, False), (19.8, True)):
+        assert bad[np.argmin(np.abs(t - c))] == expected
+    assert not pf.near_edge(t, y, 0.0).any()
+    a, b = pf.join([(t, y)])[0], pf.join([(t, y)], edge_d=0.5)[0]
+    assert len(a) == len(t) and len(b) == (~bad).sum()
+
+
+def test_a_masked_stretch_no_longer_wins():
+    segs = star()
+    segs[1][1][(segs[1][0] > 266) & (segs[1][0] < 266.4)] -= 0.4           # stray light: much deeper than the planet
+    assert abs(fitted(segs)[1]["period"] - 7.3) > 0.002
+    clean = [(t, pf.without(t, f, [(265.5, 267)])) for t, f in segs]
+    assert abs(fitted(clean)[1]["period"] - 7.3) < 0.002
+    assert np.isfinite(segs[1][1]).all()                                   # the input is not changed
+
+
+def test_trial_periods_are_fine_enough_for_long_periods():
+    dur, span = 0.12, 2200.0
+    p = pf.frequency_periods(8, 30, dur, span)
+    assert p[0] == 8 and abs(p[-1] - 30) < 1e-9
+    assert (np.diff(p) / p[:-1] * span).max() <= 0.2501 * dur              # drift of the last transit = span * dP / P
