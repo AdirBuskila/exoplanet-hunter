@@ -117,7 +117,7 @@ Is that a lot or a little? From how common planets are around small stars, all s
 We found eleven: eight known planets, one of them in two searches, and two good new dips. That is far too few to be bad luck. So I tested my own work three times.
 First, I sent artificial planets through every check, also the pixel checks: 80 to 92 percent pass, so the checks do not throw the planets away.
 Second, I asked how many already known planets the search should have found. For planets with one or two transits my estimate said about 15, and I found 9.
-So my estimate is too high: strong real dips pass the limit less often than equally strong artificial ones, and I do not know why yet. For planets with many short dips it was also wrong, because my artificial planets almost never had dips shorter than an hour and a half. An estimate made with artificial
+So my estimate is too high, and I found one reason. I trained the network with at most one dip per window. When a star has a second planet and two dips fall into the same week, the network trusts both less: detection drops from 61 to 39 percent. For known planets whose dips stand alone, my estimate is right: about 8 expected, 9 found. For planets with many short dips it was also wrong, because my artificial planets almost never had dips shorter than an hour and a half. An estimate made with artificial
 planets is only good for the kinds of planets you put in. Third, a blind test of the look by eye, with 20 artificial planets and 20 noise dips mixed. No planet was thrown out, but
 11 of the 20 were called "unclear". So some planets may wait among my unclear dips. Whatever is left may mean that such planets are rarer around these stars
 than the Kepler numbers say, but I cannot claim that.
@@ -128,7 +128,7 @@ than the Kepler numbers say, but I cannot claim that.
 Source: `results/candidates_search_2026-12-15_2026-12-15.md`, `results/candidates_search_2026-12-16_older_2026-12-16.md`,
 `results/candidates_search_2026-12-17_s85_88_2026-12-17.md`, `results/background_known_2026-12-16.md`, `results/background_ecliptic_2026-12-16.md`,
 `results/expected_yield_2026-12-17_all_checks_*.md`, `results/expected_yield_2026-12-20_all_checks_s79_84.md`, `results/sectors_73_78_2026-12-22.md`,
-`results/sectors_25_30_2026-12-23.md`, `results/real_vs_injected_2026-12-23.md`,
+`results/sectors_25_30_2026-12-23.md`, `results/real_vs_injected_2026-12-23.md`, `results/second_dip_2026-12-23.md`, `results/same_star_copies_2026-12-23.md`,
 `results/blind_look_2026-12-20.md`, `results/full_chain_2026-12-17.md`, `results/known_planet_yield_2026-12-23.md`,
 `results/calibration_2026-12-16.md`.
 

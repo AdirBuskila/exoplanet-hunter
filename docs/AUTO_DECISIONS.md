@@ -1180,3 +1180,14 @@ Format: date, decision, alternatives, why (with numbers), what to review.
 - **Decision 3: we no longer say that our estimate holds for known planets.** With all eight searches 14.8 known planets with one or two transits are expected and 9 found (95% range 10-20): the rule written on 17 Dec is failed. README, notebook, figure and
   video draft now say that the expected number (37.4, against 11 found) is too high at least in part. Alternative: multiply the estimate by the measured factor (0.20 / 0.37, giving about 20); not done, because the factor was seen before it was chosen and its cause is unknown.
 - **To review:** be able to explain why a check that fails is worth reporting, and why known planets test the search without needing to know how common planets are.
+
+## 2026-12-23 (daily task, run 17:30): why known planets are missed: two dips in one window
+- **Found with two tests, rules written before any score.** (1) Copies of a known planet's transit, planted in its own light curve, score as low as the real one, so the cause is the light curve, not the transit (`results/same_star_copies_2026-12-23.md`).
+  (2) The same artificial transit is found in 61% of cases when alone and in 39% with an equal one 1-3 days away; taking the star's own transits out repairs the gap (`results/second_dip_2026-12-23.md`).
+- **Why:** the training windows held one planted transit or none, never two. This was a design choice of Claude.
+- **Decision 1: say again that our estimate holds, but only for planets that are alone in their window** (8.4 expected, 9 found; with a neighbour 6.4 and 0). This split was chosen after seeing the numbers, and every text that uses it says or links that. The total (37.4) is not
+  corrected: that needs the share of planets with a close neighbour. The effect is too small to close the gap to 11.
+- **Decision 2: next, search the light curves of known planet hosts again with their known transits taken out** (1,314 light curves, on the CPU). Alternative: train 15 new networks with two transits per window (~10 GPU h and all searches again); not now, because
+  taking the known transits out gives most of the gain at once. Rules fixed before that search: same networks and event rules; each block keeps its own score cut; only dips count that were not above the cut before and that do not touch a stretch that was
+  replaced (one transit length on each side); then the usual checks and the look by eye. The result is reported whatever it is.
+- **To review:** be able to explain in the video what a paired test is (same star, same dip, only one thing changed), and why the training data decides what the network can recognise.

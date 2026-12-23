@@ -31,8 +31,9 @@ Main number: how many clear transits (signal-to-noise ratio of at least 7) are f
   (13,927 more) gave one good dip, which repeats about every 18 days, and 4 unclear ones ([`sectors_25_30`](results/sectors_25_30_2026-12-23.md)).
   Candidates are not discoveries; no names are published here.
 - Fewer planets than expected: from planet frequencies around small stars, all searches together should find about 37 planets with one or two transits; we found
-  11 (8 known planets, one of them in two searches, and 2 good new dips, [`numbers`](results/sectors_25_30_2026-12-23.md)). **Our estimate is too high, at least in part:** of the known planets it promises 14.8 and we found 9,
-  and strong real transits pass our score limit less often than equally strong artificial ones ([`real_vs_injected`](results/real_vs_injected_2026-12-23.md)); the cause is still open. Another part is our caution: in a blind test the look by eye
+  11 (8 known planets, one of them in two searches, and 2 good new dips, [`numbers`](results/sectors_25_30_2026-12-23.md)). **Our estimate is too high, at least in part:** of the known planets it promises 14.8 and we found 9.
+  One cause is found: the networks were trained with at most one dip per 7-day window, and a second equal dip nearby lowers the detection of the first from 61% to 39%
+  ([`second_dip`](results/second_dip_2026-12-23.md)). For known planets without such a neighbour the estimate holds (8.4 expected, 9 found); with one, 6.4 were expected and none found. How much of the gap this closes is not calculated yet. Another part is our caution: in a blind test the look by eye
   rejected no artificial planet but called half of them "unclear" ([`blind_look`](results/blind_look_2026-12-20.md)). Artificial planets pass every check, pixel checks included, in 80-92% of cases.
   Blind spot: dips shorter than 1.5 hours are almost never found (0 of 119);
   closing it would add at most about 1 planet of the kind we look for ([`short_dips`](results/short_dips_2026-12-22.md)).
