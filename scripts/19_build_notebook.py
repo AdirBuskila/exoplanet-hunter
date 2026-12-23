@@ -323,8 +323,8 @@ been looked at.
 - **Few planets to find.** From how common planets are around small stars, all our searches together should find about 37 planets with one or two transits
   (up to 4 Earth radii). They found 11: 8 known planets, one of them in two searches, and 2 good new dips. That is far too few to be bad luck. The automatic checks are not the
   reason: artificial planets pass them, the pixel ones too, in 80-92% of cases (`results/full_chain_2026-12-17.md`). But our estimate is too high: of the already known planets with one or two
-  transits it promises 14.8, and we found 9 (`results/known_planet_yield_2026-12-23.md`). Strong real transits pass our score limit less often than equally strong artificial ones
-  (`results/real_vs_injected_2026-12-23.md`), and we do not know why yet. Another part of the gap is the look by eye: in a
+  transits it promises 14.8, and we found 9 (`results/known_planet_yield_2026-12-23.md`). One cause is found: we trained with at most one dip per window, and a second equal dip 1-3 days away
+  lowers the detection of the first from 61% to 39% (`results/second_dip_2026-12-23.md`). Known planets without such a neighbour are found as often as promised (8.4 expected, 9 found). Another part of the gap is the look by eye: in a
   blind test it rejected none of 20 artificial planets but called 11 of them "unclear" (`results/blind_look_2026-12-20.md`). Also open: the planet
   frequencies themselves. More upside-down dips than real ones (92 against 40) pass the light-curve checks, so the
   list as a whole is not a detection: each candidate needs its own evidence.

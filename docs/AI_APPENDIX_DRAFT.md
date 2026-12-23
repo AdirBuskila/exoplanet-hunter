@@ -52,6 +52,7 @@ reject. All are in `docs/AUTO_DECISIONS.md` with the evidence and a "to review" 
 - One "good" dip was stray light behind a data gap; a new caution marks such dips. (17 Dec)
 - A dip that repeats every 10.7 days was first judged "good" by eye. A fit over all sectors showed that it only grazes its star and is probably a small star or a brown dwarf, not a planet. (21 Dec)
 - Two slides of the video draft still showed old numbers after the results had changed; the planet slide now reads them from the results file. (21 Dec)
+- The networks were trained with at most one dip per window, so stars with two transits close together score too low. This was a design choice of the AI that nobody questioned until known planets were missing. (23 Dec)
 
 ## What I learned from working this way
 **[Adir: your own words.]**
