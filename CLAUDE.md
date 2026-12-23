@@ -90,7 +90,11 @@ confirmation needs follow-up by other teams.
 - 23 Dec 17:30 run: CAUSE FOUND why known planets are missed (`results/second_dip_2026-12-23.md`, scripts 59 + 60, each run as 4 `--part i/4` processes, then once without): the networks were trained with at most ONE transit per 7-day window; a second equal dip
   1-3 days away lowers the share above the cut from 61% to 39% (paired, -28 to -17 points). Not the cause: brightness, slow noise, wrong catalogue depths. Known planets with 1-2 transits: no other known transit within 7 d 8.4 expected, 9 found; with one 6.4 and 0 (split made
   afterwards). So the estimate holds for LONE planets (this replaces "never say that it holds"); 37.4 is too high by an unknown amount, and this effect alone does not close the gap to 11.
-  NEXT, FIRST: search the 1,314 light curves of known planet hosts again with their catalogued transits taken out (`take_out` in script 60, `catalogued_transits` in 59; ~15 min in 4 processes). Rules fixed in AUTO_DECISIONS (23 Dec 17:30).
+  DONE 21:30 (next entry): search the 1,314 light curves of known planet hosts again with their catalogued transits taken out (`take_out` in script 60, `catalogued_transits` in 59; ~15 min in 4 processes). Rules fixed in AUTO_DECISIONS (23 Dec 17:30).
+- 23 Dec 21:30 run: KNOWN HOSTS SEARCHED AGAIN without their known dips (`61_known_hosts_again.py`, `results/known_hosts_again_2026-12-23.md`): 1,255 light curves, 4 new dips, 0 left. Totals unchanged (37.4 expected, 11 found, 13 unclear). Don't propose it again; no
+  retraining with two transits per window for now. Catalogue periods drift: for ~1 in 10 known planets the predicted time is off by half a transit or more (the check of the estimate is not affected). Script 15 has `--pool` (all events of the search, for the
+  many-stars test), script 28 `--period` and finds light curves of every block. The 18-day keep: FPP 6%, NFPP 1.5% (likely, NOT validated), 2.1-2.3 Earth radii (private note). NEXT: its literature check (whole tables only, never send its number),
+  then the course deliverables: read notebook, video draft and README once from start to end for consistency.
 - 19 Dec 00:01 UTC: run 19 (wide transits) pushed to Kaggle as soon as the GPU week reset; collected 03:00 UTC. By its fixed rule the NORMAL training stays (detector -1.04 points on M dwarfs, AstroNet -2.0;
   `results/wide_transits_2026-12-19.md`). Still to run when the PC is free: script 38 with `unet_detloc_wide_s*` / `astronet_norm_wide_s*` (results/kaggle/2026-12-19/outputs) on the real transits, as information.
 - 19 Dec 05:41: run 20 (repaired physics head, 10 models, ~3 GPU h) collected 06:22 UTC (2.76 GPU h). PASSES its rule: recall 0.897 = 0.897, Rp/Rs error 28.2% -> 6.4%
@@ -153,7 +157,7 @@ confirmation needs follow-up by other teams.
   `baseline.py` (box search, BLS wrapper, metrics), `kaggle_ops.py` (GPU budget, run status).
 - `scripts/01`-`07` (catalog, downloads, baseline, target list, bulk download, dip screen, rotation
   check), `08_evaluate_ensemble.py`, `kaggle_sync_data.py`, `kaggle_run.py`; `kaggle/job/` (GPU notebook).
-  Later scripts (09-60) say in their first lines what they do and how to run them; each is tested (`pytest -q`).
+  Later scripts (09-61) say in their first lines what they do and how to run them; each is tested (`pytest -q`).
 - Model code (29 Nov): `torch_transit.py`, `augment.py`, `model.py`, `losses.py`, `metrics.py`, `train.py`
   (`python -m transit_hunter.train --smoke` for a tiny CPU run). Kaggle `job: train` runs the list in
   `kaggle/job/job.yaml` (`runs:`), outputs in `results/kaggle/<date>/outputs/<run name>/`.

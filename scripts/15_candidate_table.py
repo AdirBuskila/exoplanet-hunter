@@ -164,6 +164,8 @@ def main(argv=None):
     ap.add_argument("--centroid-min-snr", type=float, default=5.0)
     ap.add_argument("--symmetry", type=Path, help="per-light-curve table of scripts/16_dip_bump_symmetry.py "
                     "(adds the 'clean, no strong bump' row to the noise table)")
+    ap.add_argument("--pool", type=Path, help="AI-assisted (Claude), 23 Dec: all events of the whole search, for the test 'many stars at "
+                    "once', when --events holds only a few stars (script 61); inverted_events.csv beside it serves the flipped events")
     args = ap.parse_args(argv)
     folder = args.events.parent
     vet, nbs = _script("11_vet_events.py"), _script("13_neighbour_check.py")
@@ -173,7 +175,7 @@ def main(argv=None):
     print(f"{len(ev)} events with score >= {args.min_score:g}; light-curve checks ...", flush=True)
     out = vet.vet_events(ev, vet.star_table(load_targets(args.targets)), PipelineConfig(max_nan_frac=args.max_nan_frac),
                          args.lc_dir)
-    out = add_burst_flag(out, all_ev)   # AI-assisted (Claude), 15 Dec: many stars dipping at once = spacecraft
+    out = add_burst_flag(out, pd.read_csv(args.pool) if args.pool else all_ev)   # AI-assisted (Claude), 15 Dec: many stars dipping at once = spacecraft
     out.to_csv(folder / "vetted.csv", index=False)
 
     print("nearby stars ...", flush=True)
@@ -227,6 +229,8 @@ def main(argv=None):
     n_lc = n_flip = flipped = None
     if (folder / "inverted_events.csv").exists():
         inv = all_inv = pd.read_csv(folder / "inverted_events.csv")
+        if args.pool:
+            all_inv = pd.read_csv(args.pool.with_name("inverted_events.csv"))
         inv = inv[inv["score"] >= args.min_score].reset_index(drop=True)
         n_flip = len(inv)
         if not args.no_flipped:
