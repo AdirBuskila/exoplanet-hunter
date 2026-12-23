@@ -1154,3 +1154,10 @@ Format: date, decision, alternatives, why (with numbers), what to review.
 - **Checked:** its score cut equals the one used in all six earlier searches (0.96, 0.97, 0.93, 0.97, 0.91, 0.96). The whole chain ran on a test block of 30 light curves, including a stop in the middle.
 - **Not automatic on purpose:** the look by eye. A dip that passes the automatic checks is not yet a candidate.
 - **To review:** be able to explain the cut: turn every light curve upside down, so real dips cannot trigger; what still triggers is noise; take the lowest score at which this happens at most once per 100 light curves.
+
+## 2026-12-23 (daily task, run 05:30): the "1 in 100" of the planet shortage can be recalculated
+- **Decision: the chance of finding so few planets is now calculated in `scripts/53_report_figures.py`**, with a test. Until now no script in the repository produced it. The new function gives the published numbers again:
+  20.7 expected and 10 found = 0.7%, or 1.6% with the error of the planet frequencies; before sectors 73-78, 0.4% and 0.9%.
+- **How:** Poisson statistics (counting rare events); the 14% error of the frequencies is a log-normal spread of the expected number. A normal (Gaussian) spread would give 2.0% instead of 1.6%, so say "about 1 to 2 in 100", not more exactly.
+- **Also:** the block script draws the pictures for the look by eye itself. The judgement stays separate. No search rule changed.
+- **To review:** be able to say in one sentence what the 1.6% means: if our expected number is right, luck alone would give 10 planets or fewer in about 1 to 2 of 100 such projects.
