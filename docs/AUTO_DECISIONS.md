@@ -1161,3 +1161,11 @@ Format: date, decision, alternatives, why (with numbers), what to review.
 - **How:** Poisson statistics (counting rare events); the 14% error of the frequencies is a log-normal spread of the expected number. A normal (Gaussian) spread would give 2.0% instead of 1.6%, so say "about 1 to 2 in 100", not more exactly.
 - **Also:** the block script draws the pictures for the look by eye itself. The judgement stays separate. No search rule changed.
 - **To review:** be able to say in one sentence what the 1.6% means: if our expected number is right, luck alone would give 10 planets or fewer in about 1 to 2 of 100 such projects.
+
+## 2026-12-23 (daily task, run 09:30): the expected number of planets may be too high; it is not changed, but this is said
+- **Found:** sectors 28-30 give no candidate and none of the 16 known planets with one or two transits (3.0 expected). So real transits were compared with artificial ones of the same strength and length (`scripts/58_real_vs_injected.py`).
+  Average rank of the real ones 0.43, 95% range 0.34-0.51 (0.5 = alike). For planets with one or two transits, 22% of the real transits and 33% of the artificial ones are above the cut (range of the gap -30 to +6 points).
+- **Decision 1: keep the expected numbers, and always name this doubt beside them.** By the rule fixed before the ranks were calculated, there is no proven difference. Alternative: multiply the expected number by 0.67; not done, because the range
+  includes "no gap" and a correction chosen after the result is not a test. With it, 17 instead of 26 planets would be expected, and 10 found would be a 4-6% case instead of a 0.2% case.
+- **Decision 2: README, figures, notebook and video get new totals only when sectors 25-27 are in** (later today), once instead of twice.
+- **To review:** be able to explain in the video why "we found fewer planets than expected" can be the fault of the estimate: it was measured on planets we made ourselves.
