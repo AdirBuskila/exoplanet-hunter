@@ -10,7 +10,7 @@ stages:
     detail: ~90% of clear test dips, ~80% of real known ones
     status: done
   - title: Write the search program
-    detail: Scans whole light curves, 425 tests pass
+    detail: Scans whole light curves, 426 tests pass
     status: done
   - title: Train 15 copies of the detector
     detail: All 15 trained (89-94% of clear dips on unseen stars)
@@ -19,7 +19,7 @@ stages:
     detail: 64,211 light curves searched (sectors 25-30, 73-109)
     status: done
   - title: Check the dips it finds
-    detail: "2 good dips, 12 unclear; long paper lists checked"
+    detail: "2 good dips, 12 unclear; sectors 31-36 come next"
     status: now
   - title: Submit candidates, notebook, video
     detail: Notebook, figures ready; video drafted; due 14 Feb
