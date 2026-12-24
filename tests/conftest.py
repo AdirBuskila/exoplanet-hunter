@@ -14,7 +14,7 @@ def load_script(name, module_name=None):
     search job stopped because test_search_report could not find scripts/10_search_report.py."""
     path = REPO / "scripts" / name
     if not path.exists():
-        pytest.skip(f"scripts/{name} is not shipped here (e.g. the Kaggle health check)")
+        pytest.skip(f"scripts/{name} is not shipped here (e.g. the Kaggle health check)", allow_module_level=True)
     spec = importlib.util.spec_from_file_location(module_name or path.stem, path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)

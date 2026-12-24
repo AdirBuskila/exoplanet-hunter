@@ -105,7 +105,8 @@ class InjectionDataset(Dataset):
         x       float32 [2, window]  channel 0: detrended flux in units of the noise sigma (missing -> 0);
                                      channel 1: 1 where the point is real, 0 where it is missing
         y       float32 scalar       1 if a transit was injected
-        mask    float32 [window]     1 on in-transit points
+        mask    float32 [window]     1 on in-transit points (of both transits, if a second one was planted)
+        mask_main float32 [window]   the same for the first transit only: the one the physics head describes
         params  float32 [7]          depth, duration (days), t0 position in [0,1], Rp/Rs, impact parameter b,
                                      star density (solar), planet radius (R_earth); zeros if y=0.
                                      The last two are 0 without a star table.
@@ -184,11 +185,15 @@ class InjectionDataset(Dataset):
     def __len__(self):
         return len(self.index)
 
-    def _render(self, t, f0, p, spots, flares, lo, hi):
-        """f0 x transit x spots + flares -> clip flare peaks like clean() -> detrend -> normalize."""
+    def _render(self, t, f0, p, spots, flares, lo, hi, second=None):
+        """f0 x transit(s) x spots + flares -> clip flare peaks like clean() -> detrend -> normalize.
+        Returns rel, x, sigma, mask of the first transit, mask of the second (all False without one)."""
         cfg = self.cfg
         f, in_transit = (inject(t, f0, p, exp_time_days=cfg.cadence_days) if p is not None
                          else (f0.copy(), np.zeros(f0.size, bool)))
+        in_second = np.zeros(f0.size, bool)
+        if second is not None:   # AI-assisted (Claude), 24 Dec
+            f, in_second = inject(t, f, second, exp_time_days=cfg.cadence_days)
         if spots is not None:
             f = f * spots
         if flares is not None:
@@ -201,7 +206,29 @@ class InjectionDataset(Dataset):
             f = fill_small_gaps(f, cfg.max_gap_points)
         rel = detrend(f, round(cfg.detrend_window_days / cfg.cadence_days))[lo:hi]
         x, sigma = normalize(rel)
-        return rel, x, sigma, in_transit[lo:hi]
+        return rel, x, sigma, in_transit[lo:hi], in_second[lo:hi]
+
+    # AI-assisted (Claude), 24 Dec: a second transit in the same window (training only, cfg.p_second_transit)
+    def _draw_second(self, rng, p, t_min: float, t_max: float):
+        """(depth ratio, period, mid-time) of a second transit of the same star, never closer than second_min_gap_d."""
+        cfg = self.cfg
+        same = rng.random() < 0.5
+        ratio = 1.0 if same else float(rng.uniform(*cfg.second_depth_range))
+        period = p.period if same else float(np.exp(rng.uniform(*np.log(cfg.period_range))))
+        before = max(p.t0 - cfg.second_min_gap_d - t_min, 0.0)      # allowed time left and right of the first one
+        after = max(t_max - p.t0 - cfg.second_min_gap_d, 0.0)
+        if before + after <= 0:
+            return None
+        u = rng.uniform(0, before + after)
+        return ratio, period, (t_min + u if u < before else p.t0 + cfg.second_min_gap_d + u - before)
+
+    @staticmethod
+    def _second_of(p, second):
+        """The second transit, sized from the first (so the SNR curriculum scales both)."""
+        if p is None or second is None:
+            return None
+        ratio, period, t0 = second
+        return replace(p, t0=t0, rp=p.rp * np.sqrt(ratio), period=period, a_rs=p.a_rs * (period / p.period) ** (2 / 3))
 
     def get_numpy(self, i: int) -> dict:
         cfg = self.cfg
@@ -212,7 +239,7 @@ class InjectionDataset(Dataset):
         rng = np.random.default_rng([self.seed, 0 if self.deterministic else self.epoch, i])
 
         lo, hi = cfg.pad, cfg.pad + cfg.window
-        y, params, snr, p = 0.0, np.zeros(7, np.float32), 0.0, None
+        y, params, snr, p, second = 0.0, np.zeros(7, np.float32), 0.0, None, None
         rho_used, rp_earth = 0.0, 0.0
         if rng.random() < self.p_inject:
             margin = 0.05 * (t[hi - 1] - t[lo])  # keep the mid-time away from the very edge
@@ -232,6 +259,8 @@ class InjectionDataset(Dataset):
                                                              rho_used, cfg.rp_earth_range, cfg.period_range,
                                                              cfg.b_max, cfg.max_rp_rs)
             y = 1.0
+            if self.augment and cfg.p_second_transit > 0 and rng.random() < cfg.p_second_transit:
+                second = self._draw_second(rng, p, t[lo] + margin, t[hi - 1] - margin)
 
         # Labelled negatives (training only): drawn after the transit so the transit draw is unchanged
         spots = flares = None
@@ -250,37 +279,37 @@ class InjectionDataset(Dataset):
             f = 2.0 * np.nanmedian(f) - f
 
         def measure(p):
-            rel, x, sigma, mask = self._render(t, f, p, spots, flares, lo, hi)
+            rel, x, sigma, mask, mask2 = self._render(t, f, p, spots, flares, lo, hi, self._second_of(p, second))
             snr = 0.0
             if p is not None:
                 n_in = int((mask & np.isfinite(rel)).sum())
                 depth = true_depth(t[lo:hi], p, cfg.cadence_days)   # right for grazing transits too
                 snr = depth / sigma * np.sqrt(max(n_in, 0))
-            return rel, x, sigma, mask, snr
+            return rel, x, sigma, mask, mask2, snr
 
-        rel, x, sigma, mask, snr = measure(p)
+        rel, x, sigma, mask, mask2, snr = measure(p)
         # SNR curriculum: a transit below the current floor is made bigger (depth ~ rp^2, so rp x sqrt(ratio))
         if p is not None and self.snr_floor > 0 and 0 < snr < self.snr_floor:
             k = min(np.sqrt(self.snr_floor / snr) * 1.05, cfg.max_rp_rs / p.rp)
             if k > 1:
                 p = replace(p, rp=p.rp * k)
                 rp_earth *= k
-                rel, x, sigma, mask, snr = measure(p)
+                rel, x, sigma, mask, mask2, snr = measure(p)
         valid = np.isfinite(rel)
         if p is not None:
             depth = true_depth(t[lo:hi], p, cfg.cadence_days)
             t0_pos = (p.t0 - t[lo]) / (t[hi - 1] - t[lo])
             params = np.array([depth, p.duration, t0_pos, p.rp, p.b, rho_used, rp_earth], np.float32)
         if self.augment and flares is None and rng.random() < cfg.p_flip:   # a reversed flare is unphysical
-            x, mask, valid = x[::-1].copy(), mask[::-1].copy(), valid[::-1].copy()
+            x, mask, mask2, valid = x[::-1].copy(), mask[::-1].copy(), mask2[::-1].copy(), valid[::-1].copy()
             params[2] = 1.0 - params[2] if p is not None else 0.0
         return dict(x=x.astype(np.float32), valid=valid.astype(np.float32), y=np.float32(y),
-                    mask=mask.astype(np.float32), params=params, snr=np.float32(snr), time=t[lo:hi],
+                    mask=(mask | mask2).astype(np.float32), mask_main=mask.astype(np.float32), params=params, snr=np.float32(snr), time=t[lo:hi],
                     sigma=sigma, transit=p, flare=flares is not None, spots=spots is not None)
 
     def __getitem__(self, i: int) -> dict:
         d = self.get_numpy(i)
         return dict(x=torch.from_numpy(np.stack([d["x"], d["valid"]])), y=torch.tensor(d["y"]),
-                    mask=torch.from_numpy(d["mask"]), params=torch.from_numpy(d["params"]),
+                    mask=torch.from_numpy(d["mask"]), mask_main=torch.from_numpy(d["mask_main"]), params=torch.from_numpy(d["params"]),
                     snr=torch.tensor(d["snr"]), sigma=torch.tensor(np.float32(d["sigma"])),
                     flare=torch.tensor(float(d["flare"])))

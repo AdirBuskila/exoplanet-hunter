@@ -45,4 +45,12 @@ def test_this_repository_names_no_private_star(check):
     private = check.private_stars(REPO / "results" / "candidates")
     if not private or not (REPO / ".git").exists():
         pytest.skip("the private lists exist only on Adir's PC")
-    assert check.check_files(REPO, private) == {}
+    periods = check.private_periods(REPO / "results" / "candidates", REPO / "data" / "raw" / "tce_tables")
+    assert check.check_files(REPO, private, periods) == {}
+
+
+def test_exact_public_periods_of_open_dips_are_found(check):
+    periods = {12.34567, 2345.67}                                                       # made up
+    assert check.periods_given("a wrong period (12.35 days)", periods) == 1
+    assert check.periods_given("P 12.3457 d and dips 2,346 days apart", periods) == 2
+    assert check.periods_given("about every 12 days, 12.3 d, 12.35 hours, 12.36 days", periods) == 0
