@@ -27,6 +27,7 @@ def test_a_group_counts_only_when_all_its_parts_are_there_and_the_rule_is_applie
     groups = {k: s.join(tmp_path, k) for k in ("one", "two")}
     assert groups["one"][0] == 0.61 and len(groups["one"][1]) == 40
     text = s.report(groups, "2000-01-01")
+    assert "| two in 10% |" in s.report(groups, "2000-01-01", "two in 10%")
     assert "WORKS" in text and "+1.00 (+1.00 to +1.00)" in text
     assert "NOT shown" in s.report({"one": groups["one"], "two": groups["one"]}, "2000-01-01")
     with pytest.raises(ValueError):
