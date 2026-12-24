@@ -32,8 +32,8 @@ these long-period planets. We train a neural network to spot one dip in a light 
 over time) of small red stars (M dwarfs).
 
 **This notebook** reruns the project at demo scale: about 600 light curves of one TESS sector instead of
-17,284 of ten sectors, a far shorter training. It runs end to end on a free Colab or Kaggle GPU
-in well under an hour. The full-scale numbers are shown next to the demo numbers at the end."""),
+17,284 of ten sectors, a far shorter training. It runs end to end on a free Kaggle GPU
+in well under an hour (tested there; it is written to run on Colab too, but that was not tried yet). The full-scale numbers are shown next to the demo numbers at the end."""),
     (MD, """## 1. Setup
 Clones the project repository and installs it (the code lives in the package `transit_hunter`).
 On a machine where the repository is already the working folder, nothing is cloned."""),
@@ -326,7 +326,7 @@ been looked at.
   transits it promises 14.8, and we found 9 (`results/known_planet_yield_2026-12-23.md`). One cause is found: we trained with at most one dip per window, and a second equal dip 1-3 days away
   lowers the detection of the first from 61% to 39% (`results/second_dip_2026-12-23.md`). Training with a second dip in 10% of the transit windows
   largely cures this (58% instead of 23% found on test stars) with no clear loss on single dips (88.8% against 89.7%), so we recommend it for a future search; ours used the older training
-  (`results/two_transit_training_2026-12-24-dose10.md`). Known planets without such a neighbour are found as often as promised (8.4 expected, 9 found). Another part of the gap is the look by eye: in a
+  (`results/two_transit_training_2026-12-24-dose10.md`). On 154 real transits of known planets, each next to the planet's previous or following one, it finds 67% instead of 39% (`results/real_neighbours_2026-12-24.md`). Known planets without such a neighbour are found as often as promised (8.4 expected, 9 found). Another part of the gap is the look by eye: in a
   blind test it rejected none of 20 artificial planets but called 11 of them "unclear" (`results/blind_look_2026-12-20.md`). Also open: the planet
   frequencies themselves. In sectors 99-108 more upside-down dips than real ones (92 against 40) pass the light-curve checks, so the
   list as a whole is not a detection: each candidate needs its own evidence.

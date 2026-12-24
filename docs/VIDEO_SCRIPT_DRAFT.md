@@ -116,7 +116,7 @@ made the whole image darker, also where there is no star. Now a check looks for 
 Is that a lot or a little? From how common planets are around small stars, all searches together should find about 37 planets with one or two transits.
 We found twelve: nine known ones, one of them in two searches, and two good new dips. That is far too few to be bad luck, so I tested my own work.
 First, the checks: 80 to 92 percent of artificial planets pass all of them. Second, the already known planets: my estimate promised about 15, and I found 9 of those. So the estimate is too high, and I found one reason.
-I trained the network with at most one dip per window. When two dips fall into the same week, it trusts both less: detection drops from 61 to 39 percent. I tested a cure: showing two dips in one training window out of ten. On test stars, detection next to a second dip rises from 23 to 58 percent, with no clear loss on single dips. My search was done before that. For known planets whose dips stand alone, the estimate is right: about 8 expected, 9 found.
+I trained the network with at most one dip per window. When two dips fall into the same week, it trusts both less: detection drops from 61 to 39 percent. I tested a cure: showing two dips in one training window out of ten. On test stars, detection next to a second dip rises from 23 to 58 percent, with no clear loss on single dips. On 154 real transits of known planets it rises from 39 to 67. My search was done before that. For known planets whose dips stand alone, the estimate is right: about 8 expected, 9 found.
 Third, a blind test of the look by eye: no artificial planet was thrown out, but 11 of 20 were called "unclear". One of my unclear dips has since turned out to be a known planet candidate.
 What is left may mean that such planets are rarer around these stars than the Kepler numbers say, but I cannot claim that.
 [ADIR: the judge in the blind test was a fresh Claude agent, not you: say so. Which explanation do you believe?]
@@ -126,7 +126,7 @@ What is left may mean that such planets are rarer around these stars than the Ke
 Source: `results/candidates_search_2026-12-15_2026-12-15.md`, `results/candidates_search_2026-12-16_older_2026-12-16.md`,
 `results/candidates_search_2026-12-17_s85_88_2026-12-17.md`, `results/background_known_2026-12-16.md`, `results/background_ecliptic_2026-12-16.md`,
 `results/expected_yield_2026-12-17_all_checks_*.md`, `results/expected_yield_2026-12-20_all_checks_s79_84.md`, `results/sectors_73_78_2026-12-22.md`,
-`results/sectors_25_30_2026-12-23.md`, `results/real_vs_injected_2026-12-23.md`, `results/second_dip_2026-12-23.md`, `results/literature_2026-12-24.md`, `results/same_star_copies_2026-12-23.md`,
+`results/sectors_25_30_2026-12-23.md`, `results/real_vs_injected_2026-12-23.md`, `results/second_dip_2026-12-23.md`, `results/literature_2026-12-24.md`, `results/same_star_copies_2026-12-23.md`, `results/real_neighbours_2026-12-24.md`,
 `results/blind_look_2026-12-20.md`, `results/full_chain_2026-12-17.md`, `results/known_planet_yield_2026-12-23.md`,
 `results/calibration_2026-12-16.md`.
 

@@ -37,47 +37,13 @@ confirmation needs follow-up by other teams.
   (floor 15 -> 0 over 60% of epochs), time reversal, ensemble of 5 + temperature scaling planned.
   "Findable" = SNR >= 7; checkpoints chosen by val recall at 1% FPR on findable transits.
   Ablations planned: no recon loss, no physics head, no flares/spots.
-- **The full diary of all runs is in `docs/HISTORY.md`** (read the part you need, not all of it). Below: the state on 17 Dec 2026.
+- **The full diary of all runs is in `docs/HISTORY.md`** (read the part you need, not all of it). Below: the state on 24 Dec 2026.
 
-### Open work after the pause (Adir paused heavy work 17 Dec 18:50; said the PC is free 20 Dec ~13:50 via a PR comment)
-- 20 Dec 17:30 run: pause block removed, full test suite 359 passed on `auto/2026-12-20` (after rebuilding `presentation/video_DRAFT.html`), PRs 43-46 merged.
-  The search of sectors 79-84 was restarted (same command; "injected" goes on from the saved parts): `20_search_local.py --models data/processed/models_cf_inv
-  --catalog-dir data/catalogs_s79_84 --lc-dir data/processed/lc_s79_84 --out results/kaggle/2026-12-17/local_search_s79_84`. Then its report and cut, as for 85-88.
-- Done in the same run: script 38 with run 19's wide models (long real transits 17% -> 61%; run 19 decision stands, `results/known_single_transits_wide_2026-12-20.md`;
-  script 38 overwrites `data/processed/known_transits/scores.npz`: final detectors' scores restored from `run17_backup/`), script 42 `--models` on run 20 (real depth error 445% -> 12.0%,
-  `results/physics_head_noise_2026-12-20.md`), blind look judged by a fresh agent (planets 9 keep / 11 unclear / 0 reject, noise 4 / 6 / 10, `results/blind_look_2026-12-20.md`).
-- 20 Dec 21:30 run: 79-84 search DONE (6,452 light curves). Cut 0.97 by Adir's rule (0.96 gives 0.0107 flipped events per light curve); 126 dips on 58 stars, 6 pass all checks;
-  by eye 1 keep (a dip that repeats every ~10.7 d over 2 years: periodic, outside the single-transit niche), 2 unclear (stars with a listed object), 3 rejected; private
-  `results/candidates/search_2026-12-20_s79_84/` (by_eye_2026-12-20.csv). Expected yield at 0.97 only 3.1 planets with 1-2 transits (6.5 at 0.9): noisier sectors, cut costs more.
-  Script 27 on runs 19-20: depth_in_noise -0.1 point (95% -1.3 to +1.3) over stars; wide -1.0 (-2.6 to +0.5). Decisions stand.
-- 21 Dec 09:30 run: PERIOD FIT (`period_fit.py`, `50_period_fit.py --star R M`; tested on 24 confirmed planets, script 51, `results/period_fit_check_2026-12-21.md`: size within 10% for 22). The periodic keep of 79-84 is
-  a real 10.7 d signal but grazing and at least ~15 Earth radii: downgraded to "probably a small star or brown dwarf" (private note in `results/candidates/period_fit/`). So 79-84 has 0 keeps.
-  The course notebook now trains with `depth_in_noise` (sections 5-7; `plot_steps` did not hand over the noise level: fixed); run 21 = that notebook on a Kaggle GPU: every cell ran (6 min); at that scale the size error is no better than the old head's (25% vs 19%, 44 dips), and the notebook says so.
-- 21 Dec 13:30 run: STAR-NOISE TEST (`variability.py`, script 52, `results/star_noise_2026-12-21.md`): a noise model of each star does NOT separate planets from noise that passed the checks (AUC 0.55 at equal
-  strength, 257 + 257 dips). No verdict changed; don't try more light-curve-only tests on the unclear dips, they need new data or pixels. Expected yield with 79-84: 19.1 planets with 1-2 transits, found 7 known + 1 good
-  (chance 0.4-0.9%). README, notebook text, video draft, PLAN updated. Full tests fastest as 5 parallel pytest processes over the test files (~1 min).
-- 21 Dec 17:30 run: FINAL FIGURES: `53_report_figures.py` draws five pictures (`docs/img/results/`) from `results/figures_data.json`; `--collect` rebuilds that file from the raw runs (only on Adir's PC). After a new search or
-  yield table: add it to `YIELDS` there, run `--collect`, then `presentation/make_video_deck.py` (its planet slide reads the same file) and `19_build_notebook.py`. Run 22 = the notebook with these pictures: every cell ran (21 Dec, 0.2 GPU h).
-- 21 Dec 21:30 run: UNIT MISTAKE IN EXOFOP'S CTOI TABLE: 1,084 community entries (almost all user "montalto", also "cloutier") list the transit length in DAYS under "hrs"; `exofop.durations_in_days` repairs it, `54_recheck_exofop.py`
-  matched all six searches again (`results/exofop_units_2026-12-21.md`): one unclear dip of 79-84 is a listed CTOI (P 17.8 d, confirmed by `50_period_fit.py`). Unclear dips now 8 (4 in 99-108, 4 in 79-98). The other one of 79-84 sits on a
-  star with a single-transit TOI; whether both dips are one planet stays open (depths 2 sigma apart; periods of 167 d and more have no data at the other times). Sector 110 is not out yet (21 Dec).
-- 22 Dec 09:30 run: PRIVACY CHECK `55_public_check.py` (`--history` for all commits): fails when a public file singles out a star that was judged by eye; `tests/test_public_check.py` runs it in every full test run.
-  History is clean; five untracked logs in `results/daily/` named private stars, so `results/daily/*.log` is now git-ignored. SHORT DIPS (`results/short_dips_2026-12-22.md`): retraining for dips < 1.5 h would add at most ~1 planet
-  with 1-2 transits (19.1 -> 20.0): not done, don't propose it again. A fresh clone set up as the README says passes all tests. Sector 110 is still not out (22 Dec).
-- 22 Dec 13:30 run (the PC slept 15:06-19:04, finished ~20:20): SECTORS 73-78 SEARCHED in two halves (`results/sectors_73_78_2026-12-22.md`; private `results/candidates/search_2026-12-22_s76_78/`, `_s73_75/`): cuts 0.91 / 0.96, 0 keep, 1 unclear,
-  2 rejected (many stars had weak events at that moment). TOTAL NOW: 20.7 planets with 1-2 transits expected, 10 found = 9 known + 1 keep (chance 0.7-1.6%); the 9 are 8 different planets (TOI-198.01 was found in two searches). Unclear dips 9 (4 in 99-108,
-  5 in 73-98). These numbers replace "19.1 / 7 known / 0.4-0.9%" below. (73-78 have few, faint M dwarfs; sectors 1-60 do not, see the next entry.) FASTER SEARCH: `20_search_local.py --variant real|inverted|injected --threads 5` as three
-  processes, then once without `--variant` (~20 min for 2,200 light curves). README, notebook, figures, video draft updated; notebook text changed only, so it was not run again on Kaggle.
-- 22 Dec 21:30 run: SECTOR RANKING from star lists alone (`56_sector_ranking.py`, `results/sector_ranking_2026-12-22.md`): sectors 1-60 are rich (~119 planets with 1-2 transits expected in 1-72; factor 2 uncertain per block), 70-78 the poor exception.
-  NEXT: SEARCH 25-30 (rules fixed in AUTO_DECISIONS, 22 Dec 21:30). Download started: run `34_new_sector.py --sector N` for N = 30 29 28 27 26 25 until each has `data/catalogs_s0NN/complete.txt`; then `--merge 28 29 30 --name s28_30` and
-  `--merge 25 26 27 --name s25_27`, search with `--variant` x 3, then as for 73-78. Then add the yields to script 53. Most finds there will be known objects.
-- 23 Dec 01:30 run: ONE COMMAND PER BLOCK, `57_sector_block.py --sectors 28 29 30 --name s28_30 --date 2026-12-23 [--wait]`: merge, search (3 processes), report, cut by Adir's rule, vetting, yield; finished steps are skipped, so the same
-  command WITH THE SAME DATE continues after a stop. The cut it computes equals the one used in all six earlier searches. It was left running in the background for s28_30, then s25_27 (logs `results/daily/block_*_main.log`), waiting for the downloads
-  (~640 light curves/h per process, two at a time: about 10 h for all). `download_retry.log` = helper that fetches the few failed files. If these processes are gone: finish the downloads (`34_new_sector.py --sector N`, 25-30), then start the two
-  commands again. What stays by hand: the look by eye, the result page, YIELDS in script 53.
-- 23 Dec 05:30 run: script 57 now also draws the pictures for the look by eye (sheets + other sectors, private `sheets_candidates/`, `other_sectors/`). The s28_30 process started before this change: when it has finished, start its command
-  once more (it only adds the pictures); s25_27 gets them by itself. Script 53 now prints the chance of finding so few planets (Poisson, 14% log-normal error of the frequencies; gives the published 0.7% / 1.6%): use it for the new total.
-  Sector 27 is partly fetched early by a helper (`download_s27_early.log`) that stops when the older loop reaches 27.
+### Recent runs (newest state wins; the entries of 19 Dec - 23 Dec 05:30 were moved word for word to the end of `docs/HISTORY.md` on 24 Dec)
+- STATE 24 DEC: 64,211 light curves searched (sectors 25-30, 73-109). 37.4 planets with 1-2 transits expected, 12 found = 10 known (9 different) + 2 keeps; 12 unclear. Every other total in this file or in HISTORY is older.
+- Still valid from the moved entries: one command per block of sectors `57_sector_block.py --sectors ... --name ... --date ... [--wait]` (same command WITH THE SAME DATE continues after a stop; by hand: look by eye, result page, `YIELDS` in script 53);
+  after new totals run script 53 `--collect`, `make_video_deck.py`, `19_build_notebook.py`. Periods and sizes: script 50. ExoFOP's CTOI durations are partly in days (`exofop.durations_in_days`). Privacy check `55_public_check.py` runs in every full test.
+  Don't propose again: retraining for dips < 1.5 h, more light-curve-only tests of the unclear dips, lowering the cut. Full tests fastest as 5 parallel pytest processes (~40 s).
 - 23 Dec 09:30 run: SECTORS 28-30 SEARCHED (6,512 light curves, cut 0.97, 32 dips, 0 pass all checks, so nothing to look at; page `results/sectors_25_30_2026-12-23.md`, its 25-27 column is empty). Totals so far: 25.9 expected, 10 found (0.03% / 0.2%).
   README, figures, notebook and video still show the totals of 22 Dec (20.7): update them ONCE, when 25-27 is in (add BOTH blocks to `YIELDS`, then script 53 `--collect`, `make_video_deck.py`, `19_build_notebook.py`). REAL vs ARTIFICIAL transits
   (`58_real_vs_injected.py`): average rank of real ones 0.43 (0.34-0.51), no proven difference; for 1-2 transits 22% above the cut against 33% of equal artificial ones, so the expected numbers may be up to a third too high. Always say this next to the
@@ -104,11 +70,8 @@ confirmation needs follow-up by other teams.
   findable R@1% 0.878 against 0.897 (limit 0.887; star bootstrap -0.045 to +0.003). Not adopted; run 24 replaced it (`results/two_transit_training_2026-12-24.md`). Told in notebook section 11, README, video draft.
   RUN 24 (`unet_detloc_noise_two10_s0-4`, `p_second_transit: 0.1`, same outputs folder): WORKS AND FREE by the rule, narrowly. Neighbour 0.23 -> 0.58, alone 0.66, findable R@1% 0.888 (0.870-0.906; bootstrap -0.027 to +0.008). RECOMMENDED TRAINING NOW = run 24's settings
   (code default still 0; the 15 search networks are older; no search repeated). Page `results/two_transit_training_2026-12-24-dose10.md`. Say "no clear loss", never "no loss". No more doses. NEXT GPU run: nothing planned; job.yaml still holds run 24 (its "finished" note goes in with the next run).
-- 19 Dec 00:01 UTC: run 19 (wide transits) pushed to Kaggle as soon as the GPU week reset; collected 03:00 UTC. By its fixed rule the NORMAL training stays (detector -1.04 points on M dwarfs, AstroNet -2.0;
-  `results/wide_transits_2026-12-19.md`). Still to run when the PC is free: script 38 with `unet_detloc_wide_s*` / `astronet_norm_wide_s*` (results/kaggle/2026-12-19/outputs) on the real transits, as information.
-- 19 Dec 05:41: run 20 (repaired physics head, 10 models, ~3 GPU h) collected 06:22 UTC (2.76 GPU h). PASSES its rule: recall 0.897 = 0.897, Rp/Rs error 28.2% -> 6.4%
-  (`results/physics_head_run20_2026-12-19.md`). Redraw loss not useful by its rule (only t0 0.4 min better). Searches not repeated. No GPU job queued after it
-  (nothing useful is ready without a data sync, avoided during the pause). Still to run when the PC is free: scripts 27 and 42 with `unet_detloc_noise_s*`.
+- 24 Dec 13:30 run: REAL NEIGHBOURS (`64_real_neighbours.py`, `results/real_neighbours_2026-12-24.md`): run 24's training also works on 154 REAL transits of known planets (mostly Sun-like stars): next to its nearest neighbour 0.39 -> 0.67 found,
+  alone 0.69 -> 0.71, nothing taken out 0.09 -> 0.42. Light curves in `data/processed/real_neighbours`. Still no new search (see AUTO_DECISIONS). The notebook says it was tested on Kaggle only, not on Colab.
 
 ### Detector (settled)
 - TransitUNet with `model_kw: {detach_locator: true}`, trained with `pipeline: {p_neg_invert: 0.25}` (flipped noise as negatives). Adir chose: keep the physics head, then try detaching it; run 6
@@ -127,8 +90,7 @@ confirmation needs follow-up by other teams.
 - Sectors 99-108 (main list, search 2): cut 0.96, private `results/candidates/search_2026-12-15/`: 1 star "keep", 4 unclear. Sectors 89-98 ("older"): cut 0.97, 0 keep, 1 unclear. Sector 109: nothing.
   Sectors 85-88 (17 Dec): cut 0.93, 0 keep, 2 unclear, private `results/candidates/search_2026-12-17_s85_88/`.
   Sectors 79-84 (20 Dec): cut 0.97, 0 keep (the periodic one was downgraded 21 Dec: grazing, too large), 1 unclear (the second was a listed CTOI), private `results/candidates/search_2026-12-20_s79_84/`.
-  Expected yield together 19.1 planets with 1-2 transits (16.0 without 79-84; all checks included, `results/expected_yield_2026-12-17_all_checks_*.md`); 7 known ones found + 1 keep. Too few (p 0.4-0.9%). Not the reason: the automatic checks (script 47,
-  injected planets up to 4 R_earth pass ALL of them in 80-92%, `results/full_chain_2026-12-17.md`), nor the chance to find a dip (script 49: 8.4 known planets with 1-2 transits expected, 7 found, `results/known_planet_yield_2026-12-17.md`).
+  Totals: see STATE above. The automatic checks are not the reason for the shortage (script 47: injected planets up to 4 R_earth pass ALL of them in 80-92%, `results/full_chain_2026-12-17.md`).
   The yield table knows nothing about dips < 1.5 h (no injections there): use `33_expected_yield.py --pass-curve results/candidates/full_chain/pass_curve.csv --min-hours 1.5`. The look by eye (script 48) rejects no planet but calls half of them unclear. Don't lower the cut.
 - How to search more sectors on the CPU (no GPU needed): `34_new_sector.py --sector N` (safe to repeat until `data/catalogs_sNNN/complete.txt` exists), `34_new_sector.py --merge N M ... --name <name>`,
   `20_search_local.py --models data/processed/models_cf_inv --catalog-dir data/catalogs_<name> --lc-dir data/processed/lc_<name> --fold-sha256 9df0...11e9b --out results/kaggle/<date>/local_search_<name>`
@@ -139,13 +101,11 @@ confirmation needs follow-up by other teams.
   (script 23's pictures) before believing a dip. TRICERATOPS (28) is information only. A matching second dip is NOT evidence (17-42% by chance).
 - SIZE AND PERIOD FROM ONE DIP (17 Dec): `single_period.py`; tested on 64 real planets with published periods (`44_period_from_one_dip.py`, ranges honest, typical period error x1.25). ExoFOP's period of a planet seen twice
   is often only the gap between the two dips (2-58 times too long): never use it as the truth. `45_candidate_facts.py` writes private fact sheets (`results/candidates/facts/`, 6 stars done, for the one of S89-98 the fit failed; `--targets` for other sectors).
-- SECTORS 79-84 (the second half of 79-88): downloaded and merged as `s79_84`; the search was started 17 Dec 16:03 and stopped with that run. Start it again until `summary_local.json` exists (it continues):
-  `20_search_local.py` as above with `--catalog-dir data/catalogs_s79_84 --lc-dir data/processed/lc_s79_84 --out results/kaggle/2026-12-17/local_search_s79_84`. Then vet (cut by Adir's rule on all light curves of that search).
 - Eclipsing binary found behind another team's single-transit CTOI: Adir reports it to ExoFOP himself around Feb 2027; remind him early February, send nothing.
 
 ### Kaggle
 - Each job is written into `kaggle/job/job.yaml` with a comment block; the watcher only pushes when it or the data changed. Compare runs with `26_compare_runs.py` + `27_star_bootstrap.py`.
-- Runs 19-22 are collected; nothing is queued (21 Dec). Comments in job.yaml count as a change: add a finished run's result there only when writing the next job, or it is pushed again. The dataset was synced 17 Dec.
+- Runs up to 24 are collected; nothing is queued (24 Dec). Comments in job.yaml count as a change: add a finished run's result there only when writing the next job, or it is pushed again. The dataset was synced 24 Dec.
 
 ### Deliverables
 - `docs/MODEL_EXPLAINED.md` (17 Dec): the network step by step for Adir, with picture and questions (`look_inside.py`, script 46; a test keeps its numbers equal to the code). The notebook has the same picture for its own network.
