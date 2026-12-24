@@ -324,7 +324,8 @@ been looked at.
   (up to 4 Earth radii). They found 12: 9 known ones, one of them in two searches, and 2 good new dips. That is far too few to be bad luck. The automatic checks are not the
   reason: artificial planets pass them, the pixel ones too, in 80-92% of cases (`results/full_chain_2026-12-17.md`). But our estimate is too high: of the already known planets with one or two
   transits it promises 14.8, and we found 9 (`results/known_planet_yield_2026-12-23.md`). One cause is found: we trained with at most one dip per window, and a second equal dip 1-3 days away
-  lowers the detection of the first from 61% to 39% (`results/second_dip_2026-12-23.md`). Known planets without such a neighbour are found as often as promised (8.4 expected, 9 found). Another part of the gap is the look by eye: in a
+  lowers the detection of the first from 61% to 39% (`results/second_dip_2026-12-23.md`). Five networks trained with two dips in some windows no longer have this
+  weakness (67% instead of 23% found on test stars), but they find about 2 points fewer ordinary single dips, so our recommended training stays (`results/two_transit_training_2026-12-24.md`). Known planets without such a neighbour are found as often as promised (8.4 expected, 9 found). Another part of the gap is the look by eye: in a
   blind test it rejected none of 20 artificial planets but called 11 of them "unclear" (`results/blind_look_2026-12-20.md`). Also open: the planet
   frequencies themselves. In sectors 99-108 more upside-down dips than real ones (92 against 40) pass the light-curve checks, so the
   list as a whole is not a detection: each candidate needs its own evidence.

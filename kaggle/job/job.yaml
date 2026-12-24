@@ -128,11 +128,17 @@
 # it is FREE if findable recall at 1% false alarms is at most 1 point lower than 0.897 (mean of 5). Works and free -> it becomes the recommended training setting.
 # The finished searches are not repeated either way: known planet hosts were already searched again with their known dips taken out, which gave nothing new.
 # About 0.28 h each on a T4: ~1.5 GPU h. Needs a data sync (config.py, dataset.py, losses.py).
+# Run 23 finished 24 Dec 09:38 UTC (1.5 GPU h): works (0.23 -> 0.67 with a neighbour), not free (0.878, limit 0.887): results/two_transit_training_2026-12-24.md.
+#
+# Run 24 (written 24 Dec 12:00): the same with a smaller dose, a second transit in 10% of the training windows with a transit (p_second_transit 0.1). Does it still cure the
+# weakness, and does it cost less? Chosen after seeing run 23, on the same test stars, so it is a follow-up and not an independent test; it is the last try of this kind.
+# Rule, the same as for run 23: WORKS if the share of dips with an equal neighbour rises over the whole 95% range against run 20 (script 63), FREE if findable recall >= 0.887.
+# Works and free -> recommended training setting. Otherwise run 20's training stays recommended. No search is repeated. ~1.5 GPU h. No data sync needed.
 job: train
 time_limit_h: 3.5
 runs:
-  - {name: unet_detloc_noise_two_s0, model_kw: {detach_locator: true, depth_in_noise: true}, pipeline: {p_neg_invert: 0.25, p_second_transit: 0.3}, epochs: 30, time_budget_h: 0.6, seed: 0}
-  - {name: unet_detloc_noise_two_s1, model_kw: {detach_locator: true, depth_in_noise: true}, pipeline: {p_neg_invert: 0.25, p_second_transit: 0.3}, epochs: 30, time_budget_h: 0.6, seed: 1}
-  - {name: unet_detloc_noise_two_s2, model_kw: {detach_locator: true, depth_in_noise: true}, pipeline: {p_neg_invert: 0.25, p_second_transit: 0.3}, epochs: 30, time_budget_h: 0.6, seed: 2}
-  - {name: unet_detloc_noise_two_s3, model_kw: {detach_locator: true, depth_in_noise: true}, pipeline: {p_neg_invert: 0.25, p_second_transit: 0.3}, epochs: 30, time_budget_h: 0.6, seed: 3}
-  - {name: unet_detloc_noise_two_s4, model_kw: {detach_locator: true, depth_in_noise: true}, pipeline: {p_neg_invert: 0.25, p_second_transit: 0.3}, epochs: 30, time_budget_h: 0.6, seed: 4}
+  - {name: unet_detloc_noise_two10_s0, model_kw: {detach_locator: true, depth_in_noise: true}, pipeline: {p_neg_invert: 0.25, p_second_transit: 0.1}, epochs: 30, time_budget_h: 0.6, seed: 0}
+  - {name: unet_detloc_noise_two10_s1, model_kw: {detach_locator: true, depth_in_noise: true}, pipeline: {p_neg_invert: 0.25, p_second_transit: 0.1}, epochs: 30, time_budget_h: 0.6, seed: 1}
+  - {name: unet_detloc_noise_two10_s2, model_kw: {detach_locator: true, depth_in_noise: true}, pipeline: {p_neg_invert: 0.25, p_second_transit: 0.1}, epochs: 30, time_budget_h: 0.6, seed: 2}
+  - {name: unet_detloc_noise_two10_s3, model_kw: {detach_locator: true, depth_in_noise: true}, pipeline: {p_neg_invert: 0.25, p_second_transit: 0.1}, epochs: 30, time_budget_h: 0.6, seed: 3}
+  - {name: unet_detloc_noise_two10_s4, model_kw: {detach_locator: true, depth_in_noise: true}, pipeline: {p_neg_invert: 0.25, p_second_transit: 0.1}, epochs: 30, time_budget_h: 0.6, seed: 4}
