@@ -1200,3 +1200,13 @@ Format: date, decision, alternatives, why (with numbers), what to review.
   The size stays about 2.2 Earth radii with a grid that starts lower (the old one stopped right at that value, so it had to be checked).
 - **Repaired:** script 28 found light curves of sectors 99-108 only; it now finds all blocks.
 - **To review:** why a small error in a period grows with the number of orbits, and why "94% planet" is not a discovery.
+
+## 2026-12-24 (daily task, run 05:30, started 09:19): one unclear dip solved, the good dips are in no paper we could read
+- **Result:** 134 detection lists of NASA's pipeline and 12 papers, downloaded whole and compared on the PC (`scripts/62_literature_check.py`, `results/literature_2026-12-24.md`).
+- **Decision 1: an unclear dip becomes "known object".** It lies exactly 28 orbits of 65.46 days after a transit on the public list; that period was published from data without our dip. Alternative: leave it unclear, because one of the 7 transit times shows no dip. Not chosen: 5 of 7 are above 4 sigma,
+  and a predicted time is strong evidence. This corrects the entry of 21 Dec, which said that no period below 100 days fits. Totals: 12 found (10 known, 2 new) of 37.4 expected; 12 unclear.
+- **Decision 2: the check "14.8 known planets expected, 9 found" is not changed.** The solved object had no period in the list used there, so it is in neither number. Adding it only to "found" would make our estimate look better than it is.
+- **Decision 3: the 18-day dip stays "keep (periodic)".** No paper names it, but the longest tables of three papers could not be read, so nobody may call it new without that remark.
+- **Decision 4: two other SPOC periods are not believed** (a pair almost five years apart; a period of a few weeks for a faint star): random pairs and shifted copies of the data do as well.
+- **Decision 5: part 7 of the video draft is shorter**, because the draft had about 1,800 words, not 1,350, and the video may last 15 minutes at most.
+- **To review:** why a period found BEFORE our dip, which then predicts its time, is stronger evidence than a period fitted afterwards.

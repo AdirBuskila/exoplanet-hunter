@@ -11,7 +11,7 @@ Standard planet searches need repeating dips, so long-period planets are often m
 > marked `# AI-assisted (Claude)`. Claude also ran most experiments on its own. What was done when: [`docs/AI_USAGE.md`](docs/AI_USAGE.md);
 > every decision with its reason: [`docs/AUTO_DECISIONS.md`](docs/AUTO_DECISIONS.md).
 
-## Results so far (22 Dec 2026)
+## Results so far (24 Dec 2026)
 Main number: how many clear transits (signal-to-noise ratio of at least 7) are found when 1% of the empty windows give a false alarm.
 
 | Method | Artificial transits, unseen M dwarfs | Real single transits up to 9.2 h (217) | Longer real ones (55) |
@@ -31,7 +31,7 @@ Main number: how many clear transits (signal-to-noise ratio of at least 7) are f
   (13,927 more) gave one good dip, which repeats about every 18 days, and 4 unclear ones ([`sectors_25_30`](results/sectors_25_30_2026-12-23.md)).
   Candidates are not discoveries; no names are published here.
 - Fewer planets than expected: from planet frequencies around small stars, all searches together should find about 37 planets with one or two transits; we found
-  11 (8 known planets, one of them in two searches, and 2 good new dips, [`numbers`](results/sectors_25_30_2026-12-23.md)). **Our estimate is too high, at least in part:** of the known planets it promises 14.8 and we found 9.
+  12 (9 known ones, one of them in two searches, and 2 good new dips, [`numbers`](results/sectors_25_30_2026-12-23.md), [`literature`](results/literature_2026-12-24.md)). **Our estimate is too high, at least in part:** of the known planets with a listed period it promises 14.8 and we found 9.
   One cause is found: the networks were trained with at most one dip per 7-day window, and a second equal dip nearby lowers the detection of the first from 61% to 39%
   ([`second_dip`](results/second_dip_2026-12-23.md)). For known planets without such a neighbour the estimate holds (8.4 expected, 9 found); with one, 6.4 were expected and none found.
   Searching 1,255 light curves of known planet hosts again without their known dips found no hidden planet ([`known_hosts_again`](results/known_hosts_again_2026-12-23.md)). How much of the gap this closes is not calculated yet. Another part is our caution: in a blind test the look by eye
@@ -43,7 +43,7 @@ Main number: how many clear transits (signal-to-noise ratio of at least 7) are f
   [`physics_head_run20`](results/physics_head_run20_2026-12-19.md)); training with longer transits costs 1-2 points on M dwarfs, so it is not used
   ([`wide_transits`](results/wide_transits_2026-12-19.md)).
 - Try it: [`notebooks/transit_hunter.ipynb`](notebooks/transit_hunter.ipynb) downloads a small sample, trains both networks and runs a small search
-  (16 minutes on a Kaggle T4 GPU).
+  (10-15 minutes on a Kaggle T4 GPU).
 
 | | |
 |---|---|
