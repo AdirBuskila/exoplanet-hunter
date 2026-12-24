@@ -57,6 +57,13 @@ class PipelineConfig:
     # (all models up to run 17): those hardly ever saw a transit longer than 9 hours and miss such real ones.
     p_wide_rho: float = 0.0
     wide_rho_range: tuple = (0.1, 5.0)
+    # AI-assisted (Claude), 24 Dec: fraction of the TRAINING windows with a transit that get a second one, at least
+    # second_min_gap_d days away: half of them the same planet again, half another planet of the same star (other
+    # length, 30-100% of the depth). Both are marked; the physics head still answers for the first, the deeper one.
+    # 0 = off (all models up to run 20: they never saw two dips in a window and trust such dips less).
+    p_second_transit: float = 0.0
+    second_min_gap_d: float = 1.0
+    second_depth_range: tuple = (0.3, 1.0)
 
     @property
     def cadence_days(self) -> float:

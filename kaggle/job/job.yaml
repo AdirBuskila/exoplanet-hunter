@@ -117,6 +117,22 @@
 #
 # Run 22 (written 21 Dec 17:50): the public course notebook once more, now with the four full-scale result pictures (docs/img/results/, script 53).
 # What we learn: does a stranger's clone find and show them. Everything else is as in run 21. Expected ~0.2 GPU h. No data sync needed.
-job: notebook
-time_limit_h: 1
-repo: https://github.com/AdirBuskila/exoplanet-hunter
+# Run 22 finished 21 Dec 16:08 UTC (0.24 GPU h): the pictures are found and shown.
+#
+# Run 23 (written 24 Dec 09:30): two transits in one training window. Found on 23 Dec (results/second_dip_2026-12-23.md): the networks were trained with at most one
+# transit per 7-day window, and an equal second dip 1-3 days away lowers the share of dips above the score cut from 61% to 39%. Is the training really the cause, and
+# does training cure it? The recommended detector (run 20, unet_detloc_noise_s0-4) once more with ONE change: 30% of the training windows with a transit get a second
+# one, at least a day away (p_second_transit 0.3; half the same planet again, half another planet of that star). 5 seeds, same split. Validation and test sets do not change.
+# Compare with unet_detloc_noise_s0-4 (results/kaggle/2026-12-19/outputs): scripts 26 + 27 for the normal test, script 63 for two dips in one window.
+# Rule, fixed now: the cure WORKS if, on test stars, the share of dips with an equal neighbour that are above the cut rises over the whole 95% range (script 63), AND
+# it is FREE if findable recall at 1% false alarms is at most 1 point lower than 0.897 (mean of 5). Works and free -> it becomes the recommended training setting.
+# The finished searches are not repeated either way: known planet hosts were already searched again with their known dips taken out, which gave nothing new.
+# About 0.28 h each on a T4: ~1.5 GPU h. Needs a data sync (config.py, dataset.py, losses.py).
+job: train
+time_limit_h: 3.5
+runs:
+  - {name: unet_detloc_noise_two_s0, model_kw: {detach_locator: true, depth_in_noise: true}, pipeline: {p_neg_invert: 0.25, p_second_transit: 0.3}, epochs: 30, time_budget_h: 0.6, seed: 0}
+  - {name: unet_detloc_noise_two_s1, model_kw: {detach_locator: true, depth_in_noise: true}, pipeline: {p_neg_invert: 0.25, p_second_transit: 0.3}, epochs: 30, time_budget_h: 0.6, seed: 1}
+  - {name: unet_detloc_noise_two_s2, model_kw: {detach_locator: true, depth_in_noise: true}, pipeline: {p_neg_invert: 0.25, p_second_transit: 0.3}, epochs: 30, time_budget_h: 0.6, seed: 2}
+  - {name: unet_detloc_noise_two_s3, model_kw: {detach_locator: true, depth_in_noise: true}, pipeline: {p_neg_invert: 0.25, p_second_transit: 0.3}, epochs: 30, time_budget_h: 0.6, seed: 3}
+  - {name: unet_detloc_noise_two_s4, model_kw: {detach_locator: true, depth_in_noise: true}, pipeline: {p_neg_invert: 0.25, p_second_transit: 0.3}, epochs: 30, time_budget_h: 0.6, seed: 4}

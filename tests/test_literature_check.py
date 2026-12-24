@@ -43,3 +43,13 @@ def test_paper_packages_and_star_numbers(tmp_path):
     q.write_bytes(b"%PDF-1.7 11111")
     with pytest.raises(ValueError, match="PDF"):
         s.package_text(q)
+
+
+def test_positions_and_nearest_star_on_the_sky(tmp_path):
+    import pandas as pd
+    (tmp_path / "all_targets_S001_v1.csv").write_text("# a list\nTICID,Camera,CCD,Tmag,RA,Dec\n11111,1,1,9.0,359.9999,60.0\n22222,1,1,9.0,10.0,-5.0\n")
+    (tmp_path / "all_targets_S002_v1.csv").write_text("# a list\nTICID,Camera,CCD,Tmag,RA,Dec\n11111,1,1,9.0,359.9999,60.0\n")
+    t = s.positions(tmp_path)
+    assert list(t["tic"]) == [11111, 22222]
+    d = s.nearest_arcsec(t, pd.DataFrame(dict(ra=[0.0001, 10.0], dec=[60.0, -4.0])))
+    assert d == pytest.approx([0.36, 3600.0], rel=1e-3)          # across 0/360 degrees; the RA step shrinks with cos(60)
