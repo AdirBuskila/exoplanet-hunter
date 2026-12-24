@@ -8,6 +8,8 @@ Two sources, both downloaded whole, so no star number ever leaves this PC:
    search of one or many sectors (data/raw/tce_tables). SPOC only looks for repeating dips.
 2. Papers: arXiv source packages put by hand in data/raw/papers/<arXiv id>.src, and tables from journals or Zenodo (.csv, .txt, .dat, .tsv).
    Papers often print only the first rows of a long table, so "not named" in a paper is weak evidence.
+3. Lists that give only sky positions (HOSTS, 24 Dec): the host stars of the T16 planet hunt, from the data.zip of Zenodo record 24291076, saved as
+   data/raw/papers/zenodo24291076_t16_hosts.csv. Our stars' positions come from the mission's own target lists (data/catalogs/spoc_targets).
 
 Our stars: every dip judged "keep" or "unclear" by eye. The printed summary has counts only and is safe to commit.
 """
@@ -20,7 +22,9 @@ import gzip
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
+from scipy.spatial import cKDTree
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
@@ -29,6 +33,7 @@ PAPER_DIR = ROOT / "data" / "raw" / "papers"
 PAGE = "https://archive.stsci.edu/tess/bulk_downloads/bulk_downloads_tce.html"
 TCE_COLUMNS = ["ticid", "sectors", "tce_period", "tce_time0bt", "tce_duration", "tce_depth", "tce_max_mult_ev", "tce_num_transits"]
 TEXT = (".tex", ".txt", ".csv", ".dat", ".tsv", ".mrt", ".bbl", ".md", ".ecsv", ".tbl")
+HOSTS = PAPER_DIR / "zenodo24291076_t16_hosts.csv"
 NUMBER = re.compile(r"(?<![\d.])0*([1-9]\d{4,10})(?![\d])")
 
 
@@ -82,6 +87,21 @@ def named_stars(text: str, tics) -> set[int]:
     return {int(n) for n in NUMBER.findall(text)} & {int(t) for t in tics}
 
 
+def positions(folder: Path) -> pd.DataFrame:
+    """tic, ra, dec (degrees) of every star in the mission's 2-minute target lists."""
+    t = pd.concat([pd.read_csv(p, comment="#", usecols=["TICID", "RA", "Dec"]) for p in sorted(Path(folder).glob("all_targets_S*.csv"))])
+    return t.drop_duplicates("TICID").rename(columns={"TICID": "tic", "RA": "ra", "Dec": "dec"}).reset_index(drop=True)
+
+
+def nearest_arcsec(stars: pd.DataFrame, others: pd.DataFrame) -> np.ndarray:
+    """Distance on the sky from each star to the nearest of the others."""
+    def xyz(t):
+        ra, dec = np.radians(t["ra"].to_numpy(float)), np.radians(t["dec"].to_numpy(float))
+        return np.c_[np.cos(dec) * np.cos(ra), np.cos(dec) * np.sin(ra), np.sin(dec)]
+    chord, _ = cKDTree(xyz(others)).query(xyz(stars))
+    return np.degrees(2 * np.arcsin(chord / 2)) * 3600
+
+
 def fetch(folder: Path) -> int:
     import requests
     folder.mkdir(parents=True, exist_ok=True)
@@ -120,7 +140,7 @@ def main(argv=None) -> int:
     rows = [dict(tic=int(r.ticid), source=f"TCE {r.sectors}", period=r.tce_period, t0_btjd=r.tce_time0bt,
                  hours=getattr(r, "tce_duration", None), ppm=getattr(r, "tce_depth", None)) for r in tces.itertuples()]
     for p in sorted(PAPER_DIR.glob("*")):
-        if p.suffix not in (".src", *TEXT):
+        if p.suffix not in (".src", *TEXT) or p == HOSTS:
             continue
         try:
             text = package_text(p)
@@ -130,6 +150,13 @@ def main(argv=None) -> int:
         hits = named_stars(text, stars["tic"])
         print(f"{p.name}: {len(set(NUMBER.findall(text)))} long numbers in the text, {len(hits)} of our stars")
         rows += [dict(tic=t, source=p.name) for t in hits]
+    if HOSTS.exists():
+        where, hosts = positions(ROOT / "data" / "catalogs" / "spoc_targets"), pd.read_csv(HOSTS, usecols=["ra", "dec"])
+        where["arcsec"] = nearest_arcsec(where, hosts)
+        ours = where[where["tic"].isin(stars["tic"])]
+        print(f"{HOSTS.name}: {len(hosts)} positions; within 5 arcsec: {(where['arcsec'] < 5).sum()} of {len(where)} target stars, "
+              f"{(ours['arcsec'] < 5).sum()} of our {len(ours)} stars (nearest: {ours['arcsec'].min():.0f} arcsec)")
+        rows += [dict(tic=int(t), source=HOSTS.name) for t in ours.loc[ours["arcsec"] < 5, "tic"]]
     out = a.private / f"literature_{a.date}.csv"
     pd.DataFrame(rows, columns=["tic", "source", "period", "t0_btjd", "hours", "ppm"]).merge(
         stars.groupby("tic", as_index=False).agg(verdict=("verdict", "first"), search=("search", "first")), on="tic").to_csv(out, index=False)

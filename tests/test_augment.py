@@ -120,3 +120,46 @@ def test_wide_rho_gives_long_transits_in_training_only(lc_files):
     narrow, wide = hours(0.0), hours(1.0)
     assert np.median(wide) > 1.8 * np.median(narrow) and wide.max() > 12 > narrow.max()
     assert np.array_equal(hours(0.0, augment=False), hours(1.0, augment=False))      # validation and test sets do not change
+
+
+# AI-assisted (Claude), 24 Dec: two transits in one training window (p_second_transit)
+def _second_ds(lc_files, p_second, augment=True, **kw):
+    import pandas as pd
+    from transit_hunter.dataset import tic_of
+    stars = pd.DataFrame([dict(tic=tic_of(p), radius=0.3, mass=0.3) for p in lc_files])
+    cfg = PipelineConfig(p_inject=1.0, p_flare=0.0, p_spot=0.0, p_second_transit=p_second, **kw)
+    return InjectionDataset(lc_files, cfg, seed=3, star_table=stars, augment=augment, deterministic=not augment)
+
+
+def _runs(mask):
+    return int((np.diff(np.concatenate(([0], mask))) > 0).sum())
+
+
+def test_second_transit_is_marked_and_the_first_one_keeps_its_numbers(lc_files):
+    ds = _second_ds(lc_files, 1.0, p_flip=0.5)
+    for i in range(len(ds)):
+        d = ds.get_numpy(i)
+        assert _runs(d["mask"]) == 2 and _runs(d["mask_main"]) == 1 and (d["mask"] >= d["mask_main"]).all()
+        x = np.arange(len(d["mask"]))
+        main, other = d["mask_main"] > 0, (d["mask"] > 0) & (d["mask_main"] == 0)
+        assert abs(x[main].mean() / (len(x) - 1) - d["params"][2]) < 0.01                 # t0 belongs to the first
+        assert abs(x[main].mean() - x[other].mean()) * ds.cfg.cadence_days > 0.99         # at least a day apart
+
+
+def test_second_transit_is_really_in_the_light_curve(lc_files):
+    ds = _second_ds(lc_files, 1.0, p_flip=0.0)
+    ds.snr_floor = 60.0                                   # both dips grow together
+    deep = [d for d in (ds.get_numpy(i) for i in range(len(ds))) if d["snr"] > 40]
+    assert deep
+    for d in deep:
+        other = (d["mask"] > 0) & (d["mask_main"] == 0) & (d["valid"] > 0)
+        assert np.median(d["x"][other]) < -0.5
+
+
+def test_second_transit_off_or_in_evaluation_changes_nothing(lc_files):
+    for a, b in ((_second_ds(lc_files, 0.0), _second_ds(lc_files, 0.0, second_min_gap_d=3.0)),
+                 (_second_ds(lc_files, 0.0, augment=False), _second_ds(lc_files, 1.0, augment=False))):
+        for i in range(len(a)):
+            u, v = a.get_numpy(i), b.get_numpy(i)
+            assert np.array_equal(u["x"], v["x"]) and np.array_equal(u["mask"], v["mask"])
+            assert np.array_equal(u["mask"], u["mask_main"])
