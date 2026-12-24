@@ -1,19 +1,19 @@
-DRAFT by Claude (AI), 16 Dec 2026, part 7 updated 22 Dec, for Adir to check, correct and rewrite in his own words. Not Adir's own words. Nothing here is final.
+DRAFT by Claude (AI), 16 Dec 2026, part 7 updated 24 Dec, for Adir to check, correct and rewrite in his own words. Not Adir's own words. Nothing here is final.
 
 # Video script: One dip, no repeat
 
-Course: the video must be 10-15 minutes. This draft has about 1,350 words to speak, about 9 minutes at a calm pace; your own parts bring it to 10-12. Every number comes from the
+Course: the video must be 10-15 minutes. This draft has about 1,700 words to speak, 11-12 minutes at a calm pace, so your own parts have about 3 minutes. Too long? Shorten part 7 first. Every number comes from the
 file named under "Source": open it before you say the number. `[ADIR: ...]` marks what only you can say.
 
 | # | Part | Minutes | On screen |
 |---|---|---|---|
-| 1 | The question | 1 | Title slide, then one light curve with one dip |
-| 2 | Why single dips are missed | 1 | Folding picture from the proposal deck |
-| 3 | Data | 1.5 | Pipeline picture; injected planet before and after |
-| 4 | The network | 2 | Architecture picture |
-| 5 | Results against the baselines | 2 | Table; "found by strength of the dip" figure from the notebook |
+| 1 | The question | 0.5 | Title slide, then one light curve with one dip |
+| 2 | Why single dips are missed | 0.5 | Folding picture from the proposal deck |
+| 3 | Data | 1 | Pipeline picture; injected planet before and after |
+| 4 | The network | 1 + yours | Architecture picture |
+| 5 | Results against the baselines | 3 | Table; "found by strength of the dip" figure from the notebook |
 | 6 | What went wrong | 2 | Three short stories, one picture each |
-| 7 | The real search | 2 | Funnel from events to candidates; noise test |
+| 7 | The real search | 3.5 | Funnel from events to candidates; noise test |
 | 8 | Limits, next steps, use of AI | 1 | One slide |
 
 ## 1. The question
@@ -110,17 +110,15 @@ other checks. They lie close to the plane of the planets' orbits, where asteroid
 A score of 0.96 does not mean 96 percent planet: the network learned in a world where every second window has a transit, and in the sky it is about
 one in 170. And upside-down noise passes the light-curve checks more often than real dips do, so the list as a whole proves nothing. They are candidates, not discoveries. Another telescope has to confirm them.
 
-I also searched older sectors, 73 to 98: about 32,600 more light curves. By eye, no good new candidate there, five unclear. Then sectors 25 to 30, 14,000 more: one good dip, which comes back about every 18 days, and four unclear. The best-looking dip there was
-not a planet at all: right after a gap in the data, stray light made the whole image darker, also where there is no star. Now a check looks for that.
+I also searched older sectors, 73 to 98: about 32,600 more light curves. By eye, no good new candidate there, four unclear. The best-looking dip was not a planet at all: right after a gap in the data, stray light
+made the whole image darker, also where there is no star. Now a check looks for that. Then sectors 25 to 30, 14,000 more: one good dip, which comes back about every 18 days, and four unclear.
 
 Is that a lot or a little? From how common planets are around small stars, all searches together should find about 37 planets with one or two transits.
-We found eleven: eight known planets, one of them in two searches, and two good new dips. That is far too few to be bad luck. So I tested my own work three times.
-First, I sent artificial planets through every check, also the pixel checks: 80 to 92 percent pass, so the checks do not throw the planets away.
-Second, I asked how many already known planets the search should have found. For planets with one or two transits my estimate said about 15, and I found 9.
-So my estimate is too high, and I found one reason. I trained the network with at most one dip per window. When a star has a second planet and two dips fall into the same week, the network trusts both less: detection drops from 61 to 39 percent. For known planets whose dips stand alone, my estimate is right: about 8 expected, 9 found. For planets with many short dips it was also wrong, because my artificial planets almost never had dips shorter than an hour and a half. An estimate made with artificial
-planets is only good for the kinds of planets you put in. Third, a blind test of the look by eye, with 20 artificial planets and 20 noise dips mixed. No planet was thrown out, but
-11 of the 20 were called "unclear". So some planets may wait among my unclear dips. Whatever is left may mean that such planets are rarer around these stars
-than the Kepler numbers say, but I cannot claim that.
+We found twelve: nine known ones, one of them in two searches, and two good new dips. That is far too few to be bad luck, so I tested my own work.
+First, the checks: 80 to 92 percent of artificial planets pass all of them. Second, the already known planets: my estimate promised about 15, and I found 9 of those. So the estimate is too high, and I found one reason.
+I trained the network with at most one dip per window. When two dips fall into the same week, it trusts both less: detection drops from 61 to 39 percent. For known planets whose dips stand alone, the estimate is right: about 8 expected, 9 found.
+Third, a blind test of the look by eye: no artificial planet was thrown out, but 11 of 20 were called "unclear". One of my unclear dips has since turned out to be a known planet candidate.
+What is left may mean that such planets are rarer around these stars than the Kepler numbers say, but I cannot claim that.
 [ADIR: the judge in the blind test was a fresh Claude agent, not you: say so. Which explanation do you believe?]
 
 [Do not show star names before the candidates are on ExoFOP.]
@@ -128,7 +126,7 @@ than the Kepler numbers say, but I cannot claim that.
 Source: `results/candidates_search_2026-12-15_2026-12-15.md`, `results/candidates_search_2026-12-16_older_2026-12-16.md`,
 `results/candidates_search_2026-12-17_s85_88_2026-12-17.md`, `results/background_known_2026-12-16.md`, `results/background_ecliptic_2026-12-16.md`,
 `results/expected_yield_2026-12-17_all_checks_*.md`, `results/expected_yield_2026-12-20_all_checks_s79_84.md`, `results/sectors_73_78_2026-12-22.md`,
-`results/sectors_25_30_2026-12-23.md`, `results/real_vs_injected_2026-12-23.md`, `results/second_dip_2026-12-23.md`, `results/same_star_copies_2026-12-23.md`,
+`results/sectors_25_30_2026-12-23.md`, `results/real_vs_injected_2026-12-23.md`, `results/second_dip_2026-12-23.md`, `results/literature_2026-12-24.md`, `results/same_star_copies_2026-12-23.md`,
 `results/blind_look_2026-12-20.md`, `results/full_chain_2026-12-17.md`, `results/known_planet_yield_2026-12-23.md`,
 `results/calibration_2026-12-16.md`.
 

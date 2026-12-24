@@ -38,8 +38,8 @@ def test_means_match_the_tables_of_the_notebook(data):
 def test_parsers_agree_with_the_saved_file(mod, data):
     for (_, f), a in zip(mod.SEARCHES, data["alarms"]):
         assert mod.strong_alarms((REPO / "results" / f).read_text(encoding="utf-8")) == (a["upside_down"], a["real"])
-    for (_, f, _), y in zip(mod.YIELDS, data["yield"]):
-        assert mod.one_or_two((REPO / "results" / f"expected_yield_{f}.md").read_text(encoding="utf-8")) == (y["expected"], y["known"])
+    for (label, f, _), y in zip(mod.YIELDS, data["yield"]):
+        assert mod.one_or_two((REPO / "results" / f"expected_yield_{f}.md").read_text(encoding="utf-8")) == (y["expected"], y["known"] - mod.KNOWN_LATER.get(label, 0))
     assert mod.flipped_rates((REPO / "results" / "model_results_2026-11-29.md").read_text(encoding="utf-8")) == data["flipped_windows"]
 
 

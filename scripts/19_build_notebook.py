@@ -138,7 +138,7 @@ print({k: (tuple(v.shape) if torch.is_tensor(v) else {kk: tuple(vv.shape) for kk
 rate, mixed precision, an SNR curriculum (early epochs only see strong transits, the floor falls to 0),
 synthetic flares and star spots as negatives, time reversal, and the checkpoint with the best validation
 recall at 1% false alarms on findable transits. Here: 40 short epochs (8,000 windows each) on ~400 training light curves
-(the project: 30-40 epochs of 60,000 windows on ~10,000). On a free T4 GPU the whole notebook takes about 10 minutes. On a CPU, lower
+(the project: 30-40 epochs of 60,000 windows on ~10,000). On a free T4 GPU the whole notebook takes 10-15 minutes. On a CPU, lower
 `EPOCHS` and `EPOCH_WINDOWS`.
 
 **A lesson about starting weights.** With PyTorch's standard starting weights the AstroNet CNN often never started to learn here: its loss
@@ -321,7 +321,7 @@ been looked at.
   other checks were such cases. Flipped light curves cannot show this noise, because asteroids only make dips. We now test whether the empty pixels
   around the star lost the same light; this flags none of 1,191 dips of confirmed planets.
 - **Few planets to find.** From how common planets are around small stars, all our searches together should find about 37 planets with one or two transits
-  (up to 4 Earth radii). They found 11: 8 known planets, one of them in two searches, and 2 good new dips. That is far too few to be bad luck. The automatic checks are not the
+  (up to 4 Earth radii). They found 12: 9 known ones, one of them in two searches, and 2 good new dips. That is far too few to be bad luck. The automatic checks are not the
   reason: artificial planets pass them, the pixel ones too, in 80-92% of cases (`results/full_chain_2026-12-17.md`). But our estimate is too high: of the already known planets with one or two
   transits it promises 14.8, and we found 9 (`results/known_planet_yield_2026-12-23.md`). One cause is found: we trained with at most one dip per window, and a second equal dip 1-3 days away
   lowers the detection of the first from 61% to 39% (`results/second_dip_2026-12-23.md`). Known planets without such a neighbour are found as often as promised (8.4 expected, 9 found). Another part of the gap is the look by eye: in a
