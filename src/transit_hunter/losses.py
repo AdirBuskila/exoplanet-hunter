@@ -43,8 +43,9 @@ def compute_loss(out: dict, batch: dict, lc: LossConfig, cadence_days: float):
         if lc.use_recon:
             x = batch["x"][pos, 0]
             xhat = render(ph, batch["sigma"][pos], x.shape[-1], cadence_days)
-            region = F.max_pool1d(batch["mask"][pos].unsqueeze(1), kernel_size=129, stride=1, padding=64).squeeze(1)
-            region = torch.maximum(region, batch["mask"][pos])
+            main = batch.get("mask_main", batch["mask"])[pos]     # the redrawn transit is the first one only (24 Dec)
+            region = F.max_pool1d(main.unsqueeze(1), kernel_size=129, stride=1, padding=64).squeeze(1)
+            region = torch.maximum(region, main)
             valid = batch["x"][pos, 1]
             w = region * valid
             mse = ((x - xhat) ** 2 * w).sum(-1) / w.sum(-1).clamp_min(1)

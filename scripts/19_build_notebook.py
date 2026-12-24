@@ -296,7 +296,7 @@ print(f"false alarms (flipped light curves) that pass:     {vet_noise.passes.sum
 real = demo.vet_events(found["real"]["events"], found["real"], test_paths, stars).sort_values("score", ascending=False)
 real.drop(columns="lc").head(10).round(3)      # events on the real light curves, best score first"""),
     (MD, """These are *events*, not discoveries. The network of this demo saw a few hundred stars; the
-project's own list uses 15 networks, 17,284 light curves and all the checks, and stays private until every dip has
+project's own list uses 15 networks, 64,211 light curves and all the checks, and stays private until every dip has
 been looked at.
 
 ## 11. Challenges, and what we did about them
@@ -326,7 +326,7 @@ been looked at.
   transits it promises 14.8, and we found 9 (`results/known_planet_yield_2026-12-23.md`). One cause is found: we trained with at most one dip per window, and a second equal dip 1-3 days away
   lowers the detection of the first from 61% to 39% (`results/second_dip_2026-12-23.md`). Known planets without such a neighbour are found as often as promised (8.4 expected, 9 found). Another part of the gap is the look by eye: in a
   blind test it rejected none of 20 artificial planets but called 11 of them "unclear" (`results/blind_look_2026-12-20.md`). Also open: the planet
-  frequencies themselves. More upside-down dips than real ones (92 against 40) pass the light-curve checks, so the
+  frequencies themselves. In sectors 99-108 more upside-down dips than real ones (92 against 40) pass the light-curve checks, so the
   list as a whole is not a detection: each candidate needs its own evidence.
 - **Stray light after a gap.** The best-looking dip of sectors 85-88 was scattered light right after a data gap, and no check could see it. A new caution
   asks whether the empty pixels changed as strongly as the star during the dip, bright on one side and dark on the other; it marks 1 of 1,234 real planet transits.

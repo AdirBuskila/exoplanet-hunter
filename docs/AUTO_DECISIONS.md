@@ -1210,3 +1210,16 @@ Format: date, decision, alternatives, why (with numbers), what to review.
 - **Decision 4: two other SPOC periods are not believed** (a pair almost five years apart; a period of a few weeks for a faint star): random pairs and shifted copies of the data do as well.
 - **Decision 5: part 7 of the video draft is shorter**, because the draft had about 1,800 words, not 1,350, and the video may last 15 minutes at most.
 - **To review:** why a period found BEFORE our dip, which then predicts its time, is stronger evidence than a period fitted afterwards.
+
+## 2026-12-24 (daily task, run 09:30): the long tables of the papers; a test of the cure for "two dips in one window"; exact periods leave the public files
+- **Result:** the full tables of ExoMiner++, RAVEN and two smaller papers are public on Zenodo; for T16 the positions of its 11,143 stars are. None of them names an open dip that we did not already know from NASA's lists (`results/literature_2026-12-24.md`).
+- **Decision 1: train the detector once more, with a second transit in 30% of the transit windows (run 23, 5 networks, ~1.5 GPU h).** Yesterday the decision was "no new training for this". That was about 15 new networks and all searches again (~10 GPU h), and stays.
+  This is a small trial that answers another question: is the training data really the cause, and can it be cured? Alternative: leave the GPU idle and name the cause without a test; not taken, because a cause that was cured is much stronger evidence.
+- **Rule, written into `kaggle/job/job.yaml` and `scripts/63_two_transit_training.py` before the run:** the cure works if, on test stars, the share of dips with an equal neighbour above the cut rises over the whole 95% range; it is free if findable recall falls by at most 1 point from 0.897.
+  The searches are not repeated either way.
+- **Choices of Claude in the training:** the second dip is at least a day away; half are the same planet again, half another planet with 30-100% of the depth; the physics head still describes the first, deeper one.
+- **Before the cure** (340 test stars): 65% of the dips are found alone, 23% with an equal neighbour.
+- **Decision 2: exact periods of private dips are removed from the public files.** The page of this morning gave the period under which NASA's list holds one good dip; with its sectors, that fits exactly one star. The public check (script 55) now looks for such periods too.
+  The old text is still in the git history, because history is not rewritten without Adir.
+- **Corrected:** 64,211 light curves were searched, not 63,807 (sector 109 was left out of the sum).
+- **To review:** should the git history be cleaned? Be able to explain why a cause is only shown when changing it changes the result.

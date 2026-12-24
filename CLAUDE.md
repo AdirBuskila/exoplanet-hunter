@@ -99,6 +99,10 @@ confirmation needs follow-up by other teams.
   One unclear dip of 79-84 is SOLVED (a listed object, P 65.46 d; `KNOWN_LATER` in script 53). TOTALS NOW: 37.4 expected, 12 found = 10 known (9 different) + 2 keeps; unclear 12 (4 in 99-108, 4 in 79-98, 4 in 25-27). These replace "11 found / 13 unclear".
   The 18-day keep: no paper names it; SPOC found its first dip with a wrong period (private note; paired with the sector's end). Stays keep. RUN SCRIPT 62 for every new keep or unclear dip. Open: the full tables of T16 (arXiv:2604.18579), RAVEN (2603.22597), ExoMiner++ are not
   in the arXiv files; VizieR (Strasbourg) was down. Video draft: 1,700 words (its header had said 1,350), part 7 shortened. NEXT: those tables if they are public as whole files; then the notebook text read once more by a fresh eye.
+- 24 Dec 09:30 run: LONG TABLES DONE (Zenodo files `data/raw/papers/zenodo*`, script 62 reads them; T16 by position): no new hit, totals unchanged. Never write an exact period of a private dip in a public file (script 55 now checks). Searched in all: 64,211 light curves.
+  RUN 23 (pushed after the data sync of 24 Dec): `unet_detloc_noise_two_s0-4` = run 20's detector + `p_second_transit: 0.3` (two transits in one training window). When collected: scripts 26 and 27 against `results/kaggle/2026-12-19/outputs/unet_detloc_noise_s?`, and
+  script 63 with `--date 2026-12-24 --group "two=<folder>/unet_detloc_noise_two_s?"` in 4 parts (~2 min), then once without --group; it overwrites the hand-written reading of `results/two_transit_training_2026-12-24.md`. Before the cure: 0.65 alone, 0.23 with a neighbour.
+  Rule in job.yaml: WORKS if the neighbour share rises over the whole 95% range; FREE if findable recall >= 0.887. No search is repeated. Then tell it in the notebook (section 11, "Few planets to find") and the video draft.
 - 19 Dec 00:01 UTC: run 19 (wide transits) pushed to Kaggle as soon as the GPU week reset; collected 03:00 UTC. By its fixed rule the NORMAL training stays (detector -1.04 points on M dwarfs, AstroNet -2.0;
   `results/wide_transits_2026-12-19.md`). Still to run when the PC is free: script 38 with `unet_detloc_wide_s*` / `astronet_norm_wide_s*` (results/kaggle/2026-12-19/outputs) on the real transits, as information.
 - 19 Dec 05:41: run 20 (repaired physics head, 10 models, ~3 GPU h) collected 06:22 UTC (2.76 GPU h). PASSES its rule: recall 0.897 = 0.897, Rp/Rs error 28.2% -> 6.4%
@@ -161,7 +165,7 @@ confirmation needs follow-up by other teams.
   `baseline.py` (box search, BLS wrapper, metrics), `kaggle_ops.py` (GPU budget, run status).
 - `scripts/01`-`07` (catalog, downloads, baseline, target list, bulk download, dip screen, rotation
   check), `08_evaluate_ensemble.py`, `kaggle_sync_data.py`, `kaggle_run.py`; `kaggle/job/` (GPU notebook).
-  Later scripts (09-61) say in their first lines what they do and how to run them; each is tested (`pytest -q`).
+  Later scripts (09-63) say in their first lines what they do and how to run them; each is tested (`pytest -q`).
 - Model code (29 Nov): `torch_transit.py`, `augment.py`, `model.py`, `losses.py`, `metrics.py`, `train.py`
   (`python -m transit_hunter.train --smoke` for a tiny CPU run). Kaggle `job: train` runs the list in
   `kaggle/job/job.yaml` (`runs:`), outputs in `results/kaggle/<date>/outputs/<run name>/`.

@@ -5,6 +5,8 @@
 
 The repository is public, the candidate list is not. Every star that was judged by eye (results/candidates/**/by_eye*.csv) is private.
 A file fails when it names such a star, unless it is a table of our whole star sample (at least WHOLE_SAMPLE different numbers), which singles nobody out.
+A file also fails when it gives, with "d" or "days" behind it, the exact period (two decimals, or whole days from 100 on) under which NASA's public detection lists hold
+a dip we call keep or unclear (24 Dec: such a period and a sector were enough to find the star). Round periods in the text; numbers in table cells are not seen.
 Prints file names and counts, never the star numbers, so its output is safe to commit. Pictures and PDFs are not read.
 tests/test_public_check.py runs it on every full test run on Adir's PC (elsewhere the private lists do not exist).
 """
@@ -37,17 +39,40 @@ def named(text: str, private: set[str]) -> int:
     return 0 if len(numbers) >= WHOLE_SAMPLE else len(numbers & private)
 
 
+PERIOD = re.compile(r"(?<![\d.,])(\d+\.\d{2,}|\d{1,3}(?:,\d{3})+|\d{3,})\s*-?(?:d|days?)\b")
+
+
+def private_periods(folder: Path, tce_dir: Path) -> set[float]:
+    """Periods (5 days and more; shorter ones are too common) of the public detections on stars with an open dip."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("literature_check", Path(__file__).with_name("62_literature_check.py"))
+    lit = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(lit)
+    tics = set(lit.our_stars(folder)["tic"].astype(str)) - set(ALLOWED)
+    if not tics or not Path(tce_dir).exists():
+        return set()
+    return {float(p) for p in lit.read_tces(tce_dir, tics)[0]["tce_period"] if p >= 5}
+
+
+def periods_given(text: str, periods: set[float]) -> int:
+    found = set()
+    for m in PERIOD.findall(text):
+        digits = len(m.split(".")[1]) if "." in m else 0
+        found |= {p for p in periods if round(p, min(digits, 5)) == round(float(m.replace(",", "")), 5)}
+    return len(found)
+
+
 def git(root: Path, *args) -> str:
     return subprocess.run(["git", "-C", str(root), *args], capture_output=True, check=True).stdout.decode("utf-8", "replace")
 
 
-def check_files(root: Path, private: set[str]) -> dict[str, int]:
+def check_files(root: Path, private: set[str], periods: set[float] = frozenset()) -> dict[str, int]:
     """Tracked files plus new files that git does not ignore."""
     bad = {}
     for name in set(git(root, "ls-files", "-z", "--cached", "--others", "--exclude-standard").split("\0")) - {""}:
         p = Path(root) / name
         text = name + "\n" + (p.read_text(encoding="utf-8", errors="ignore") if p.is_file() and p.suffix.lower() not in NOT_TEXT else "")
-        if n := named(text, private):
+        if n := named(text, private) + periods_given(text, periods):
             bad[name] = n
     return bad
 
@@ -72,7 +97,7 @@ def main(argv=None) -> int:
     if not private:
         print("no private lists here: nothing was checked")
         return 2
-    bad = check_files(ROOT, private)
+    bad = check_files(ROOT, private, private_periods(a.private, ROOT / "data" / "raw" / "tce_tables"))
     if a.history:
         bad |= check_history(ROOT, private)
     for name, n in sorted(bad.items()):
