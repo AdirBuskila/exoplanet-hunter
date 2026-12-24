@@ -1237,3 +1237,12 @@ Format: date, decision, alternatives, why (with numbers), what to review.
   Alternative: keep run 20's training, because the dose was picked after seeing run 23. Not chosen: the gain with a neighbour (+0.30 to +0.40) is far bigger than any likely loss.
 - **Decision 2: no new search and no third dose.** A search would need 15 new networks (~10 GPU h), and more doses on the same test stars would only fit the rule to those stars.
 - **To review:** why trying several settings on one test set makes the best one look better than it is.
+
+## 2026-12-24 (daily task, run 13:30): the two-transit training also works on real planets; still no new search
+- **Result** (`results/real_neighbours_2026-12-24.md`, rule committed before any score): 154 real transits of known planets. Next to the nearest other transit, 67% found instead of 39% (+0.21 to +0.35); alone 71% against 69%.
+- **Decision 1: run 24's training stays the recommended one**, now with evidence from real transits, not only from artificial ones made with the same recipe as the training.
+- **Decision 2: the searches are still not repeated.** Alternative: 15 new networks (~10 GPU h, there is room for it) and all 64,211 light curves again. The gain would be slow planets next to a fast one. Around stars whose fast planet is known we already looked, with the
+  known dips taken out, and found nothing; a fast planet that nobody knows yet, strong enough to disturb our network, should be rare. Against it stand new lists, new looks by eye and new totals in every text, seven weeks before the deadline.
+- **Changed before any score:** the guess of the noise used to pick stars was about 2.5 times too low (the first 10 light curves were all too weak), so it was replaced by measured values; the sample was cut from 600 to 300 light curves (154 usable) because downloads are slow.
+- **Corrected:** the notebook said that it runs on Colab. It was only run on Kaggle, and now says so.
+- **To review:** run the notebook once on Colab yourself. Be able to explain why a test on real planets says more than a test on artificial ones.
