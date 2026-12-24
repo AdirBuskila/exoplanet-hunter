@@ -1223,3 +1223,10 @@ Format: date, decision, alternatives, why (with numbers), what to review.
   The old text is still in the git history, because history is not rewritten without Adir.
 - **Corrected:** 64,211 light curves were searched, not 63,807 (sector 109 was left out of the sum).
 - **To review:** should the git history be cleaned? Be able to explain why a cause is only shown when changing it changes the result.
+
+## 2026-12-24 (daily task, 11:45, run 23 collected): the cure for "two dips in one window" works, but is not free
+- **Result** (`results/two_transit_training_2026-12-24.md`): with an equal neighbour 67% of the dips are found instead of 23% (+0.39 to +0.50), alone 65% as before. Findable recall falls from 0.897 to 0.878; the limit fixed before the run was 0.887.
+- **Decision 1: the recommended training stays as it was (run 20), and no search is repeated.** That is what the rule says. The loss itself is uncertain (-0.045 to +0.003 with other test stars), but the rule is not changed after seeing the result.
+- **Decision 2: one more trial with a smaller dose (run 24, 10% instead of 30%, ~1.5 GPU h), with the same rule.** It was chosen after seeing run 23 and uses the same test stars, so it is a follow-up, not an independent test. It is the last one of this kind.
+  Alternative: stop here. Not chosen, because the GPU is free and the answer decides which training we recommend.
+- **To review:** why the rule was written before the run, and why "works" and "free" are two separate questions.
