@@ -32,8 +32,8 @@ these long-period planets. We train a neural network to spot one dip in a light 
 over time) of small red stars (M dwarfs).
 
 **This notebook** reruns the project at demo scale: about 600 light curves of one TESS sector instead of
-17,284 of ten sectors, a far shorter training. It runs end to end on a free Colab or Kaggle GPU
-in well under an hour. The full-scale numbers are shown next to the demo numbers at the end."""),
+17,284 of ten sectors, a far shorter training. It runs end to end on a free Kaggle GPU
+in well under an hour (tested there; it is written to run on Colab too, but that was not tried yet). The full-scale numbers are shown next to the demo numbers at the end."""),
     (MD, """## 1. Setup
 Clones the project repository and installs it (the code lives in the package `transit_hunter`).
 On a machine where the repository is already the working folder, nothing is cloned."""),
