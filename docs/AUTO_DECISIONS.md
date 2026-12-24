@@ -1246,3 +1246,14 @@ Format: date, decision, alternatives, why (with numbers), what to review.
 - **Changed before any score:** the guess of the noise used to pick stars was about 2.5 times too low (the first 10 light curves were all too weak), so it was replaced by measured values; the sample was cut from 600 to 300 light curves (154 usable) because downloads are slow.
 - **Corrected:** the notebook said that it runs on Colab. It was only run on Kaggle, and now says so.
 - **To review:** run the notebook once on Colab yourself. Be able to explain why a test on real planets says more than a test on artificial ones.
+
+## 2026-12-24 (daily task, run 17:30): search six more sectors, with new networks
+- **Decision 1: search sectors 31-36.** About 13,000 light curves; the ranking of 22 Dec expects roughly 9 planets with one or two transits there (one block can be wrong by a factor of 2). Alternative: stop searching and only polish texts.
+  Not chosen: both of our good dips came from searching more stars, and the PC and the GPU were idle. The course texts do not depend on it: if it is not finished by mid-January, the totals of today stay.
+- **Decision 2: train the 15 search networks once more (run 25, ~10 GPU h in three jobs) with the training recommended since run 24, and use them only on this new block.** This partly changes the decisions of 24 Dec ("no search would use them"): what was refused there, repeating the old
+  searches, stays refused. On new stars there is no old list to replace, and it is the first search done with the detector we recommend.
+- **Rule, fixed before the training:** the new set is used if the mean held-out findable recall is at least 0.906 (old set 0.916, one point allowed) and at most 3% of the upside-down windows raise a false alarm (old set 2.1%). Otherwise the old set searches the block.
+  Only one set makes the list, because taking the best of two lists would double the false alarms.
+- **Weak point:** the block's results will come from another network than the older blocks, so its share of found planets must be compared with its own artificial planets, not directly with other blocks.
+- **Closed question:** the public git history was cleaned today with Adir's approval (in a chat session).
+- **To review:** is one more block worth it to you, or should the numbers be frozen now? Be able to explain cross-fitting: each star is only judged by networks that never trained on it.

@@ -284,3 +284,18 @@ def test_saved_parts_are_not_mixed_up(tmp_path):
     assert saved_part(tmp_path, dict(variant="real"), lambda: 2) == 1
     assert saved_part(tmp_path, dict(variant="inverted"), lambda: 3) == 3
     assert saved_part(None, dict(variant="real"), lambda: 4) == 4
+
+
+# AI-assisted (Claude), 24 Dec: the networks of run 25 (cf_two10_*) need the noise of each window for the planet size
+def test_search_hands_the_noise_to_models_with_depth_in_noise(tmp_path, lc_files):
+    kw = {"detach_locator": True, "depth_in_noise": True}
+    d = save_member(tmp_path, "cf_two10_f0_s0", 0)
+    torch.manual_seed(0)
+    torch.save({"model": "unet", "model_kw": kw, "state_dict": build_model("unet", **kw).state_dict()}, d / "model.pt")
+    members = load_members(tmp_path, CPU)
+    assert members[0].fold == 0
+    r = search_light_curve(*load_binned(lc_files[0], CFG), members, CPU, CFG)
+    assert len(r["prob_mean"]) and np.isfinite(r["phys"]["rp"]).all()      # NaN when the noise does not arrive
+    xs = np.random.default_rng(0).normal(size=(2, 2, CFG.window)).astype(np.float32)
+    a, b = (score_windows(xs, members, CPU, sigmas=np.full(2, s)) for s in (1e-3, 4e-3))
+    assert np.allclose(b["phys"]["rp"], 2 * a["phys"]["rp"], rtol=1e-4) and np.allclose(a["prob_mean"], b["prob_mean"])

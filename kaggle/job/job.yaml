@@ -134,11 +134,20 @@
 # weakness, and does it cost less? Chosen after seeing run 23, on the same test stars, so it is a follow-up and not an independent test; it is the last try of this kind.
 # Rule, the same as for run 23: WORKS if the share of dips with an equal neighbour rises over the whole 95% range against run 20 (script 63), FREE if findable recall >= 0.887.
 # Works and free -> recommended training setting. Otherwise run 20's training stays recommended. No search is repeated. ~1.5 GPU h. No data sync needed.
+# Run 24 finished 24 Dec 11:26 UTC (1.6 GPU h): works (0.23 -> 0.58 with a neighbour) and passes the cost limit narrowly (0.888): results/two_transit_training_2026-12-24-dose10.md.
+#
+# Run 25a (written 24 Dec 17:50): 15 cross-fitted networks with the training recommended since run 24, for NEW sky only (sectors 31-36, being downloaded). The searches
+# so far used the cf_inv networks, which miss dips with a neighbour and give a useless planet size. No finished search is repeated.
+# One set = cf_two10_f{0-4}_s{0-2}: the cf_inv settings + depth_in_noise + p_second_transit 0.1; same fold table. 25a = the first 6; 25b, 25c = the other 9.
+# Rule, fixed now, before any training: sectors 31-36 are searched with the new set if, over all 15, the mean held-out findable recall at 1% false alarms is at most
+# 1 point below the cf_inv set's 0.916 (so >= 0.906) AND the mean flipped-window false alarm rate is <= 3%. Otherwise the cf_inv set searches them.
+# Only one of the two sets gives the list of these sectors. About 0.65 h each: ~4 GPU h per job. No data sync needed.
 job: train
-time_limit_h: 3.5
+time_limit_h: 5
 runs:
-  - {name: unet_detloc_noise_two10_s0, model_kw: {detach_locator: true, depth_in_noise: true}, pipeline: {p_neg_invert: 0.25, p_second_transit: 0.1}, epochs: 30, time_budget_h: 0.6, seed: 0}
-  - {name: unet_detloc_noise_two10_s1, model_kw: {detach_locator: true, depth_in_noise: true}, pipeline: {p_neg_invert: 0.25, p_second_transit: 0.1}, epochs: 30, time_budget_h: 0.6, seed: 1}
-  - {name: unet_detloc_noise_two10_s2, model_kw: {detach_locator: true, depth_in_noise: true}, pipeline: {p_neg_invert: 0.25, p_second_transit: 0.1}, epochs: 30, time_budget_h: 0.6, seed: 2}
-  - {name: unet_detloc_noise_two10_s3, model_kw: {detach_locator: true, depth_in_noise: true}, pipeline: {p_neg_invert: 0.25, p_second_transit: 0.1}, epochs: 30, time_budget_h: 0.6, seed: 3}
-  - {name: unet_detloc_noise_two10_s4, model_kw: {detach_locator: true, depth_in_noise: true}, pipeline: {p_neg_invert: 0.25, p_second_transit: 0.1}, epochs: 30, time_budget_h: 0.6, seed: 4}
+  - {name: cf_two10_f0_s0, model_kw: {detach_locator: true, depth_in_noise: true}, pipeline: {max_nan_frac: 0.25, p_neg_invert: 0.25, p_second_transit: 0.1}, crossfit_fold: 0, epochs: 30, time_budget_h: 0.6, seed: 0}
+  - {name: cf_two10_f1_s0, model_kw: {detach_locator: true, depth_in_noise: true}, pipeline: {max_nan_frac: 0.25, p_neg_invert: 0.25, p_second_transit: 0.1}, crossfit_fold: 1, epochs: 30, time_budget_h: 0.6, seed: 0}
+  - {name: cf_two10_f2_s0, model_kw: {detach_locator: true, depth_in_noise: true}, pipeline: {max_nan_frac: 0.25, p_neg_invert: 0.25, p_second_transit: 0.1}, crossfit_fold: 2, epochs: 30, time_budget_h: 0.6, seed: 0}
+  - {name: cf_two10_f3_s0, model_kw: {detach_locator: true, depth_in_noise: true}, pipeline: {max_nan_frac: 0.25, p_neg_invert: 0.25, p_second_transit: 0.1}, crossfit_fold: 3, epochs: 30, time_budget_h: 0.6, seed: 0}
+  - {name: cf_two10_f4_s0, model_kw: {detach_locator: true, depth_in_noise: true}, pipeline: {max_nan_frac: 0.25, p_neg_invert: 0.25, p_second_transit: 0.1}, crossfit_fold: 4, epochs: 30, time_budget_h: 0.6, seed: 0}
+  - {name: cf_two10_f0_s1, model_kw: {detach_locator: true, depth_in_noise: true}, pipeline: {max_nan_frac: 0.25, p_neg_invert: 0.25, p_second_transit: 0.1}, crossfit_fold: 0, epochs: 30, time_budget_h: 0.6, seed: 1}
