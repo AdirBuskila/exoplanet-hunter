@@ -1,4 +1,4 @@
-DRAFT by Claude (AI), 15 Dec 2026, updated 21 Dec 2026, for Adir to check, correct and rewrite. Not Adir's own words. Nothing here is final.
+DRAFT by Claude (AI), 15 Dec 2026, updated 24 Dec 2026, for Adir to check, correct and rewrite. Not Adir's own words. Nothing here is final.
 
 # Appendix: use of AI in this project
 
@@ -53,6 +53,8 @@ reject. All are in `docs/AUTO_DECISIONS.md` with the evidence and a "to review" 
 - A dip that repeats every 10.7 days was first judged "good" by eye. A fit over all sectors showed that it only grazes its star and is probably a small star or a brown dwarf, not a planet. (21 Dec)
 - Two slides of the video draft still showed old numbers after the results had changed; the planet slide now reads them from the results file. (21 Dec)
 - The networks were trained with at most one dip per window, so stars with two transits close together score too low. This was a design choice of the AI that nobody questioned until known planets were missing. (23 Dec)
+- An "unclear" dip was a transit of an already listed object. The AI had written that no period below 100 days fits; NASA's own list had the right one (65.5 days). (24 Dec)
+- The video draft was said to have 1,350 words; it had about 1,800. (24 Dec)
 
 ## What I learned from working this way
 **[Adir: your own words.]**

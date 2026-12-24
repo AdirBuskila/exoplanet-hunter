@@ -49,6 +49,8 @@ YIELDS = [("Sectors 99-108", "2026-12-17_all_checks_s99_108", 1), ("Sectors 89-9
           ("Sectors 85-88", "2026-12-17_all_checks_s85_88", 0), ("Sectors 79-84", "2026-12-20_all_checks_s79_84", 0),
           ("Sectors 76-78", "2026-12-22_all_checks_s76_78", 0), ("Sectors 73-75", "2026-12-22_all_checks_s73_75", 0),
           ("Sectors 28-30", "2026-12-23_all_checks_s28_30", 0), ("Sectors 25-27", "2026-12-23_all_checks_s25_27", 1)]   # last: new dips "keep" by eye
+# AI-assisted (Claude), 24 Dec 2026: a dip that turned out to be a listed object only after its yield report was written (results/literature_2026-12-24.md).
+KNOWN_LATER = {"Sectors 79-84": 1}
 SEARCHES = [("First search", "search_2026-12-09.md"), ("After training with them", "search_2026-12-15.md")]
 
 
@@ -119,7 +121,7 @@ def collect() -> dict:
     d["yield"] = []
     for label, f, new in YIELDS:
         exp, known = one_or_two((ROOT / "results" / f"expected_yield_{f}.md").read_text(encoding="utf-8"))
-        d["yield"].append(dict(search=label, expected=exp, known=known, new=new))
+        d["yield"].append(dict(search=label, expected=exp, known=known + KNOWN_LATER.get(label, 0), new=new))
     return d
 
 
