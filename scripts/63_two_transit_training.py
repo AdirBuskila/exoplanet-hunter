@@ -133,8 +133,8 @@ def join(folder: Path, name: str):
     return score_cut(f["score"], sum(int(p["n_lc"].iloc[0]) for p in parts)), pd.concat(map(pd.read_csv, pl), ignore_index=True).sort_values("tic").reset_index(drop=True)
 
 
-def report(groups: dict, date: str) -> str:
-    text = {"one": "at most one transit per window (now)", "two": "sometimes two (run 23)"}
+def report(groups: dict, date: str, two: str = "sometimes two") -> str:
+    text = {"one": "at most one transit per window (now)", "two": two}
     L = [f"# Does training with two transits per window cure the weakness? - {date}", "",
          "AI-assisted (Claude), daily task. Script: `scripts/63_two_transit_training.py` (method and rule at its top). Counts only.", "",
          "| trained with | score cut | stars | first dip found, alone | with an equal one 1-3 days away | change (95%) |", "|---|---|---|---|---|---|"]
@@ -158,6 +158,7 @@ def main(argv=None):
     ap.add_argument("--date", required=True)
     ap.add_argument("--group", help='"one=<glob of run folders>" or "two=<glob>"')
     ap.add_argument("--part", default="0/1", help="i/n: every n-th light curve, starting with the i-th")
+    ap.add_argument("--two-label", default="sometimes two", help="how the table calls the second group")
     a = ap.parse_args(argv)
     folder = PRIV / f"two_transit_parts_{a.date}"                             # private: star numbers
     folder.mkdir(parents=True, exist_ok=True)
@@ -170,7 +171,7 @@ def main(argv=None):
     groups = {k: g for k in ("one", "two") if (g := join(folder, k))}
     if not groups:
         ap.error("no group is scored completely")
-    text = report(groups, a.date)
+    text = report(groups, a.date, a.two_label)
     (ROOT / "results" / f"two_transit_training_{a.date}.md").write_text(text, encoding="utf-8")
     print(text)
 

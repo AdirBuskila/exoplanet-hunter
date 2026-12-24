@@ -1230,3 +1230,10 @@ Format: date, decision, alternatives, why (with numbers), what to review.
 - **Decision 2: one more trial with a smaller dose (run 24, 10% instead of 30%, ~1.5 GPU h), with the same rule.** It was chosen after seeing run 23 and uses the same test stars, so it is a follow-up, not an independent test. It is the last one of this kind.
   Alternative: stop here. Not chosen, because the GPU is free and the answer decides which training we recommend.
 - **To review:** why the rule was written before the run, and why "works" and "free" are two separate questions.
+
+## 2026-12-24 (daily task, 13:30, run 24 collected): the smaller dose is the new recommended training
+- **Result** (`results/two_transit_training_2026-12-24-dose10.md`): with an equal neighbour 58% found instead of 23%, alone 66% (before 65%), findable recall 0.888 against 0.897 (limit 0.887). It passes both parts of the rule, the second one by a tenth of a point.
+- **Decision 1: a second transit in 10% of the transit windows becomes the recommended training setting.** The rule was fixed before; a narrow pass counts as a pass, as a narrow miss counted as a miss for run 23. All texts say "no clear loss", because up to about 3 points are possible.
+  Alternative: keep run 20's training, because the dose was picked after seeing run 23. Not chosen: the gain with a neighbour (+0.30 to +0.40) is far bigger than any likely loss.
+- **Decision 2: no new search and no third dose.** A search would need 15 new networks (~10 GPU h), and more doses on the same test stars would only fit the rule to those stars.
+- **To review:** why trying several settings on one test set makes the best one look better than it is.
