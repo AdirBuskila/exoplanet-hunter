@@ -77,6 +77,10 @@ confirmation needs follow-up by other teams.
   RULE fixed before training (job.yaml): over all 15, mean held-out findable R@1% >= 0.906 (cf_inv: 0.916) AND mean `inverted_windows_false_positive_rate` <= 3% (cf_inv: 2.1%) -> sectors 31-36 are searched with them; otherwise with cf_inv. Only ONE set makes the list.
   THEN: copy the 15 run folders to `data/processed/models_cf_two10`, `57_sector_block.py --sectors 31 32 33 34 35 36 --name s31_36 --date <d> --models data/processed/models_cf_two10`, look by eye, script 62, `YIELDS`. No older search is repeated.
   PUBLIC HISTORY WAS REWRITTEN on 24 Dec with Adir's approval (a private dip's period was in it): never push the older 24 Dec commits again; the question "clean the history?" is closed.
+- 25 Dec 21:30 run: RUN 25a COLLECTED (6 of 15 networks, 4.1 GPU h, `results/kaggle/2026-12-25/outputs`): mean findable recall 0.9063 (cf_inv, same folds and seeds: 0.9150), upside-down false alarms 1.9% (2.2%). No decision before all 15 exist.
+  RUN 25b pushed 21:41 (f1-4 s1, f0-1 s2); then write 25c (f2-4 s2, ~2 GPU h) into job.yaml. With all 15: `65_search_set_rule.py --new "results/kaggle/*/outputs/cf_two10_f*_s*"` applies the rule; `--copy-to data/processed/models_cf_two10` after a pass.
+  THE PC CRASHES: 21 unclean shutdowns 3 Nov - 25 Dec, two with a hardware error stop code (0x124: 23 Nov, 25 Dec 17:37, one minute after three downloads started). It cut off the runs of 24 and 25 Dec 17:30. Adir was told by email. Until he answers: ONE heavy job at a time, commit early.
+  Downloads of 31-36 now run one sector after another (`--threads 16`, same command continues after a stop).
 
 ### Detector (settled)
 - TransitUNet with `model_kw: {detach_locator: true}`, trained with `pipeline: {p_neg_invert: 0.25}` (flipped noise as negatives). Adir chose: keep the physics head, then try detaching it; run 6
@@ -110,7 +114,7 @@ confirmation needs follow-up by other teams.
 
 ### Kaggle
 - Each job is written into `kaggle/job/job.yaml` with a comment block; the watcher only pushes when it or the data changed. Compare runs with `26_compare_runs.py` + `27_star_bootstrap.py`.
-- Runs up to 24 are collected; run 25a was pushed on 24 Dec 17:43, 25b and 25c follow. Comments in job.yaml count as a change: add a finished run's result there only when writing the next job, or it is pushed again. The dataset was synced 24 Dec.
+- Runs up to 24 are collected, so is 25a; 25b was pushed on 25 Dec 21:41, 25c follows. Comments in job.yaml count as a change: add a finished run's result there only when writing the next job, or it is pushed again. The dataset was synced 24 Dec.
 
 ### Deliverables
 - `docs/MODEL_EXPLAINED.md` (17 Dec): the network step by step for Adir, with picture and questions (`look_inside.py`, script 46; a test keeps its numbers equal to the code). The notebook has the same picture for its own network.
