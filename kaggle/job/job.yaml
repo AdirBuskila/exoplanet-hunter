@@ -142,12 +142,15 @@
 # Rule, fixed now, before any training: sectors 31-36 are searched with the new set if, over all 15, the mean held-out findable recall at 1% false alarms is at most
 # 1 point below the cf_inv set's 0.916 (so >= 0.906) AND the mean flipped-window false alarm rate is <= 3%. Otherwise the cf_inv set searches them.
 # Only one of the two sets gives the list of these sectors. About 0.65 h each: ~4 GPU h per job. No data sync needed.
+# Run 25a finished 24 Dec (6 networks, 0.67 h each): mean findable recall 0.906, flipped false alarms 1.9%. No decision before all 15 exist.
+#
+# Run 25b (written 25 Dec 17:40): the next 6 networks of the same set, settings and rule unchanged. ~4 GPU h, no data sync needed. 25c = f2-4 s2.
 job: train
 time_limit_h: 5
 runs:
-  - {name: cf_two10_f0_s0, model_kw: {detach_locator: true, depth_in_noise: true}, pipeline: {max_nan_frac: 0.25, p_neg_invert: 0.25, p_second_transit: 0.1}, crossfit_fold: 0, epochs: 30, time_budget_h: 0.6, seed: 0}
-  - {name: cf_two10_f1_s0, model_kw: {detach_locator: true, depth_in_noise: true}, pipeline: {max_nan_frac: 0.25, p_neg_invert: 0.25, p_second_transit: 0.1}, crossfit_fold: 1, epochs: 30, time_budget_h: 0.6, seed: 0}
-  - {name: cf_two10_f2_s0, model_kw: {detach_locator: true, depth_in_noise: true}, pipeline: {max_nan_frac: 0.25, p_neg_invert: 0.25, p_second_transit: 0.1}, crossfit_fold: 2, epochs: 30, time_budget_h: 0.6, seed: 0}
-  - {name: cf_two10_f3_s0, model_kw: {detach_locator: true, depth_in_noise: true}, pipeline: {max_nan_frac: 0.25, p_neg_invert: 0.25, p_second_transit: 0.1}, crossfit_fold: 3, epochs: 30, time_budget_h: 0.6, seed: 0}
-  - {name: cf_two10_f4_s0, model_kw: {detach_locator: true, depth_in_noise: true}, pipeline: {max_nan_frac: 0.25, p_neg_invert: 0.25, p_second_transit: 0.1}, crossfit_fold: 4, epochs: 30, time_budget_h: 0.6, seed: 0}
-  - {name: cf_two10_f0_s1, model_kw: {detach_locator: true, depth_in_noise: true}, pipeline: {max_nan_frac: 0.25, p_neg_invert: 0.25, p_second_transit: 0.1}, crossfit_fold: 0, epochs: 30, time_budget_h: 0.6, seed: 1}
+  - {name: cf_two10_f1_s1, model_kw: {detach_locator: true, depth_in_noise: true}, pipeline: {max_nan_frac: 0.25, p_neg_invert: 0.25, p_second_transit: 0.1}, crossfit_fold: 1, epochs: 30, time_budget_h: 0.6, seed: 1}
+  - {name: cf_two10_f2_s1, model_kw: {detach_locator: true, depth_in_noise: true}, pipeline: {max_nan_frac: 0.25, p_neg_invert: 0.25, p_second_transit: 0.1}, crossfit_fold: 2, epochs: 30, time_budget_h: 0.6, seed: 1}
+  - {name: cf_two10_f3_s1, model_kw: {detach_locator: true, depth_in_noise: true}, pipeline: {max_nan_frac: 0.25, p_neg_invert: 0.25, p_second_transit: 0.1}, crossfit_fold: 3, epochs: 30, time_budget_h: 0.6, seed: 1}
+  - {name: cf_two10_f4_s1, model_kw: {detach_locator: true, depth_in_noise: true}, pipeline: {max_nan_frac: 0.25, p_neg_invert: 0.25, p_second_transit: 0.1}, crossfit_fold: 4, epochs: 30, time_budget_h: 0.6, seed: 1}
+  - {name: cf_two10_f0_s2, model_kw: {detach_locator: true, depth_in_noise: true}, pipeline: {max_nan_frac: 0.25, p_neg_invert: 0.25, p_second_transit: 0.1}, crossfit_fold: 0, epochs: 30, time_budget_h: 0.6, seed: 2}
+  - {name: cf_two10_f1_s2, model_kw: {detach_locator: true, depth_in_noise: true}, pipeline: {max_nan_frac: 0.25, p_neg_invert: 0.25, p_second_transit: 0.1}, crossfit_fold: 1, epochs: 30, time_budget_h: 0.6, seed: 2}

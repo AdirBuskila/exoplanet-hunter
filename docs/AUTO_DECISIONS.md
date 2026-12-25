@@ -1257,3 +1257,11 @@ Format: date, decision, alternatives, why (with numbers), what to review.
 - **Weak point:** the block's results will come from another network than the older blocks, so its share of found planets must be compared with its own artificial planets, not directly with other blocks.
 - **Closed question:** the public git history was cleaned today with Adir's approval (in a chat session).
 - **To review:** is one more block worth it to you, or should the numbers be frozen now? Be able to explain cross-fitting: each star is only judged by networks that never trained on it.
+
+## 2026-12-25 (daily task, run 21:30): the first 6 of the 15 new networks; the PC crashes, so lighter work
+- **Numbers of run 25a:** mean held-out findable recall 0.9063 (old set with the same folds and seeds 0.9150), upside-down false alarms 1.9% (old 2.2%). The limits are 0.906 and 3%.
+- **Decision 1: no decision yet, and the rule does not change.** It is written for all 15 networks. The six are just above the limit, so it can go either way. The rule is now a tested script (`scripts/65_search_set_rule.py`) that refuses to answer with fewer than 15.
+  Alternative: stop training and take the old set, or loosen the limit. Not chosen: both would mean changing a rule after seeing results.
+- **Decision 2: one download process instead of three, and only one heavy job at a time.** The PC shut down uncleanly 21 times since 3 November; twice Windows recorded a hardware error, the last time today one minute after the downloads started.
+  It is not shown that our work causes this. This is more careful than Adir's rule "use the PC as much as you can" (20 Dec), which he gave before this was known.
+- **To review:** what to do about the PC. Be able to explain why an early look at 6 of 15 networks must not decide.
