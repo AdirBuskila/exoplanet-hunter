@@ -50,6 +50,8 @@ confirmation needs follow-up by other teams.
 - The notebook now shows the code of the network, the reasons for each part and the saved outputs of a Kaggle run. `19_build_notebook.py` keeps saved outputs of unchanged cells; new ones: `--outputs <executed.ipynb>`.
 
 ### Recent runs (newest state wins; older entries, 19 Dec - 24 Dec 13:30, are word for word at the end of `docs/HISTORY.md`)
+- 26 Dec, midday: runs 25c, 26, 27 and the last search (31-36) are DONE; new totals in `results/daily/2026-12-26.md`. OPEN: put them into README, notebook (section 6 tuning, section 8), video draft, slides, this file, the logs, and the POSTER
+  (`poster/build_poster.py`: rows "Search new sectors" and "New candidates"; build command in its first lines, if `uv` fails on a locked file use a temporary venv with python-pptx and segno; look at the PDF, a line too many touches the next title).
 - STATE 24 DEC: 64,211 light curves searched (sectors 25-30, 73-109). 37.4 planets with 1-2 transits expected, 12 found = 10 known (9 different) + 2 keeps; 12 unclear. Every other total in this file or in HISTORY is older.
 - Still valid from the moved entries: one command per block of sectors `57_sector_block.py --sectors ... --name ... --date ... [--wait]` (same command WITH THE SAME DATE continues after a stop; by hand: look by eye, result page, `YIELDS` in script 53);
   after new totals run script 53 `--collect`, `make_video_deck.py`, `19_build_notebook.py`. Periods and sizes: script 50. ExoFOP's CTOI durations are partly in days (`exofop.durations_in_days`). Privacy check `55_public_check.py` runs in every full test.

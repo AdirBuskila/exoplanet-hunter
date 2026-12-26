@@ -239,3 +239,33 @@ def test_a_change_of_the_whole_background_has_no_place():
     f[(t >= a) & (t <= b)] -= 1.5
     r = centroid_test(t, f, a, b, TARGET)
     assert r["cen_snr"] > 5 and r["cen_status"] == "weak" and r["cen_sigma_pix"] > 1, r
+
+
+# AI-assisted (Claude), 26 Dec 2026
+def test_sector_list_survives_a_cut_off_and_a_refused_download(tmp_path, monkeypatch):
+    import http.client
+    import io
+    import urllib.error
+
+    import pytest
+
+    from transit_hunter import centroid as c
+
+    line = "curl https://x/tess2020-s0031-0000000000000007-0198-s_tp.fits"
+    answers = [http.client.IncompleteRead(b"half", 9), urllib.error.HTTPError("u", 503, "busy", None, None), io.BytesIO(line.encode())]
+
+    def fake(req, timeout):
+        a = answers.pop(0)
+        if isinstance(a, Exception):
+            raise a
+        return a
+
+    waits = []
+    monkeypatch.setattr(c.urllib.request, "urlopen", fake)
+    monkeypatch.setattr(c._read_url, "__defaults__", (10, 60, waits.append))
+    assert list(c.sector_tp_urls(31, tmp_path)) == [(7, 31)] and waits == [60, 60]
+
+    answers[:] = [urllib.error.HTTPError("u", 404, "no", None, None)]
+    with pytest.raises(urllib.error.HTTPError):       # a file that does not exist is not asked for again
+        c.sector_tp_urls(32, tmp_path)
+    assert not (tmp_path / "tesscurl_sector_32_tp.sh").exists()

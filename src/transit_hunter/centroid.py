@@ -34,6 +34,7 @@ visible in single pixels, so shallow dips of faint stars end as "weak".
 """
 from __future__ import annotations
 
+import http.client
 import os
 import re
 import shutil
@@ -73,14 +74,27 @@ def parse_tp_script(text: str) -> dict[tuple[int, int], str]:
     return {(int(m.group(4)), int(m.group(3))): m.group(1) for m in _TP_NAME_RE.finditer(text)}
 
 
+# AI-assisted (Claude), 26 Dec 2026: the archive cut one download off and answered "503" to the next; one bad answer stopped the whole vetting.
+def _read_url(url: str, tries: int = 10, wait_s: float = 60, sleep=_time.sleep) -> bytes:
+    """The whole answer of a URL; a cut-off or refused download is tried again (about 10 minutes in all)."""
+    req = urllib.request.Request(url, headers={"User-Agent": "python-urllib"})
+    for k in range(tries):
+        try:
+            with urllib.request.urlopen(req, timeout=300) as r:
+                return r.read()
+        except (OSError, http.client.HTTPException) as e:   # HTTPError and URLError are OSErrors, IncompleteRead is an HTTPException
+            if k == tries - 1 or getattr(e, "code", None) == 404:
+                raise
+            print(f"  {url.rsplit('/', 1)[-1]}: {type(e).__name__}, retry {k + 1}", flush=True)
+            sleep(wait_s)
+
+
 def sector_tp_urls(sector: int, cache_dir: Path) -> dict[tuple[int, int], str]:
     """All 2-minute target-pixel-file URLs of one sector (the script is cached in cache_dir)."""
     cache = Path(cache_dir) / f"tesscurl_sector_{int(sector)}_tp.sh"
     if not cache.exists():
         cache.parent.mkdir(parents=True, exist_ok=True)
-        req = urllib.request.Request(TP_SCRIPT_URL.format(sector=int(sector)), headers={"User-Agent": "python-urllib"})
-        with urllib.request.urlopen(req, timeout=300) as r:
-            cache.write_bytes(r.read())
+        cache.write_bytes(_read_url(TP_SCRIPT_URL.format(sector=int(sector))))
     return parse_tp_script(cache.read_text())
 
 
