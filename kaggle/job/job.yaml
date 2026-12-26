@@ -145,12 +145,22 @@
 # Run 25a finished 24 Dec (6 networks, 0.67 h each): mean findable recall 0.906, flipped false alarms 1.9%. No decision before all 15 exist.
 #
 # Run 25b (written 25 Dec 17:40): the next 6 networks of the same set, settings and rule unchanged. ~4 GPU h, no data sync needed. 25c = f2-4 s2.
+# Run 25b finished 25 Dec 23:42 UTC (6 networks, 4.1 GPU h). 12 of 15: mean findable recall 0.913 (cf_inv, same folds and seeds: 0.913), flipped false alarms 1.9%.
+#
+# Run 25c (written 26 Dec 02:30): the last 3 networks of the set (f2-4 s2), settings and rule unchanged. ~2 GPU h, no data sync needed.
+# Run 25c was pushed on 26 Dec 02:28. Its result is in results/ and CLAUDE.md, not here (a change here is a new job).
+#
+# Run 26 (written 26 Dec 02:45, pushed only after 25c is collected): the baseline with the same training as our recommended detector. Since run 24 the
+# recommended training puts a second transit into 10% of the transit windows (p_second_transit 0.1), but the AstroNet baseline never got it, so "ours, trained the
+# recommended way" (0.888) has no equal partner. Here: batch-norm AstroNet (run 17, 0.862), 5 seeds, everything as in run 17 + p_second_transit 0.1.
+# Fixed now: this is a description, not a choice. The main table (0.897 against 0.862, both with at most one transit per window) stays. Added next to it, whatever
+# comes out: TransitUNet 0.888 (run 24) against this group, with the star bootstrap (script 27). No search, no setting and no recommended training depends on it.
+# About 0.28 h each: ~1.5 GPU h. No data sync needed.
 job: train
-time_limit_h: 5
+time_limit_h: 3
 runs:
-  - {name: cf_two10_f1_s1, model_kw: {detach_locator: true, depth_in_noise: true}, pipeline: {max_nan_frac: 0.25, p_neg_invert: 0.25, p_second_transit: 0.1}, crossfit_fold: 1, epochs: 30, time_budget_h: 0.6, seed: 1}
-  - {name: cf_two10_f2_s1, model_kw: {detach_locator: true, depth_in_noise: true}, pipeline: {max_nan_frac: 0.25, p_neg_invert: 0.25, p_second_transit: 0.1}, crossfit_fold: 2, epochs: 30, time_budget_h: 0.6, seed: 1}
-  - {name: cf_two10_f3_s1, model_kw: {detach_locator: true, depth_in_noise: true}, pipeline: {max_nan_frac: 0.25, p_neg_invert: 0.25, p_second_transit: 0.1}, crossfit_fold: 3, epochs: 30, time_budget_h: 0.6, seed: 1}
-  - {name: cf_two10_f4_s1, model_kw: {detach_locator: true, depth_in_noise: true}, pipeline: {max_nan_frac: 0.25, p_neg_invert: 0.25, p_second_transit: 0.1}, crossfit_fold: 4, epochs: 30, time_budget_h: 0.6, seed: 1}
-  - {name: cf_two10_f0_s2, model_kw: {detach_locator: true, depth_in_noise: true}, pipeline: {max_nan_frac: 0.25, p_neg_invert: 0.25, p_second_transit: 0.1}, crossfit_fold: 0, epochs: 30, time_budget_h: 0.6, seed: 2}
-  - {name: cf_two10_f1_s2, model_kw: {detach_locator: true, depth_in_noise: true}, pipeline: {max_nan_frac: 0.25, p_neg_invert: 0.25, p_second_transit: 0.1}, crossfit_fold: 1, epochs: 30, time_budget_h: 0.6, seed: 2}
+  - {name: astronet_norm_two10_s0, model: astronet, model_kw: {norm: true}, loss: {seg_weight: 0.0, lambda_phys: 0.0}, pipeline: {p_neg_invert: 0.25, p_second_transit: 0.1}, amp: false, epochs: 40, time_budget_h: 0.6, seed: 0}
+  - {name: astronet_norm_two10_s1, model: astronet, model_kw: {norm: true}, loss: {seg_weight: 0.0, lambda_phys: 0.0}, pipeline: {p_neg_invert: 0.25, p_second_transit: 0.1}, amp: false, epochs: 40, time_budget_h: 0.6, seed: 1}
+  - {name: astronet_norm_two10_s2, model: astronet, model_kw: {norm: true}, loss: {seg_weight: 0.0, lambda_phys: 0.0}, pipeline: {p_neg_invert: 0.25, p_second_transit: 0.1}, amp: false, epochs: 40, time_budget_h: 0.6, seed: 2}
+  - {name: astronet_norm_two10_s3, model: astronet, model_kw: {norm: true}, loss: {seg_weight: 0.0, lambda_phys: 0.0}, pipeline: {p_neg_invert: 0.25, p_second_transit: 0.1}, amp: false, epochs: 40, time_budget_h: 0.6, seed: 3}
+  - {name: astronet_norm_two10_s4, model: astronet, model_kw: {norm: true}, loss: {seg_weight: 0.0, lambda_phys: 0.0}, pipeline: {p_neg_invert: 0.25, p_second_transit: 0.1}, amp: false, epochs: 40, time_budget_h: 0.6, seed: 4}

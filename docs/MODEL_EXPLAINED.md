@@ -95,7 +95,7 @@ Each line compares five trained networks with five others (four for the flares a
   network how big the noise was. The repair (`model_kw: {depth_in_noise: true}`: the head gives the depth in units of the noise) was trained in run 20 (19 Dec, 5 copies):
   the planet-size error on artificial transits fell from 28.2% to 6.4%, and finding dips stayed the same (0.897). It is the recommended setting; the models of the
   searches were trained before it, so their size column is still not used (`results/physics_head_run20_2026-12-19.md`).
-- **Long transits** (more than about 9 hours) are mostly missed; the training had almost none. Run 19 (19 Dec) trained with 30% longer artificial transits:
+- **Long transits** (more than about 9 hours) are mostly missed; the training had almost none. Run 19 (19 Dec) trained with 30% of the artificial transits made longer:
   that cost 1 point on the M dwarf test set (0.897 -> 0.887; AstroNet -2.0), more than the rule allowed, so the normal training stays (`results/wide_transits_2026-12-19.md`).
 - **Strange light far away** from the dip confuses this network more than AstroNet. That is the price of looking at the whole week.
 

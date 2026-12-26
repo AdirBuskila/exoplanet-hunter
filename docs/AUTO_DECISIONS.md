@@ -1265,3 +1265,12 @@ Format: date, decision, alternatives, why (with numbers), what to review.
 - **Decision 2: one download process instead of three, and only one heavy job at a time.** The PC shut down uncleanly 21 times since 3 November; twice Windows recorded a hardware error, the last time today one minute after the downloads started.
   It is not shown that our work causes this. This is more careful than Adir's rule "use the PC as much as you can" (20 Dec), which he gave before this was known.
 - **To review:** what to do about the PC. Be able to explain why an early look at 6 of 15 networks must not decide.
+
+## 2026-12-26 (daily task, run 01:30): 12 of 15 networks; the baseline gets the same new training
+- **Numbers of runs 25a + 25b:** mean held-out findable recall 0.9127 (old set with the same folds and seeds 0.9128), upside-down false alarms 1.93% (old 2.08%). Limits: 0.906 and 3%.
+- **Decision 1: still no choice between the two sets.** The rule needs all 15. The last three would have to be very poor (mean below 0.879) to change the likely answer, but they are not left out: the search needs three networks per group of stars.
+- **Decision 2: train AstroNet with the same second-dip training (run 26, 5 seeds, ~1.5 GPU h).** Since 24 Dec our recommended training puts a second transit into 10% of the transit windows; the baseline never got it, so our 0.888 has no equal partner.
+  Settings: as `astronet_norm_inv_s0-4` (run 17) + `p_second_transit: 0.1`. It is a description, not a choice: the main table (0.897 against 0.862) stays, and the new pair is shown next to it, whatever comes out.
+  Alternative: leave the GPU idle this week. Not chosen: a reader will ask this question, and the budget is there.
+- **Corrected:** the notebook and `docs/MODEL_EXPLAINED.md` said "trained with 30% longer artificial transits". Right is: 30% of the artificial transits were made longer (run 19).
+- **To review:** why a fair comparison needs the same training data for both networks.

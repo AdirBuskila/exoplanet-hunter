@@ -352,7 +352,7 @@ and the number of planets expected and found."""),
   transits (19 -> 20 expected in sectors 79-108), because planets that cross so rarely have slow, long transits (`results/short_dips_2026-12-22.md`).
 - The networks are made for small stars. Transits of bigger stars last longer, and those over about 9 hours are mostly missed. A second look with two
   points averaged into one finds half of them (17% -> 50%) without new training, but costs 3 points on small stars, so the search does not use it
-  (`results/two_scales_2026-12-16.md`). Training with 30% longer artificial transits cost 1 point on small stars (0.897 -> 0.887; AstroNet
+  (`results/two_scales_2026-12-16.md`). Training with 30% of the artificial transits made longer cost 1 point on small stars (0.897 -> 0.887; AstroNet
   0.862 -> 0.842), more than the 1 point allowed before the run, so the search keeps the normal training (`results/wide_transits_2026-12-19.md`).
   It does find more of the long real transits (17% -> 61%, `results/known_single_transits_wide_2026-12-20.md`),
   so a separate network for bigger stars is the likely way.
