@@ -29,20 +29,19 @@ Main number: how many clear transits (signal-to-noise ratio of at least 7) are f
 - The transformer's gain in finding dips is **not confirmed**: 0.6 points on the never-used stars (95% range -0.2 to 1.5, against an equally big network without it); on the development split it looked like
   2 points. There it did mark the place of a dip more exactly. And it uses the context it was built for: if the light curve farther than 12 hours from the dip is put in random order, TransitUNet finds 10 points fewer dips (4 to 19) than in a control
   where that part is only reversed; for an equally big network without transformer it makes no difference. Details: [`context_use`](results/context_use_2026-12-17.md).
-- The search of 17,284 light curves (sectors 99-108) ends with 10 stars that pass all automatic checks; by eye, 1 is promising and 4 are unclear. Sectors 73-98
-  (about 32,600 more light curves) gave no promising new candidate; the best-looking dip there was stray light after a data gap, now caught by a check. Sectors 25-30
-  (13,927 more) gave one good dip, which repeats about every 18 days, and 4 unclear ones ([`sectors_25_30`](results/sectors_25_30_2026-12-23.md)).
+- **The search is finished:** 76,791 light curves (sectors 25-36 and 73-109). It ends with 2 good new dips (one of them repeats about every 18 days) and 12 unclear ones.
+  In the main sectors, 99-108, 10 stars pass all automatic checks; by eye, 1 is promising and 4 are unclear. The last block, sectors 31-36, gave no new candidate ([`sectors_31_36`](results/sectors_31_36_2026-12-26.md)).
   Candidates are not discoveries; no names are published here.
-- Fewer planets than expected: from planet frequencies around small stars, all searches together should find about 37 planets with one or two transits; we found
-  12 (9 known ones, one of them in two searches, and 2 good new dips, [`numbers`](results/sectors_25_30_2026-12-23.md), [`literature`](results/literature_2026-12-24.md)). **Our estimate is too high, at least in part:** of the known planets with a listed period it promises 14.8 and we found 9.
-  One cause is found: the networks were trained with at most one dip per 7-day window, and a second equal dip nearby lowers the detection of the first from 61% to 39%
-  ([`second_dip`](results/second_dip_2026-12-23.md)). A second dip in 10% of the training windows with a transit largely cures this on test stars (23% to 58% found), with no
-  clear loss on single dips (0.888 against 0.897). On 154 real transits of known planets it works too: 39% to 67% found next to the neighbouring transit ([`real_neighbours`](results/real_neighbours_2026-12-24.md)). It is the recommended setting for a future search; ours used the older training ([`two_transit_training`](results/two_transit_training_2026-12-24-dose10.md)). For known planets without such a neighbour the estimate holds (8.4 expected, 9 found); with one, 6.4 were expected and none found.
-  Searching 1,255 light curves of known planet hosts again without their known dips found no hidden planet ([`known_hosts_again`](results/known_hosts_again_2026-12-23.md)). How much of the gap this closes is not calculated yet. Another part is our caution: in a blind test the look by eye
-  rejected no artificial planet but called half of them "unclear" ([`blind_look`](results/blind_look_2026-12-20.md)). Artificial planets pass every check, pixel checks included, in 80-92% of cases.
-  Blind spot: dips shorter than 1.5 hours are almost never found (0 of 119);
-  closing it would add at most about 1 planet of the kind we look for ([`short_dips`](results/short_dips_2026-12-22.md)).
-  Details: [`full_chain`](results/full_chain_2026-12-17.md), [`known_planet_yield`](results/known_planet_yield_2026-12-23.md).
+- **Fewer planets than expected:** from planet frequencies around small stars, all searches together should find about 48 planets with one or two transits; they found 16: 14 known ones
+  (12 different, two of them in two searches) and the 2 good new dips. What we know about the gap:
+  - The automatic checks are not the reason: artificial planets pass all of them, pixel checks included, in 80-92% of cases ([`full_chain`](results/full_chain_2026-12-17.md)).
+  - Our estimate may be too high: for already known planets it promises 18.7 and we found 13, the lowest number that luck still allows (95% range 13 to 24, [`known_planet_yield`](results/known_planet_yield_2026-12-26.md)).
+  - One cause is found: the older networks were trained with at most one dip per 7-day window, and a second equal dip nearby lowers the detection of the first from 61% to 39% ([`second_dip`](results/second_dip_2026-12-23.md)).
+    A second dip in 10% of the training windows with a transit largely cures this (23% to 58% found on test stars, 39% to 67% on 154 real transits), with no clear loss on single dips
+    ([`two_transit_training`](results/two_transit_training_2026-12-24-dose10.md), [`real_neighbours`](results/real_neighbours_2026-12-24.md)). Only the last search, sectors 31-36, used this training.
+  - In a blind test the look by eye rejected no artificial planet but called half of them "unclear" ([`blind_look`](results/blind_look_2026-12-20.md)).
+  - Dips shorter than 1.5 hours are almost never found (0 of 181 known ones of 1-1.5 hours), but that costs at most about 1 planet of the kind we look for ([`short_dips`](results/short_dips_2026-12-22.md)).
+- **Tuning:** other learning rates (0.0003, 0.003) and 2 or 6 transformer layers give 91.0% to 91.8% on the validation stars, ours 91.5%: no real difference ([`tuning`](results/tuning_2026-12-26.md)).
 - Two repairs tested on 19 Dec: giving the physics head the noise level cuts its planet-size error from 28% to 6% with the same detection (now recommended,
   [`physics_head_run20`](results/physics_head_run20_2026-12-19.md)); training with longer transits costs 1-2 points on M dwarfs, so it is not used
   ([`wide_transits`](results/wide_transits_2026-12-19.md)).

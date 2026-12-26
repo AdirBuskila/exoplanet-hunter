@@ -1284,3 +1284,9 @@ Format: date, decision, alternatives, why (with numbers), what to review.
 - **Decision 2: the upside-down test stays as it is.** The networks were trained with upside-down noise, so it could be too kind. It is not: at the cut the clean stars of sectors 99-108 give 39 events the right way up and 122 upside down.
 - **Decision 3: no new experiments except the three in CLAUDE.md, and a freeze on 10 January.** Alternative: go on as before. Not chosen: the brief asks for analysis, a notebook and a video; more than 100 decisions wait for a review that nobody can do in one go. The seven that matter are in `docs/FOR_ADIR.md`.
 - **Decision 4: the notebook shows the network's code, a reason for every part, the settings with "tested" or "not tuned", and saved outputs.** The brief asks for these; the notebook had none of them.
+
+## 2026-12-26 (daily task, 06:30 - 15:30): the last results, once in every text
+- **New networks:** all 15 passed the rule fixed on 24 Dec (0.917 of clear dips, limit 0.906; upside-down 2.0%, limit 3%), so they searched sectors 31-36: no new candidate.
+- **Final totals:** 76,791 light curves, 47.7 planets with one or two transits expected, 16 found = 14 known (12 different) + 2 new; 12 unclear.
+- **Known planets as a check:** 18.7 expected, 13 found (range 13-24). It failed before the last search (14.8 and 9). The texts now say "may be too high" instead of "is too high".
+- **Tuning (run 27):** no real difference between the settings, nothing replaced. **AstroNet with the same new training (run 26):** lead 2.7 points (0.2 to 5.5) on the development stars; the main number stays 1.4.

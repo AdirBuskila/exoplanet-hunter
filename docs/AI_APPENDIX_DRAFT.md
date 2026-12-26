@@ -1,4 +1,4 @@
-DRAFT by Claude (AI), 15 Dec 2026, updated 24 Dec 2026, for Adir to check, correct and rewrite. Not Adir's own words. Nothing here is final.
+DRAFT by Claude (AI), 15 Dec 2026, updated 26 Dec 2026, for Adir to check, correct and rewrite. Not Adir's own words. Nothing here is final.
 
 # Appendix: use of AI in this project
 
@@ -6,7 +6,7 @@ Source: `docs/AI_USAGE.md` (one row per working day) and `docs/AUTO_DECISIONS.md
 
 ## Tool
 Claude (Anthropic), used through Claude Code: in chats with me, and since 2 December as a scheduled task that works without me
-(once a day at first, six times a day since 13 December).
+(once a day at first, six times a day since 13 December, three times a day since 26 December).
 
 ## What the AI did
 | Part | AI's share |
