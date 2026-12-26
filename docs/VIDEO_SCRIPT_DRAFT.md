@@ -1,4 +1,4 @@
-DRAFT by Claude (AI), 16 Dec 2026, part 7 updated 24 Dec, part 5 on 26 Dec, for Adir to check, correct and rewrite in his own words. Not Adir's own words. Nothing here is final.
+DRAFT by Claude (AI), 16 Dec 2026, parts 5 and 7 updated 26 Dec, for Adir to check, correct and rewrite in his own words. Not Adir's own words. Nothing here is final.
 
 # Video script: One dip, no repeat
 
@@ -112,12 +112,12 @@ A score of 0.96 does not mean 96 percent planet: the network learned in a world 
 one in 170. And upside-down noise passes the light-curve checks more often than real dips do, so the list as a whole proves nothing. They are candidates, not discoveries. Another telescope has to confirm them.
 
 I also searched older sectors, 73 to 98: about 32,600 more light curves. By eye, no good new candidate there, four unclear. The best-looking dip was not a planet at all: right after a gap in the data, stray light
-made the whole image darker, also where there is no star. Now a check looks for that. Then sectors 25 to 30, 14,000 more: one good dip, which comes back about every 18 days, and four unclear.
+made the whole image darker, also where there is no star. Now a check looks for that. Then sectors 25 to 36, 26,500 more: one good dip, which comes back about every 18 days, and four unclear.
 
-Is that a lot or a little? From how common planets are around small stars, all searches together should find about 37 planets with one or two transits.
-We found twelve: nine known ones, one of them in two searches, and two good new dips. That is far too few to be bad luck, so I tested my own work.
-First, the checks: 80 to 92 percent of artificial planets pass all of them. Second, the already known planets: my estimate promised about 15, and I found 9 of those. So the estimate is too high, and I found one reason.
-I trained the network with at most one dip per window. When two dips fall into the same week, it trusts both less: detection drops from 61 to 39 percent. I tested a cure: showing two dips in one training window out of ten. On test stars, detection next to a second dip rises from 23 to 58 percent, with no clear loss on single dips. On 154 real transits of known planets it rises from 39 to 67. My search was done before that. For known planets whose dips stand alone, the estimate is right: about 8 expected, 9 found.
+Is that a lot or a little? From how common planets are around small stars, all searches together should find about 48 planets with one or two transits.
+We found sixteen: fourteen known ones, two of them counted twice because two searches found them, and two good new dips. That is far too few to be bad luck, so I tested my own work.
+First, the checks: 80 to 92 percent of artificial planets pass all of them. Second, the already known planets: my estimate promised about 19, and I found 13. Luck could just explain that, but the estimate may be too high, and I found one reason.
+I trained the network with at most one dip per window. When two dips fall into the same week, it trusts both less: detection drops from 61 to 39 percent. I tested a cure: showing two dips in one training window out of ten. On test stars, detection next to a second dip rises from 23 to 58 percent, with no clear loss on single dips. On 154 real transits of known planets it rises from 39 to 67. Only my last search, sectors 31 to 36, used this training.
 Third, a blind test of the look by eye: no artificial planet was thrown out, but 11 of 20 were called "unclear". One of my unclear dips has since turned out to be a known planet candidate.
 What is left may mean that such planets are rarer around these stars than the Kepler numbers say, but I cannot claim that.
 [ADIR: the judge in the blind test was a fresh Claude agent, not you: say so. Which explanation do you believe?]
@@ -127,8 +127,8 @@ What is left may mean that such planets are rarer around these stars than the Ke
 Source: `results/candidates_search_2026-12-15_2026-12-15.md`, `results/candidates_search_2026-12-16_older_2026-12-16.md`,
 `results/candidates_search_2026-12-17_s85_88_2026-12-17.md`, `results/background_known_2026-12-16.md`, `results/background_ecliptic_2026-12-16.md`,
 `results/expected_yield_2026-12-17_all_checks_*.md`, `results/expected_yield_2026-12-20_all_checks_s79_84.md`, `results/sectors_73_78_2026-12-22.md`,
-`results/sectors_25_30_2026-12-23.md`, `results/real_vs_injected_2026-12-23.md`, `results/second_dip_2026-12-23.md`, `results/literature_2026-12-24.md`, `results/same_star_copies_2026-12-23.md`, `results/real_neighbours_2026-12-24.md`,
-`results/blind_look_2026-12-20.md`, `results/full_chain_2026-12-17.md`, `results/known_planet_yield_2026-12-23.md`,
+`results/sectors_25_30_2026-12-23.md`, `results/sectors_31_36_2026-12-26.md`, `results/real_vs_injected_2026-12-23.md`, `results/second_dip_2026-12-23.md`, `results/literature_2026-12-24.md`, `results/same_star_copies_2026-12-23.md`, `results/real_neighbours_2026-12-24.md`,
+`results/blind_look_2026-12-20.md`, `results/full_chain_2026-12-17.md`, `results/known_planet_yield_2026-12-26.md`,
 `results/calibration_2026-12-16.md`.
 
 ## 8. Limits, next steps, use of AI

@@ -37,41 +37,27 @@ confirmation needs follow-up by other teams.
   (floor 15 -> 0 over 60% of epochs), time reversal, ensemble of 5 + temperature scaling planned.
   "Findable" = SNR >= 7; checkpoints chosen by val recall at 1% FPR on findable transits.
   Ablations planned: no recon loss, no physics head, no flares/spots.
-- **The full diary of all runs is in `docs/HISTORY.md`** (read the part you need, not all of it). Below: the state on 24 Dec 2026.
+- **The full diary of all runs is in `docs/HISTORY.md`** (read the part you need, not all of it). Below: the state on 26 Dec 2026.
 
 ### PRIORITIES since the audit of 26 Dec 2026 (these win over every older "next" in this file, in HISTORY and in AUTO_DECISIONS)
 - The science is good enough for the course; what is missing is ADIR: his own answers, his own text, the video. `docs/FOR_ADIR.md` has the dates and the seven things he must understand and answer.
-  New experiments only from this list, then stop: (1) run 25c -> the fixed rule (script 65) -> the LAST search, sectors 31-36; (2) run 26 (baseline with the two-transit training);
-  (3) run 27: a small tuning table, because the course brief asks for hyperparameter tuning and learning rate and depth were never varied (spec in "Kaggle" below).
+  The list of allowed experiments (runs 25c, 26, 27, sectors 31-36) is DONE since 26 Dec. No new ones.
 - **FREEZE on Sun 10 Jan 2027**: after that no training, search, test or changed number, except the repair of an error. What is not finished then is left out.
 - `scripts/66_fresh_stars.py` (26 Dec) is the one-time check on 8,000 stars no training, tuning or comparison ever used. Result: `results/fresh_stars_2026-12-26.md`. NEVER repeat it with other stars or choose a setting from it.
 - The upside-down test is not circular in effect, although the networks were trained with upside-down noise: at the cut of sectors 99-108 the clean stars give 39 events the right way up and 122 upside down
   (`results/candidates_search_2026-12-15_2026-12-15.md`), so even if EVERY real event were noise, the true rate (0.003 per light curve) is below the one we use (0.008).
 - The notebook now shows the code of the network, the reasons for each part and the saved outputs of a Kaggle run. `19_build_notebook.py` keeps saved outputs of unchanged cells; new ones: `--outputs <executed.ipynb>`.
 
-### Recent runs (newest state wins; older entries, 19 Dec - 24 Dec 13:30, are word for word at the end of `docs/HISTORY.md`)
-- 26 Dec, midday: runs 25c, 26, 27 and the last search (31-36) are DONE; new totals in `results/daily/2026-12-26.md`. OPEN: put them into README, notebook (section 6 tuning, section 8), video draft, slides, this file, the logs, and the POSTER
-  (`poster/build_poster.py`: rows "Search new sectors" and "New candidates"; build command in its first lines, if `uv` fails on a locked file use a temporary venv with python-pptx and segno; look at the PDF, a line too many touches the next title).
-- STATE 24 DEC: 64,211 light curves searched (sectors 25-30, 73-109). 37.4 planets with 1-2 transits expected, 12 found = 10 known (9 different) + 2 keeps; 12 unclear. Every other total in this file or in HISTORY is older.
-- Still valid from the moved entries: one command per block of sectors `57_sector_block.py --sectors ... --name ... --date ... [--wait]` (same command WITH THE SAME DATE continues after a stop; by hand: look by eye, result page, `YIELDS` in script 53);
-  after new totals run script 53 `--collect`, `make_video_deck.py`, `19_build_notebook.py`. Periods and sizes: script 50. ExoFOP's CTOI durations are partly in days (`exofop.durations_in_days`). Privacy check `55_public_check.py` runs in every full test.
-  Don't propose again: retraining for dips < 1.5 h, more light-curve-only tests of the unclear dips, lowering the cut. Full tests fastest as 5 parallel pytest processes (~40 s).
-- Also still valid (details in HISTORY): the search networks were trained with at most one transit per 7-day window, so a second dip nearby hides the first (61% -> 39% found); the cure is `p_second_transit: 0.1` (run 24, the
-  RECOMMENDED TRAINING with `depth_in_noise`; say "no clear loss", never "no loss"). The expected number (37.4) holds for lone known planets (8.4 expected, 9 found) and is too high in total by an unknown amount.
-  Known hosts were searched again without their known dips: nothing. Run script 62 (literature) for every new keep or unclear dip. Never write an exact period of a private dip in a public file.
-- 24 Dec 17:30 run: NEW SKY + NEW NETWORKS. (1) Sectors 31-36 are being downloaded (`34_new_sector.py --sector 31..36`, logs `results/daily/dl_s3N.log`; three side by side, 31+34, 32+35, 33+36, ~16 h at the evening speed; check for running `34_new_sector` processes before starting a sector again). (2) RUN 25: 15 cross-fitted networks with run 24's training,
-  `cf_two10_f{0-4}_s{0-2}` (cf_inv settings + depth_in_noise + p_second_transit 0.1). 25a (f0-4 s0, f0 s1) is pushed; 25b = f1-4 s1 + f0,f1 s2; 25c = f2-4 s2 (one job of 6 is ~4 GPU h, no sync needed).
-  RULE fixed before training (job.yaml): over all 15, mean held-out findable R@1% >= 0.906 (cf_inv: 0.916) AND mean `inverted_windows_false_positive_rate` <= 3% (cf_inv: 2.1%) -> sectors 31-36 are searched with them; otherwise with cf_inv. Only ONE set makes the list.
-  THEN: copy the 15 run folders to `data/processed/models_cf_two10`, `57_sector_block.py --sectors 31 32 33 34 35 36 --name s31_36 --date <d> --models data/processed/models_cf_two10`, look by eye, script 62, `YIELDS`. No older search is repeated.
-  PUBLIC HISTORY WAS REWRITTEN on 24 Dec with Adir's approval (a private dip's period was in it): never push the older 24 Dec commits again; the question "clean the history?" is closed.
-- 25 Dec 21:30 run: RUN 25a COLLECTED (6 of 15 networks, 4.1 GPU h, `results/kaggle/2026-12-25/outputs`): mean findable recall 0.9063 (cf_inv, same folds and seeds: 0.9150), upside-down false alarms 1.9% (2.2%). No decision before all 15 exist.
-  RUN 25b pushed 21:41 (f1-4 s1, f0-1 s2); then write 25c (f2-4 s2, ~2 GPU h) into job.yaml. With all 15: `65_search_set_rule.py --new "results/kaggle/*/outputs/cf_two10_f*_s*"` applies the rule; `--copy-to data/processed/models_cf_two10` after a pass.
-  THE PC CRASHES: 21 unclean shutdowns 3 Nov - 25 Dec, two with a hardware error stop code (0x124: 23 Nov, 25 Dec 17:37, one minute after three downloads started). It cut off the runs of 24 and 25 Dec 17:30. Adir was told by email. Until he answers: ONE heavy job at a time, commit early.
-  Downloads of 31-36 now run one sector after another (`--threads 16`, same command continues after a stop).
-- 26 Dec 01:30 run (started 02:24): RUN 25b COLLECTED (12 of 15 networks, `results/kaggle/2026-12-25` and `2026-12-26/outputs`): mean findable recall 0.9127 (cf_inv, same folds and seeds: 0.9128), upside-down false alarms 1.9% (2.1%). Still no decision before all 15 exist.
-  RUN 25c (f2-4 s2, ~2 GPU h) pushed 02:28. The whole-light-curve search was tried with the 12 networks on 24 light curves of the OLD sectors: runs, no missing values, similar noise. Copy `metrics.json` too (script 65 `--copy-to` does).
-  RUN 26 (in job.yaml since 02:35; a watcher pushes it after 25c is collected): AstroNet (batch norm) with `p_second_transit: 0.1`, `astronet_norm_two10_s0-4`, ~1.5 GPU h. Then scripts 26 + 27 against `unet_detloc_noise_two10_s?`; a second pair next to the main table, no decision hangs on it.
-  Sectors 31 and 32 are downloaded, 33 is running, 34-36 follow by themselves. The PC sleeps when it runs on battery (22:18-02:22 last night), which stops the downloads.
+### State (26 Dec 2026, 15:30; the older run entries are word for word at the end of `docs/HISTORY.md`)
+- ALL trainings and searches are finished and in README, notebook, figures, slides, video draft and poster. Open: one `job: notebook` run on Kaggle (job.yaml, 26 Dec), then `19_build_notebook.py --outputs results/kaggle/<date>/outputs/notebook/executed.ipynb`.
+- FINAL TOTALS: 76,791 light curves searched (sectors 25-36, 73-109). 47.7 planets with 1-2 transits expected, 16 found = 14 known (12 different) + 2 keeps; 12 unclear. Every other total in this file or in HISTORY is older.
+- Known planets as a check (`results/known_planet_yield_2026-12-26.md`): 18.7 expected, 13 found (13-24): just passes, failed on 23 Dec (14.8 and 9). Say "our estimate may be too high".
+- Sectors 31-36 were searched with the networks `data/processed/models_cf_two10` (second dip in training), all older sectors with `cf_inv` (at most one transit per window: a second dip nearby hides the first, 61% -> 39% found). Say "no clear loss", never "no loss".
+- Run 26: AstroNet with the same new training 0.861, ours 0.888: lead 2.7 points (0.2 to 5.5), development stars. Run 27, tuning: 91.0-91.8% on the validation stars, no real difference.
+- Totals change in: `YIELDS` in script 53 (`--collect`), `make_video_deck.py`, `19_build_notebook.py`, `poster/build_poster.py` (if `uv` fails on a locked file: temporary venv with python-pptx and segno; then look at the PDF).
+- Don't propose again: retraining for dips < 1.5 h, more light-curve-only tests of the unclear dips, lowering the cut. Never write an exact period of a private dip in a public file (`55_public_check.py` runs in every full test). Full tests fastest as 5 parallel pytest processes (~40 s).
+- PUBLIC HISTORY WAS REWRITTEN on 24 Dec with Adir's approval: never push the older 24 Dec commits again.
+- THE PC CRASHES (hardware error 0x124, 21 unclean shutdowns 3 Nov - 25 Dec): one heavy job at a time, commit early. It sleeps on battery.
 
 ### Detector (settled)
 - TransitUNet with `model_kw: {detach_locator: true}`, trained with `pipeline: {p_neg_invert: 0.25}` (flipped noise as negatives). Adir chose: keep the physics head, then try detaching it; run 6
@@ -86,7 +72,7 @@ confirmation needs follow-up by other teams.
   b slightly worse (0.178 vs 0.165). The redraw loss stays on but has no measurable benefit.
 - A score of 0.96 is not "96% planet" (about 13% for one window at the real rate). Adir's rule for the cut: lowest score with <= 0.01 flipped noise events per light curve.
 
-### Searches (all with the 15 `cf_inv_f{fold}_s{seed}` models; each clean star is scored only by its own fold's models)
+### Searches (the 15 `cf_inv_f{fold}_s{seed}` models, sectors 31-36 the 15 `cf_two10`; each clean star is scored only by its own fold's models)
 - Fold table `data/catalogs/crossfit_folds.csv` (sha256 9df074d19c1ab4cc824a5a5eb85aa51e28039f015603d3703a24087b85011e9b): NEVER rewrite it, nor `data/catalogs/exofop_toi.csv` (the trained models' masks depend on both).
 - Sectors 99-108 (main list, search 2): cut 0.96, private `results/candidates/search_2026-12-15/`: 1 star "keep", 4 unclear. Sectors 89-98 ("older"): cut 0.97, 0 keep, 1 unclear. Sector 109: nothing.
   Sectors 85-88 (17 Dec): cut 0.93, 0 keep, 2 unclear, private `results/candidates/search_2026-12-17_s85_88/`.
@@ -106,10 +92,8 @@ confirmation needs follow-up by other teams.
 
 ### Kaggle
 - Each job is written into `kaggle/job/job.yaml` with a comment block; the watcher only pushes when it or the data changed. Compare runs with `26_compare_runs.py` + `27_star_bootstrap.py`.
-- Run 27 (to be written into job.yaml after run 26 is collected; ~2.5 GPU h, no sync): run 24's settings (`unet_detloc_noise_two10`) with ONE thing changed, seeds 0 and 1 each: `lr` 0.0003, `lr` 0.003, `n_layers` 2, `n_layers` 6.
-  Compare the VALIDATION findable recall with run 24's seeds 0-1. It is a sensitivity table for the notebook (section 6: "did not tune" changes then): no network is replaced, whatever comes out.
 - After the notebook changed on master: one `job: notebook` run (~0.25 GPU h), then `19_build_notebook.py --outputs results/kaggle/<date>/outputs/notebook/executed.ipynb`, so that the saved outputs belong to the current version.
-- Runs up to 24 are collected, so are 25a and 25b; 25c runs since 26 Dec 02:32, 26 follows. Comments in job.yaml count as a change: add a finished run's result there only when writing the next job, or it is pushed again. The dataset was synced 24 Dec.
+- Runs up to 27 are collected. Comments in job.yaml count as a change: a finished run's result is added only when the next job is written, or it is pushed again.
 
 ### Deliverables
 - `docs/MODEL_EXPLAINED.md` (17 Dec): the network step by step for Adir, with picture and questions (`look_inside.py`, script 46; a test keeps its numbers equal to the code). The notebook has the same picture for its own network.

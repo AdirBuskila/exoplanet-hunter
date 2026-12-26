@@ -168,8 +168,17 @@ recall at 1% false alarms on findable transits. Here: 40 short epochs (8,000 win
 only a few percent of the steps are in transit), and half the weight for the physics head (error of its numbers + difference between the redrawn and the real dip).
 
 **Settings at full scale.** Compared by training again: the redraw loss (no benefit), synthetic flares, spots and time reversal (no measurable benefit),
-the share of upside-down noise (0 or 25%), of longer transits (0 or 30%) and of windows with two transits (0, 10 or 30%). Standard values that we did not tune:
-learning rate 0.001 with a one-cycle schedule, weight decay 0.01, batch size 128, dropout 0.1, gradients clipped at 1. Within one training, the validation stars choose the epoch.
+the share of upside-down noise (0 or 25%), of longer transits (0 or 30%) and of windows with two transits (0, 10 or 30%).
+
+**A small tuning table.** One thing changed at a time, 2 trainings each, clear transits found at 1% false alarms on the **validation** stars (the test stars were not used):
+
+| ours: learning rate 0.001, 4 layers | learning rate 0.0003 | learning rate 0.003 | 2 transformer layers | 6 transformer layers |
+|---|---|---|---|---|
+| 91.5% | 91.0% | 91.3% | 91.8% | 91.1% |
+
+Two trainings of the same version already differ by up to 1 point, so this shows no real difference and does not prove that ours is the best; nothing was replaced (`results/tuning_2026-12-26.md`).
+
+Standard values that we did not tune: the one-cycle schedule, weight decay 0.01, batch size 128, dropout 0.1, gradients clipped at 1. Within one training, the validation stars choose the epoch.
 
 **A lesson about starting weights.** With PyTorch's standard starting weights the AstroNet CNN often never started to learn here: its loss
 stayed at 0.693, a coin toss. The reason: in the untrained network the difference between two windows shrinks at every layer, to about
@@ -251,6 +260,8 @@ batch normalization (rescaling the signal after every layer). Full scale, 5 seed
   choice that favours the baseline.
 - If the 5 trainings of each network vote together, AstroNet gains 1.4 points and TransitUNet nothing: the lead is then 2.2 points (0.2 to 4.6),
   `results/calibration_2026-12-16.md`.
+- With the newer training (a second transit in 10% of the transit windows) for both networks, the lead on the same development stars is 2.7 points (0.2 to 5.5),
+  `results/two_transit_training_2026-12-24-dose10.md`.
 - The lead comes from faint dips (figure): between SNR 6 and 8 TransitUNet finds 62%, AstroNet 45%, the box search 2% (on the never-used stars 51%, 45% and 2%).
 - That lead is measured on artificial transits of small stars. On 272 clear **real** single transits that other teams found, mostly around
   Sun-like stars, there is no measurable lead: up to 9.2 hours TransitUNet finds 80%, AstroNet 83%, the box search 36%. Both networks miss most
@@ -329,7 +340,7 @@ print(f"false alarms (flipped light curves) that pass:     {vet_noise.passes.sum
 real = demo.vet_events(found["real"]["events"], found["real"], test_paths, stars).sort_values("score", ascending=False)
 real.drop(columns="lc").head(10).round(3)      # events on the real light curves, best score first"""),
     (MD, """These are *events*, not discoveries. The network of this demo saw a few hundred stars; the
-project's own list uses 15 networks, 64,211 light curves and all the checks, and stays private until every dip has
+project's own list uses two sets of 15 networks, 76,791 light curves and all the checks, and stays private until every dip has
 been looked at.
 
 ## 11. Challenges, and what we did about them
@@ -353,13 +364,14 @@ been looked at.
   subtracts too much light from the star, which leaves a smooth dip of a few hours. In the older sectors 22 of the 35 dips that had passed all
   other checks were such cases. Flipped light curves cannot show this noise, because asteroids only make dips. We now test whether the empty pixels
   around the star lost the same light; this flags none of 1,191 dips of confirmed planets.
-- **Few planets to find.** From how common planets are around small stars, all our searches together should find about 37 planets with one or two transits
-  (up to 4 Earth radii). They found 12: 9 known ones, one of them in two searches, and 2 good new dips. That is far too few to be bad luck. The automatic checks are not the
-  reason: artificial planets pass them, the pixel ones too, in 80-92% of cases (`results/full_chain_2026-12-17.md`). But our estimate is too high: of the already known planets with one or two
-  transits it promises 14.8, and we found 9 (`results/known_planet_yield_2026-12-23.md`). One cause is found: we trained with at most one dip per window, and a second equal dip 1-3 days away
+- **Few planets to find.** From how common planets are around small stars, all our searches together should find about 48 planets with one or two transits
+  (up to 4 Earth radii). They found 16: 14 known ones (12 different, two of them in two searches) and 2 good new dips. That is far too few to be bad luck. The automatic checks are not the
+  reason: artificial planets pass them, the pixel ones too, in 80-92% of cases (`results/full_chain_2026-12-17.md`). Our estimate may be too high: for the already known planets with one or two
+  transits it promises 18.7, and we found 13, the lowest number that luck still allows (`results/known_planet_yield_2026-12-26.md`). One cause is found: we trained with at most one dip per window, and a second equal dip 1-3 days away
   lowers the detection of the first from 61% to 39% (`results/second_dip_2026-12-23.md`). Training with a second dip in 10% of the transit windows
-  largely cures this (58% instead of 23% found on test stars) with no clear loss on single dips (88.8% against 89.7%), so we recommend it for a future search; ours used the older training
-  (`results/two_transit_training_2026-12-24-dose10.md`). On 154 real transits of known planets, each next to the planet's previous or following one, it finds 67% instead of 39% (`results/real_neighbours_2026-12-24.md`). Known planets without such a neighbour are found as often as promised (8.4 expected, 9 found). Another part of the gap is the look by eye: in a
+  largely cures this (58% instead of 23% found on test stars) with no clear loss on single dips (88.8% against 89.7%, `results/two_transit_training_2026-12-24-dose10.md`).
+  On 154 real transits of known planets, each next to the planet's previous or following one, it finds 67% instead of 39% (`results/real_neighbours_2026-12-24.md`).
+  Only our last search, sectors 31-36, used this training. Another part of the gap is the look by eye: in a
   blind test it rejected none of 20 artificial planets but called 11 of them "unclear" (`results/blind_look_2026-12-20.md`). Also open: the planet
   frequencies themselves. In sectors 99-108 more upside-down dips than real ones (92 against 40) pass the light-curve checks, so the
   list as a whole is not a detection: each candidate needs its own evidence.
@@ -380,7 +392,7 @@ and the number of planets expected and found."""),
     (MD, """## 12. Limits and future work
 - The 2-day detrending does not remove the spots of stars that rotate in about a day.
 - Planets with periods under 3 days are mostly missed: their transits are too short for this search. Other pipelines cover them.
-- Transits shorter than 1.5 hours are almost never found: 0 of 119 known ones of 1-1.5 hours, because the artificial planets of the training
+- Transits shorter than 1.5 hours are almost never found: 0 of 181 known ones of 1-1.5 hours (`results/known_planet_yield_2026-12-26.md`), because the artificial planets of the training
   data hardly contain such short dips. Training with short dips would hardly help our goal: at most about 1 more planet with one or two
   transits (19 -> 20 expected in sectors 79-108), because planets that cross so rarely have slow, long transits (`results/short_dips_2026-12-22.md`).
 - The networks are made for small stars. Transits of bigger stars last longer, and those over about 9 hours are mostly missed. A second look with two

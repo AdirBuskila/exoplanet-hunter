@@ -9,7 +9,7 @@ Proposal due 7 Jan 2027. Final submission 14 Feb 2027. Updated by Claude on 26 D
 | 5 - 15 Dec | Search of sectors 99-108 with 15 networks; checks of the dips found | done: 1 star looks good, 4 unclear |
 | 16 - 22 Dec | Older sectors 73-98 and new sector 109 | done: no good new candidate, 4 unclear |
 | from 22 Dec | Sectors 25-30: many bright stars, about 11 planets expected | done: 1 good dip (repeats, ~18 days), 4 unclear; our expected numbers are too high |
-| from 24 Dec | Sectors 31-36, with 15 networks trained the new way (run 25) | downloading and training; the last search |
+| 24 - 26 Dec | Sectors 31-36, with 15 networks trained the new way (run 25); the last search | done: no new candidate |
 | 26 Dec | Audit: main results tested once more on 8,000 never-used stars; notebook shows and justifies the network | done |
 | 19 Dec | GPU: run 19 (longer transits), run 20 (repaired physics head) | done: normal training stays; size error 28% -> 6.4% |
 | until 7 Jan | Proposal | written; Adir hands it in |

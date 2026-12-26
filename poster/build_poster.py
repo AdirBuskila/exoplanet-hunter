@@ -232,7 +232,7 @@ def body(slide, video):
     title(slide, X0, y, cw, "Conclusions")
     rows = [("Goal in the proposal", "Result"),
             ("Beat both baselines", "{D9480F|Partly.} Yes for M dwarfs with artificial planets; on real transits equal to AstroNet, twice the box search"),
-            ("Search new sectors", "{D9480F|Met.} 25–30 and 73–109: 64,211 light curves"),
+            ("Search new sectors", "{D9480F|Met.} 25–36 and 73–109: 76,791 light curves"),
             ("Control false alarms", "{D9480F|Met.} 10 times fewer after the new training"),
             ("Estimate the planet", "{D9480F|Met.} On artificial planets: size error 6%, duration error 7%"),
             ("New candidates", "{D9480F|Open.} 2 good dips, 12 unclear, none confirmed yet")]
@@ -249,7 +249,7 @@ def body(slide, video):
     rect(slide, xd, y - 0.3, dw, bottom - y + 0.3, NIGHT)
     title(slide, xd + 1.2, y, dw - 2, "Discussions", "FFFFFF")
     text(slide, xd + 1.2, y + 2.6, dw - 2.2, 10, [
-        "**Train with two dips per window:** a second dip nearby cuts detection from 61% to 39%.",
+        "**Search again with two dips per training window:** a second dip nearby cut detection from 61% to 39%.",
         "**Add pixel images,** to see when a neighbour star causes the dip.",
         "**Confirm the candidates** with other telescopes."], SMALL, "FFFFFF", gap=8, spacing=0.9)
     q = 5.6

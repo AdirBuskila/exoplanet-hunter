@@ -48,7 +48,8 @@ RUNS = {
 YIELDS = [("Sectors 99-108", "2026-12-17_all_checks_s99_108", 1), ("Sectors 89-98", "2026-12-17_all_checks_s89_98", 0),
           ("Sectors 85-88", "2026-12-17_all_checks_s85_88", 0), ("Sectors 79-84", "2026-12-20_all_checks_s79_84", 0),
           ("Sectors 76-78", "2026-12-22_all_checks_s76_78", 0), ("Sectors 73-75", "2026-12-22_all_checks_s73_75", 0),
-          ("Sectors 28-30", "2026-12-23_all_checks_s28_30", 0), ("Sectors 25-27", "2026-12-23_all_checks_s25_27", 1)]   # last: new dips "keep" by eye
+          ("Sectors 28-30", "2026-12-23_all_checks_s28_30", 0), ("Sectors 25-27", "2026-12-23_all_checks_s25_27", 1),
+          ("Sectors 31-36", "2026-12-26_all_checks_s31_36", 0)]   # last: new dips "keep" by eye
 # AI-assisted (Claude), 24 Dec 2026: a dip that turned out to be a listed object only after its yield report was written (results/literature_2026-12-24.md).
 KNOWN_LATER = {"Sectors 79-84": 1}
 SEARCHES = [("First search", "search_2026-12-09.md"), ("After training with them", "search_2026-12-15.md")]
@@ -251,7 +252,7 @@ def draw_yield(d):
     exp, known, new = (sum(r[k] for r in rows) for k in ("expected", "known", "new"))
     f, (ax,) = new_figure(9, 4.9, title=f"About {exp:.0f} planets expected, {known + new} found",
                           note="Planets with one or two transits, 0.5-4 Earth radii. Expected: Dressing & Charbonneau (2015) and our measured losses.\n"
-                               "A planet seen in two searches counts in both, in both bars (one known planet). The new dips are candidates, not confirmed planets.")
+                               "A planet seen in two searches counts in both, in both bars (two known planets). The new dips are candidates, not confirmed planets.")
     f.get_layout_engine().set(rect=(0.01, 0.1, 0.98, 0.8))      # two lines of note
     for i, r in enumerate(rows):
         ax.barh(i - 0.18, r["expected"], 0.32, color="#c2c2c2", label="Expected" if i == 0 else None)

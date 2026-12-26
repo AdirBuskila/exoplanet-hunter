@@ -28,7 +28,9 @@ SEARCHES = {"99-108": ("search_2026-12-15", P / "lc", 0.96), "89-98": ("search_2
             # added 23 Dec (the 17 Dec report had only the three above); cuts as in each search's own report
             "79-84": ("search_2026-12-20_s79_84", P / "lc_s79_84", 0.97), "76-78": ("search_2026-12-22_s76_78", P / "lc_s76_78", 0.91),
             "73-75": ("search_2026-12-22_s73_75", P / "lc_s73_75", 0.96), "28-30": ("search_2026-12-23_s28_30", P / "lc_s28_30", 0.97),
-            "25-27": ("search_2026-12-23_s25_27", P / "lc_s25_27", 0.92)}
+            "25-27": ("search_2026-12-23_s25_27", P / "lc_s25_27", 0.92),
+            # added 26 Dec, the last search (newer networks)
+            "31-36": ("search_2026-12-26_s31_36", P / "lc_s31_36", 0.95)}
 
 
 def _yield_script():

@@ -163,14 +163,11 @@
 # learning rate 0.0003 / 0.003, layers 2 / 6. Compare the VALIDATION findable recall at 1% false alarms with run 24's seeds 0 and 1 (never the test split).
 # Fixed now: this is a sensitivity table. No network, setting, search or main number is replaced, whatever comes out. Two seeds show only big differences.
 # About 0.3 h each: ~2.5 GPU h. No data sync needed. It is the last training before the freeze of 10 Jan.
-job: train
-time_limit_h: 5
-runs:
-  - {name: unet_two10_lr0003_s0, model_kw: {detach_locator: true, depth_in_noise: true}, pipeline: {p_neg_invert: 0.25, p_second_transit: 0.1}, lr: 0.0003, epochs: 30, time_budget_h: 0.6, seed: 0}
-  - {name: unet_two10_lr0003_s1, model_kw: {detach_locator: true, depth_in_noise: true}, pipeline: {p_neg_invert: 0.25, p_second_transit: 0.1}, lr: 0.0003, epochs: 30, time_budget_h: 0.6, seed: 1}
-  - {name: unet_two10_lr003_s0, model_kw: {detach_locator: true, depth_in_noise: true}, pipeline: {p_neg_invert: 0.25, p_second_transit: 0.1}, lr: 0.003, epochs: 30, time_budget_h: 0.6, seed: 0}
-  - {name: unet_two10_lr003_s1, model_kw: {detach_locator: true, depth_in_noise: true}, pipeline: {p_neg_invert: 0.25, p_second_transit: 0.1}, lr: 0.003, epochs: 30, time_budget_h: 0.6, seed: 1}
-  - {name: unet_two10_l2_s0, model_kw: {detach_locator: true, depth_in_noise: true, n_layers: 2}, pipeline: {p_neg_invert: 0.25, p_second_transit: 0.1}, lr: 0.001, epochs: 30, time_budget_h: 0.6, seed: 0}
-  - {name: unet_two10_l2_s1, model_kw: {detach_locator: true, depth_in_noise: true, n_layers: 2}, pipeline: {p_neg_invert: 0.25, p_second_transit: 0.1}, lr: 0.001, epochs: 30, time_budget_h: 0.6, seed: 1}
-  - {name: unet_two10_l6_s0, model_kw: {detach_locator: true, depth_in_noise: true, n_layers: 6}, pipeline: {p_neg_invert: 0.25, p_second_transit: 0.1}, lr: 0.001, epochs: 30, time_budget_h: 0.6, seed: 0}
-  - {name: unet_two10_l6_s1, model_kw: {detach_locator: true, depth_in_noise: true, n_layers: 6}, pipeline: {p_neg_invert: 0.25, p_second_transit: 0.1}, lr: 0.001, epochs: 30, time_budget_h: 0.6, seed: 1}
+# Run 27 finished 26 Dec 07:57 UTC (2.3 GPU h): 91.0% to 91.8% for all versions, no real difference: results/tuning_2026-12-26.md.
+#
+# Run 28 (written 26 Dec 16:00): the last job. The course notebook from the public master, run as a stranger would, so that its saved outputs and its figure
+# belong to the final numbers (76,791 light curves, 48 expected, 16 found). ~0.25 GPU h, no data sync needed. Rule: it must run without an error; the numbers of the small
+# demo change from run to run and no text depends on them.
+job: notebook
+time_limit_h: 1
+repo: https://github.com/AdirBuskila/exoplanet-hunter
