@@ -49,7 +49,7 @@ confirmation needs follow-up by other teams.
 - The notebook now shows the code of the network, the reasons for each part and the saved outputs of a Kaggle run. `19_build_notebook.py` keeps saved outputs of unchanged cells; new ones: `--outputs <executed.ipynb>`.
 
 ### State (26 Dec 2026, 15:30; the older run entries are word for word at the end of `docs/HISTORY.md`)
-- ALL trainings and searches are finished and in README, notebook, figures, slides, video draft and poster. Open: one `job: notebook` run on Kaggle (job.yaml, 26 Dec), then `19_build_notebook.py --outputs results/kaggle/<date>/outputs/notebook/executed.ipynb`.
+- ALL trainings and searches are finished and in README, notebook, figures, slides, video draft and poster. The last Kaggle job (run 28, notebook on a fresh clone, 26 Dec) worked; its outputs are saved in the notebook. Nothing is open on Kaggle.
 - FINAL TOTALS: 76,791 light curves searched (sectors 25-36, 73-109). 47.7 planets with 1-2 transits expected, 16 found = 14 known (12 different) + 2 keeps; 12 unclear. Every other total in this file or in HISTORY is older.
 - Known planets as a check (`results/known_planet_yield_2026-12-26.md`): 18.7 expected, 13 found (13-24): just passes, failed on 23 Dec (14.8 and 9). Say "our estimate may be too high".
 - Sectors 31-36 were searched with the networks `data/processed/models_cf_two10` (second dip in training), all older sectors with `cf_inv` (at most one transit per window: a second dip nearby hides the first, 61% -> 39% found). Say "no clear loss", never "no loss".
