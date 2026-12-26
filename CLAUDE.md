@@ -81,6 +81,10 @@ confirmation needs follow-up by other teams.
   RUN 25b pushed 21:41 (f1-4 s1, f0-1 s2); then write 25c (f2-4 s2, ~2 GPU h) into job.yaml. With all 15: `65_search_set_rule.py --new "results/kaggle/*/outputs/cf_two10_f*_s*"` applies the rule; `--copy-to data/processed/models_cf_two10` after a pass.
   THE PC CRASHES: 21 unclean shutdowns 3 Nov - 25 Dec, two with a hardware error stop code (0x124: 23 Nov, 25 Dec 17:37, one minute after three downloads started). It cut off the runs of 24 and 25 Dec 17:30. Adir was told by email. Until he answers: ONE heavy job at a time, commit early.
   Downloads of 31-36 now run one sector after another (`--threads 16`, same command continues after a stop).
+- 26 Dec 01:30 run (started 02:24): RUN 25b COLLECTED (12 of 15 networks, `results/kaggle/2026-12-25` and `2026-12-26/outputs`): mean findable recall 0.9127 (cf_inv, same folds and seeds: 0.9128), upside-down false alarms 1.9% (2.1%). Still no decision before all 15 exist.
+  RUN 25c (f2-4 s2, ~2 GPU h) pushed 02:28. The whole-light-curve search was tried with the 12 networks on 24 light curves of the OLD sectors: runs, no missing values, similar noise. Copy `metrics.json` too (script 65 `--copy-to` does).
+  RUN 26 (in job.yaml since 02:35; a watcher pushes it after 25c is collected): AstroNet (batch norm) with `p_second_transit: 0.1`, `astronet_norm_two10_s0-4`, ~1.5 GPU h. Then scripts 26 + 27 against `unet_detloc_noise_two10_s?`; a second pair next to the main table, no decision hangs on it.
+  Sectors 31 and 32 are downloaded, 33 is running, 34-36 follow by themselves. The PC sleeps when it runs on battery (22:18-02:22 last night), which stops the downloads.
 
 ### Detector (settled)
 - TransitUNet with `model_kw: {detach_locator: true}`, trained with `pipeline: {p_neg_invert: 0.25}` (flipped noise as negatives). Adir chose: keep the physics head, then try detaching it; run 6
@@ -114,7 +118,7 @@ confirmation needs follow-up by other teams.
 
 ### Kaggle
 - Each job is written into `kaggle/job/job.yaml` with a comment block; the watcher only pushes when it or the data changed. Compare runs with `26_compare_runs.py` + `27_star_bootstrap.py`.
-- Runs up to 24 are collected, so is 25a; 25b was pushed on 25 Dec 21:41, 25c follows. Comments in job.yaml count as a change: add a finished run's result there only when writing the next job, or it is pushed again. The dataset was synced 24 Dec.
+- Runs up to 24 are collected, so are 25a and 25b; 25c runs since 26 Dec 02:32, 26 follows. Comments in job.yaml count as a change: add a finished run's result there only when writing the next job, or it is pushed again. The dataset was synced 24 Dec.
 
 ### Deliverables
 - `docs/MODEL_EXPLAINED.md` (17 Dec): the network step by step for Adir, with picture and questions (`look_inside.py`, script 46; a test keeps its numbers equal to the code). The notebook has the same picture for its own network.

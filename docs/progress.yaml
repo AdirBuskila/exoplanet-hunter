@@ -19,7 +19,7 @@ stages:
     detail: 64,211 light curves searched (sectors 25-30, 73-109)
     status: done
   - title: Check the dips it finds
-    detail: "2 good dips, 12 unclear; next search: 6 of 15 nets"
+    detail: "2 good dips, 12 unclear; next search: 12 of 15 nets"
     status: now
   - title: Submit candidates, notebook, video
     detail: Notebook, figures ready; video drafted; due 14 Feb
