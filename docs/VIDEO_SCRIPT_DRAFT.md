@@ -1,4 +1,4 @@
-DRAFT by Claude (AI), 16 Dec 2026, part 7 updated 24 Dec, for Adir to check, correct and rewrite in his own words. Not Adir's own words. Nothing here is final.
+DRAFT by Claude (AI), 16 Dec 2026, part 7 updated 24 Dec, part 5 on 26 Dec, for Adir to check, correct and rewrite in his own words. Not Adir's own words. Nothing here is final.
 
 # Video script: One dip, no repeat
 
@@ -61,8 +61,8 @@ signal-to-noise ratio of at least 7.
 There are two baselines. The first is a box search, the classical method. The second is AstroNet, a known convolutional network. It got the same
 training data as my network, and I tried three versions of it, to be sure that it was not weak by accident.
 
-TransitUNet finds 89.7 percent. The best AstroNet finds 86.2 percent. The difference is 3.6 points, with a 95 percent range of 1.4 to 5.7.
-So the lead is real, but small. If five trainings of each network vote together, AstroNet gains and mine does not: the lead is then 2.2 points. The figure shows where it comes from: for faint dips, between 6 and 8, my network finds 62 percent, AstroNet 45, and the
+On 7,000 stars that I had never used before, TransitUNet finds 93.2 percent. The best AstroNet finds 91.8 percent, the box search 67. My lead is 1.4 points, with a 95 percent range of 0.6 to 2.1.
+So it is real, but small. On my first test stars it looked like 3.6 points. I had compared about twenty versions on those same stars, and that tends to make the winner look too good. So I tested once more on new stars, with the rule written down first. The lead comes from faint dips, between 6 and 8: there my network finds 51 percent, AstroNet 45, and the
 box search 2. For strong dips the two networks do about the same. In false alarms my network has no advantage.
 
 Those transits are artificial. So I also tested real ones: 272 clear single transits that other teams had already found, mostly around stars like the Sun. Here my
@@ -70,12 +70,13 @@ network has no measurable lead. For transits up to about nine hours it finds 80 
 training had almost none. If the network looks a second time, with two points averaged into one, it finds half of the long ones, without new training. On small stars that costs three points, so I
 did not use it there. Training with longer artificial transits also cost one to two points on small stars, so the normal training stays. So both networks work on real planets, but my lead over AstroNet is only shown for small stars and artificial planets.
 
-I also removed parts of the network and trained again. Without the transformer it finds about two points less and marks the place of the dip less
-exactly. A bigger network without the transformer does not repair that. I also checked that the transformer does what it is there for. I mixed up the light curve farther than 12 hours from
+I also removed parts of the network and trained again. Without the transformer it marks the place of the dip less exactly, and a bigger network
+without it does not repair that. It also seemed to find about two points less. But on the new stars the difference is only 0.6 points, with a range of minus 0.2 to 1.5. So I cannot show that the transformer finds more dips.
+I also checked that it does what it is there for. I mixed up the light curve farther than 12 hours from
 the dip. My network then found 10 points fewer dips than in a control where that part only ran backwards. For the network without the transformer it made no difference which of the two I did. The loss for drawing the dip again, and the artificial flares, gave no
 benefit that I could measure.
 
-Source: `results/model_results_2026-11-29.md`, `results/known_single_transits_2026-12-16.md`, `results/two_scales_2026-12-16.md`,
+Source: `results/fresh_stars_2026-12-26.md`, `results/model_results_2026-11-29.md`, `results/known_single_transits_2026-12-16.md`, `results/two_scales_2026-12-16.md`,
 `results/calibration_2026-12-16.md`, `results/context_use_2026-12-17.md`, notebook section 7.
 
 ## 6. What went wrong

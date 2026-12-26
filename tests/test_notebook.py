@@ -171,6 +171,22 @@ def test_committed_notebook_is_up_to_date():
         "run scripts/19_build_notebook.py after editing its cells"
 
 
+def test_outputs_only_go_to_cells_with_the_same_code():   # AI-assisted (Claude), 26 Dec
+    mod, nb = _notebook()
+    code = [c for c in nb["cells"] if c["cell_type"] == "code"]
+    ran = {"cells": [dict(code[0], execution_count=1, outputs=["A"]),
+                     dict(code[1], source=code[1]["source"] + ["\n# changed"], execution_count=2, outputs=["B"])]}
+    empty = mod.add_outputs(nb, ran)
+    assert code[0]["outputs"] == ["A"] and code[1]["outputs"] == []
+    assert len(empty) == len(code) - 1
+
+
+def test_notebook_shows_and_justifies_the_network():   # AI-assisted (Claude), 26 Dec: the course brief asks for both
+    text = "".join("".join(c["source"]) for c in _notebook()[1]["cells"])
+    for word in ("inspect.getsource", "GELU", "kernel 7", "learning rate 0.001", "did not tune"):
+        assert word in text, word
+
+
 def test_notebook_training_configs_are_valid():
     from transit_hunter.train import TrainConfig, pipeline_config
     mod, nb = _notebook()

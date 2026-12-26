@@ -10,6 +10,7 @@ training run of both, comparison with the full-scale results. Part 2 (15 Dec): s
 flipped, injected), a known planet, light-curve vetting.
 The markdown text is a DRAFT by Claude; Adir rewrites it in his own words before submission.
 """
+import argparse
 import json
 import sys
 from pathlib import Path
@@ -33,7 +34,8 @@ over time) of small red stars (M dwarfs).
 
 **This notebook** reruns the project at demo scale: about 600 light curves of one TESS sector instead of
 17,284 of ten sectors, a far shorter training. It runs end to end on a free Kaggle GPU
-in well under an hour (tested there; it is written to run on Colab too, but that was not tried yet). The full-scale numbers are shown next to the demo numbers at the end."""),
+in well under an hour (tested there; it is written to run on Colab too, but that was not tried yet). The full-scale numbers are shown next to the demo numbers at the end.
+The saved outputs below come from a complete run on a free Kaggle T4 GPU."""),
     (MD, """## 1. Setup
 Clones the project repository and installs it (the code lives in the package `transit_hunter`).
 On a machine where the repository is already the working folder, nothing is cloned."""),
@@ -125,7 +127,28 @@ with the setting `depth_in_noise` it names the depth in units of the noise and i
 when it flowed into the per-step output, so the chosen model *detaches* it there (`detach_locator`).
 
 **AstroNet-style CNN** (baseline): the classic 1D convolutional classifier used for TESS/Kepler vetting,
-one probability per window."""),
+one probability per window.
+
+**Why each part is there.** "Tested" means: we removed or changed it, trained again and compared (section 7). The other choices come from
+the size of the problem or from published work, and were not varied by us.
+
+| Part | Choice | Reason | Tested? |
+|---|---|---|---|
+| Input | 1024 points of 10 minutes, 2 channels | 7 days hold a whole transit (3-15 hours, 18-90 points) with a lot of quiet star around it; the second channel says which points are missing | no |
+| Encoder | 4 stages, each halves the length; widths 32-48-64-96-128 | each stage sees twice as far; 1024 points become 64 tokens of 2.7 hours, few enough for attention | wider layers: yes, no gain (without the transformer) |
+| Convolution | kernel 7, residual blocks, batch normalization | 7 points are 70 minutes, about the time a planet needs to enter the star's disk; the shortcut keeps gradients alive in a deep network | no |
+| Activation | GELU | smooth around zero, so small negative signals (a faint dip is one) are damped but not cut to zero as with ReLU; the usual partner of a transformer | no |
+| Middle | transformer, 4 layers, 4 heads, normalization first | one dip has no second dip to compare with, only the rest of the window. Salinas et al. 2025 found 4 layers best | transformer or none: yes |
+| Decoder | upsampling with skip connections (U-Net) | the skips bring back the exact timing that the encoder threw away | no |
+| Window output | from the 16 highest time steps and the pooled tokens | a transit fills only a small part of the window; a plain average would drown it | no |
+| Physics output | no gradient into the per-step output; depth in units of the noise | both cured a measured fault (section 11) | yes |
+
+The code of the network itself (the repository's `src/transit_hunter/model.py`, printed here so that it can be read in place):"""),
+    (CODE, """import inspect
+from IPython.display import Code
+from transit_hunter.model import ModelConfig, ResBlock, TransitUNet
+
+display(Code("\\n\\n".join(inspect.getsource(c) for c in (ModelConfig, ResBlock, TransitUNet)), language="python"))"""),
     (CODE, """unet = build_model("unet", detach_locator=True, depth_in_noise=True)
 astronet = build_model("astronet")
 print(f"TransitUNet: {n_params(unet):,} parameters | AstroNet: {n_params(astronet):,} parameters")
@@ -140,6 +163,13 @@ synthetic flares and star spots as negatives, time reversal, and the checkpoint 
 recall at 1% false alarms on findable transits. Here: 40 short epochs (8,000 windows each) on ~400 training light curves
 (the project: 30-40 epochs of 60,000 windows on ~10,000). On a free T4 GPU the whole notebook takes 10-15 minutes. On a CPU, lower
 `EPOCHS` and `EPOCH_WINDOWS`.
+
+**The loss** is a sum: cross-entropy for the window ("is there a transit?"), cross-entropy plus Dice overlap for the time steps ("where?"; Dice, because
+only a few percent of the steps are in transit), and half the weight for the physics head (error of its numbers + difference between the redrawn and the real dip).
+
+**Settings at full scale.** Compared by training again: the redraw loss (no benefit), synthetic flares, spots and time reversal (no measurable benefit),
+the share of upside-down noise (0 or 25%), of longer transits (0 or 30%) and of windows with two transits (0, 10 or 30%). Standard values that we did not tune:
+learning rate 0.001 with a one-cycle schedule, weight decay 0.01, batch size 128, dropout 0.1, gradients clipped at 1. Within one training, the validation stars choose the epoch.
 
 **A lesson about starting weights.** With PyTorch's standard starting weights the AstroNet CNN often never started to learn here: its loss
 stayed at 0.693, a coin toss. The reason: in the untrained network the difference between two windows shrinks at every layer, to about
@@ -162,7 +192,7 @@ for name, conf in {
     (MD, """## 7. Results: demo next to full scale
 The demo numbers come from ~600 stars and one training per network (only
 ~150 empty test windows, so "recall at 1% false alarms" rests on 1-2 windows): they are noisy and lower than the
-full-scale ones. Both networks should beat the box search clearly. The gap between the two networks is not reliable here; at full scale AstroNet finds 87% of the findable transits, about 4 points behind TransitUNet. The fair comparison is the full-scale table: the project's test split
+full-scale ones. Both networks should beat the box search clearly. The gap between the two networks is not reliable here; at full scale the two are only 1.4 points apart (section "A fair comparison"). The table below is the full-scale one of the development: the project's test split
 (1,376 clean M dwarfs, 5 seeds per network).
 
 The last line gives the physics head's errors. They rest on about 44 dips and one short training: here the repaired size head is no better than the old one
@@ -197,8 +227,9 @@ includes zero means: not proven.
 - Without the **transformer** the network finds about 2 points fewer clear dips, and it marks less exactly where the dip is
   (`dice`, the overlap between the marked and the true dip). That network is also a third smaller, so we trained one more:
   no transformer, but wider layers until it is as big as the full model (1.57 M parameters against 1.59 M). It is no better than
-  the small one. So the gain comes from the transformer, not from size. For marking the dip this is clear; for finding dips
-  both ranges just include zero, so it is likely, not proven.
+  the small one, so size does not explain the difference. For marking the dip the gain is clear; for finding dips both ranges just include zero.
+- **The transformer again, on the 7,074 stars never used before:** against the equally big network it finds only 0.6 points more dips (95% range -0.2 to 1.5).
+  So we **cannot show that it finds more dips**. What stays: it marks them more exactly, and it uses the far light curve (next point); `results/fresh_stars_2026-12-26.md`.
 - **Does the transformer do what it was built for?** It should judge a dip against the rest of the window. We tested this without new training: everything
   farther than 12 hours from the dip was put in random order. As a control the same part was only reversed in time, which keeps the star's slow waves.
   TransitUNet finds 10 points fewer dips with random order than in the control (4 to 19); for the equally big network without transformer the
@@ -213,12 +244,14 @@ fairly, the baseline got the same training data. We also tried to make the basel
 batch normalization (rescaling the signal after every layer). Full scale, 5 seeds per row; `flipped_windows_pass` and
 `flare_windows_pass` are false alarms, so lower is better.
 
-- On equal terms TransitUNet finds 3.6 points more clear dips than the strongest AstroNet (1.4 to 5.7 points when the test stars are drawn
-  again). The three AstroNet versions are too close to rank; we compare with the one that did best on the test stars, which is the
+- **The final test, on 7,074 stars that no training, tuning or comparison ever used:** TransitUNet finds 93.2% of the clear dips, the strongest AstroNet 91.8%,
+  the box search 67.3%. The lead is **1.4 points (95% range 0.6 to 2.1)**: real, but small (`results/fresh_stars_2026-12-26.md`).
+- The table and the figure below come from the test split used during the development. There the lead looked bigger, 3.6 points (1.4 to 5.7). We compared about 20
+  versions on its 501 clear dips, which favours the version chosen that way; other stars and luck can add to it. The three AstroNet versions are too close to rank; we compare with the one that did best on the test stars, which is the
   choice that favours the baseline.
 - If the 5 trainings of each network vote together, AstroNet gains 1.4 points and TransitUNet nothing: the lead is then 2.2 points (0.2 to 4.6),
   `results/calibration_2026-12-16.md`.
-- The lead comes from faint dips (figure): between SNR 6 and 8 TransitUNet finds 62%, AstroNet 45%, the box search 2%.
+- The lead comes from faint dips (figure): between SNR 6 and 8 TransitUNet finds 62%, AstroNet 45%, the box search 2% (on the never-used stars 51%, 45% and 2%).
 - That lead is measured on artificial transits of small stars. On 272 clear **real** single transits that other teams found, mostly around
   Sun-like stars, there is no measurable lead: up to 9.2 hours TransitUNet finds 80%, AstroNet 83%, the box search 36%. Both networks miss most
   transits longer than that (17% and 28% found), because the training had almost none (`results/known_single_transits_2026-12-16.md`).
@@ -380,8 +413,32 @@ def build() -> dict:
         "language_info": {"name": "python"}, "accelerator": "GPU"}, "nbformat": 4, "nbformat_minor": 5}
 
 
-def main():
+# AI-assisted (Claude), 26 Dec: a reader on GitHub or Colab sees the results without running anything
+def add_outputs(nb: dict, executed: dict) -> list[int]:
+    """Copy the saved outputs of a real run into the cells whose code is EXACTLY the same. Returns the code cells left without."""
+    done = {"".join(c["source"]): c for c in executed["cells"] if c["cell_type"] == CODE and (c.get("execution_count") or c.get("outputs"))}
+    empty = []
+    for k, c in enumerate(nb["cells"]):
+        if c["cell_type"] != CODE:
+            continue
+        run = done.get("".join(c["source"]))
+        if run is None:
+            empty.append(k)
+        else:
+            c.update(outputs=run["outputs"], execution_count=run["execution_count"])
+    return empty
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--outputs", action="append", default=[], help="an executed copy of this notebook (results/kaggle/<date>/outputs/notebook/"
+                    "executed.ipynb); without it the outputs already saved in the notebook are kept where the code did not change")
+    a = ap.parse_args(argv)
     nb = build()
+    for f in a.outputs or ([OUT] if OUT.exists() else []):
+        add_outputs(nb, json.loads(Path(f).read_text(encoding="utf-8")))
+    empty = [k for k, c in enumerate(nb["cells"]) if c["cell_type"] == CODE and not (c["outputs"] or c["execution_count"])]
+    print(f"code cells without saved outputs: {empty or 'none'}")
     for k, c in enumerate(nb["cells"]):
         c["id"] = f"cell-{k:02d}"
     OUT.parent.mkdir(parents=True, exist_ok=True)

@@ -81,7 +81,7 @@ Each line compares five trained networks with five others (four for the flares a
 
 | Without ... | Result |
 |---|---|
-| the transformer | about 2 points fewer; not proven beyond the luck of the test stars, but a bigger network without it does not close the gap |
+| the transformer | about 2 points fewer on the first test stars, only 0.6 on 7,074 new ones (range -0.2 to 1.5): not proven. It does mark the place of the dip more exactly, and a bigger network without it does not close that gap |
 | the stop between physics head and output 1 | about 4 points fewer. This was our first design |
 | the physics head | no change in finding dips. It is there for the length and the time |
 | the drawn dip in the loss | no benefit that we could measure |

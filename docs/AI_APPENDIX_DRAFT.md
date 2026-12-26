@@ -46,6 +46,7 @@ reject. All are in `docs/AUTO_DECISIONS.md` with the evidence and a "to review" 
 - Two "repeating planets" were known planets on neighbouring stars; two "perfect" dips were stars that fade irregularly.
 - The AstroNet baseline sometimes did not start to learn (the signal vanished in the untrained network). After a fix (He weights, batch normalization)
   the strongest version became the baseline, and our lead shrank from 4.6 to 3.6 points. (16 Dec)
+- For four weeks all versions were compared on the same test stars. On 7,074 new stars the lead over AstroNet is 1.4 points, not 3.6, and the transformer's gain of 2 points is 0.6 and no longer proven; found in an audit. The README had also set the box search's result for one strength of dip (11%) next to the networks' overall result; on equal terms it finds 67%. (26 Dec)
 - Passing asteroids made fake dips that the light-curve checks could not see; found by looking at the pixel images, a new check removes them. (16 Dec)
 - All results came from artificial transits. On 272 real known transits there was no measurable lead over AstroNet; the report now says both. (16 Dec)
 - The estimate of how many planets we should find counted short dips (under 1.5 hours) as findable; on known planets the search found 0 of 119. (17 Dec)

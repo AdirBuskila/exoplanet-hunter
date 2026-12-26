@@ -11,20 +11,23 @@ Standard planet searches need repeating dips, so long-period planets are often m
 > marked `# AI-assisted (Claude)`. Claude also ran most experiments on its own. What was done when: [`docs/AI_USAGE.md`](docs/AI_USAGE.md);
 > every decision with its reason: [`docs/AUTO_DECISIONS.md`](docs/AUTO_DECISIONS.md).
 
-## Results so far (24 Dec 2026)
+## Results so far (26 Dec 2026)
 Main number: how many clear transits (signal-to-noise ratio of at least 7) are found when 1% of the empty windows give a false alarm.
 
-| Method | Artificial transits, unseen M dwarfs | Real single transits up to 9.2 h (217) | Longer real ones (55) |
+| Method | Artificial transits, 7,074 never-used M dwarfs | Real single transits up to 9.2 h (217) | Longer real ones (55) |
 |---|---|---|---|
-| **TransitUNet** (ours) | **89.7%** | 79.5% | 17% |
-| AstroNet-style CNN (strongest of 3 versions) | 86.2% | 83.3% | 28% |
-| Box search (classical) | 11% at signal-to-noise 10-15 | 36.4% | 45% |
+| **TransitUNet** (ours) | **93.2%** | 79.5% | 17% |
+| AstroNet-style CNN (strongest of 3 versions) | 91.8% | 83.3% | 28% |
+| Box search (classical) | 67.3% | 36.4% | 45% |
 
 ![Share of artificial transits found, by strength of the dip: TransitUNet leads for faint dips](docs/img/results/recovery_by_snr.png)
 
-- The lead over AstroNet is 3.6 points (95% range 1.4 to 5.7) on artificial transits (2.2 points, 0.2 to 4.6, when 5 trainings of each vote together). On real transits found by other teams, mostly around Sun-like stars, there is
+- The lead over AstroNet is real but small: **1.4 points (95% range 0.6 to 2.1)** on stars that no training, tuning or comparison ever used ([`fresh_stars`](results/fresh_stars_2026-12-26.md)). On the test
+  split that we used during the development it looked bigger, 89.7% against 86.2% (3.6 points, 1.4 to 5.7). Likely reasons: about 20 comparisons on the same 501 transits favour the chosen network, other stars, and luck; we did not separate them. The figure above still shows that split.
+  On real transits found by other teams, mostly around Sun-like stars, there is
   **no measurable lead**. Details: [`model_results`](results/model_results_2026-11-29.md), [`known_single_transits`](results/known_single_transits_2026-12-16.md).
-- The transformer does its job: if the light curve farther than 12 hours from the dip is put in random order, TransitUNet finds 10 points fewer dips (4 to 19) than in a control
+- The transformer's gain in finding dips is **not confirmed**: 0.6 points on the never-used stars (95% range -0.2 to 1.5, against an equally big network without it); on the development split it looked like
+  2 points. There it did mark the place of a dip more exactly. And it uses the context it was built for: if the light curve farther than 12 hours from the dip is put in random order, TransitUNet finds 10 points fewer dips (4 to 19) than in a control
   where that part is only reversed; for an equally big network without transformer it makes no difference. Details: [`context_use`](results/context_use_2026-12-17.md).
 - The search of 17,284 light curves (sectors 99-108) ends with 10 stars that pass all automatic checks; by eye, 1 is promising and 4 are unclear. Sectors 73-98
   (about 32,600 more light curves) gave no promising new candidate; the best-looking dip there was stray light after a data gap, now caught by a check. Sectors 25-30
@@ -49,7 +52,7 @@ Main number: how many clear transits (signal-to-noise ratio of at least 7) are f
 | | |
 |---|---|
 | ![Every training as one dot](docs/img/results/every_training.png) | ![False alarms on upside-down light curves before and after training with them](docs/img/results/upside_down.png) |
-| **Which part helps.** Without the transformer about 2 points are lost; the physics head hurts if it is trained jointly. | **Upside-down test.** No planet can make a bump, so every alarm there is false. |
+| **Which part helps.** Development stars: without the transformer about 2 points fewer (0.6 and not proven on new stars); the physics head hurts if it is trained jointly. | **Upside-down test.** No planet can make a bump, so every alarm there is false. |
 | ![Depth of real transits by the physics head, before and after the repair](docs/img/results/planet_size.png) | ![Expected and found planets](docs/img/results/expected_vs_found.png) |
 | **The repaired physics head.** Once it is told the noise, its depths of real transits are right. | **Fewer planets than expected**, see above. |
 

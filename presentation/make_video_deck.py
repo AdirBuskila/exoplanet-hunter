@@ -13,7 +13,7 @@ from pathlib import Path
 
 import numpy as np
 
-from transit_hunter.demo import ABLATIONS, EQUAL_TERMS, RECOVERY_BY_SNR
+from transit_hunter.demo import ABLATIONS, RECOVERY_BY_SNR
 
 HERE = Path(__file__).resolve().parent
 SCRIPT = HERE.parent / "docs" / "VIDEO_SCRIPT_DRAFT.md"
@@ -98,10 +98,16 @@ def stat(value: str, text: str, cls: str = "") -> str:
     return f'<div><div class="stat {cls}">{value}</div><div class="stat-l">{text}</div></div>'
 
 
+def fresh_result() -> tuple[float, ...]:
+    """(ours, AstroNet, lead, low, high) in percent, from the page of the one-time test on never-used stars."""
+    text = (HERE.parent / "results" / "fresh_stars_2026-12-26.md").read_text(encoding="utf-8")
+    row = next(ln for ln in text.splitlines() if ln.startswith("| **Main:**"))
+    return tuple(100 * float(v) for v in re.findall(r"[+-]?\d\.\d+", row))
+
+
 def slides() -> list[tuple[str, str]]:
     """(slide HTML, speaker notes) in order."""
-    eq = EQUAL_TERMS[EQUAL_TERMS["flipped_noise_in_training"]].set_index("model")["findable_recall_at_1pct"] * 100
-    ours, best = eq["TransitUNet"], eq["AstroNet, batch normalization (strongest baseline)"]
+    ours, best, lead, low, high = fresh_result()      # 26 Dec: on stars that were never used before
     planets = json.loads((HERE.parent / "results" / "figures_data.json").read_text(encoding="utf-8"))["yield"]      # 22 Dec: all six searches
     expected, known, new = (sum(r[k] for r in planets) for k in ("expected", "known", "new"))
     title = proposal_slide(1).replace("Final project proposal", "DRAFT <span class=\"n\">·</span> Final project")
@@ -127,24 +133,24 @@ def slides() -> list[tuple[str, str]]:
       <p class="lede">One dip has no second dip to compare with, so the network compares it with the rest of the star's light.</p>""", foot="1.6 million parameters."), script_notes(4)))
     out.append((frame("Results · artificial planets", f"The lead is real, but small: <span class='x'>{ours:.1f}%</span> against {best:.1f}%.", f"""
       <div class="cols c3" style="align-items:start">{stat(f"{ours:.1f}%", "of the clear dips found by TransitUNet", "x")}{stat(f"{best:.1f}%", "by the strongest of three AstroNet versions")}
-      {stat("+3.6", "points; 95% range 1.4 to 5.7", "hl")}</div>
+      {stat(f"{lead:+.1f}", f"points; 95% range {low:.1f} to {high:.1f}", "hl")}</div>
       <p class="lede" style="margin-top:70px !important">Clear = at least 7 times stronger than the noise. Found = scored above the level that only 1 in 100 empty windows passes.</p>""", top=340,
-                      foot="Test stars that no network trained on. 5 trainings per network, same training data. The lead is 3.6 before rounding the two numbers. Source: results/model_results_2026-11-29.md"), script_notes(5, 0, 2)))
+                      foot="About 7,000 stars that no training, tuning or comparison ever used. 5 trainings per network, same training data. Source: results/fresh_stars_2026-12-26.md"), script_notes(5, 0, 2)))
     out.append((frame("Results · where the lead comes from", "The difference is in the <span class='hl'>faint</span> dips.", '<figure class="chart" style="margin:0">' + lines(
         list(r["snr"]), [("TransitUNet (ours)", OURS, 100 * r["transit_unet"], 2, -235, -18), ("AstroNet", ASTRO, 100 * r["astronet_best"], 2, 16, 34),
                          ("Box search", BOX, 100 * r["box_search"], 4, 16, 30)], title="Share of artificial transits found, by strength of the dip") + "</figure>", top=230,
-                      foot="Share of artificial transits found at 1% false alarms. Source: results/model_results_2026-11-29.md, results/baseline_mdwarf.json"), script_notes(5, 2, 3)))
+                      foot="First test stars, where the lead looked bigger (3.6 points) than on new stars. Share found at 1% false alarms. Source: results/model_results_2026-11-29.md, results/baseline_mdwarf.json"), script_notes(5, 2, 3)))
     out.append((frame("Results · real planets", "On real transits found by other teams: <span class='hl'>no measurable lead</span>.", '<figure class="chart" style="margin:0">' + bars(
         ["up to 9.2 hours (217 transits)", "longer (55 transits)"], three, [[79.5, 83.3, 36.4], [17.1, 28.4, 45.5]], height=490, title="Share of real single transits found") + "</figure>" + legend(three),
                       foot="272 clear single transits, mostly of Sun-like stars. Threshold: 1% of upside-down windows. 95% range of our lead, short ones: -11 to +6 points. Source: results/known_single_transits_2026-12-16.md"), script_notes(5, 3, 4)))
-    out.append((frame("Take one part out, train again", "Of the parts tested, only the <span class='x'>transformer</span> helps.", f"""
+    out.append((frame("Take one part out, train again", "The <span class='x'>transformer</span> places dips better. More dips found? Not proven.", f"""
       <table class="tbl"><tr><th>Without</th><th>Clear dips found</th><th>Overlap with the true dip</th><th>Reading</th></tr>
       <tr><td>nothing (chosen network)</td><td>{ab("nothing (chosen detector)")}</td><td></td></tr>
-      <tr><td>transformer</td><td>{ab("transformer")}</td><td class="hl">places the dip less exactly; probably finds fewer</td></tr>
+      <tr><td>transformer</td><td>{ab("transformer")}</td><td class="hl">places the dip less exactly; on new stars only 0.6 points fewer found (not proven)</td></tr>
       <tr><td>transformer, other layers made wider</td><td>{ab("transformer (network widened to the same size)")}</td><td class="hl">size does not repair it</td></tr>
       <tr><td>loss for drawing the dip again</td><td>{ab("redraw-the-dip loss")}</td><td>no benefit measured</td></tr>
       <tr><td>artificial flares, spots, time reversal</td><td>{ab("synthetic flares, spots, time reversal")}</td><td>no benefit measured</td></tr></table>""", top=230,
-                      foot="Overlap = Dice score (1 = perfect). Trained without upside-down noise, so the first row differs a little from the results slide. Source: results/model_results_2026-11-29.md"), script_notes(5, 4)))
+                      foot="Overlap = Dice score (1 = perfect). Table: first test stars, trained without upside-down noise; new stars: results/fresh_stars_2026-12-26.md. Source: results/model_results_2026-11-29.md"), script_notes(5, 4)))
     out.append((frame("What went wrong · 1", "The physics head made detection <span class='hl'>worse</span>.", '<div class="cols c55-45" style="align-items:start"><figure class="chart" style="margin:0">' + bars(
         ["no physics head", "trained together", "one path cut"], [("TransitUNet", OURS)], [[90.8], [86.7], [90.6]], width=900, height=480, label="{:.1f}%", title="Clear dips found") + """</figure><ul class="bul">
         <li>Both tasks trained together: <b>4 points lost</b>.</li><li>Cause: its gradients changed the point-by-point output.</li>

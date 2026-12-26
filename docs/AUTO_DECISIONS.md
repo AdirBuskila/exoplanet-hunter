@@ -1274,3 +1274,13 @@ Format: date, decision, alternatives, why (with numbers), what to review.
   Alternative: leave the GPU idle this week. Not chosen: a reader will ask this question, and the budget is there.
 - **Corrected:** the notebook and `docs/MODEL_EXPLAINED.md` said "trained with 30% longer artificial transits". Right is: 30% of the artificial transits were made longer (run 19).
 - **To review:** why a fair comparison needs the same training data for both networks.
+
+## 2026-12-26 (chat, audit asked for by Adir): the main result on never-used stars, and a freeze
+- **Found:** all comparisons since 29 Nov (about 20) used one test split with 501 clear transits. The README also compared the box search's result for one strength of dip (11%) with the networks' overall result.
+- **Test, rules written before any score** (`scripts/66_fresh_stars.py`): 7,074 stars that no training, tuning or comparison used, 5,054 clear transits. TransitUNet 93.2%, AstroNet 91.8%, box search 67.3%.
+- **Decision 1: the main number is now this lead, 1.4 points (0.6 to 2.1), not 3.6.** It is confirmed (the range is above zero) but smaller. The old number stays as "development split". Why it shrank is not separated: repeated choosing, other stars, luck.
+- **Second question, same rule: does the transformer find more dips? NOT confirmed:** 93.7% against 93.1% for the equally big network without it, 0.6 points (-0.2 to 1.5). The older text said about 2 points. It stays in the network
+  (it marks the dip more exactly, it uses the far light curve, and all searches ran with it), but no text may say any more that it is shown to find more dips. The other comparisons (noise for the physics head, two-transit training) show no clear loss, as before.
+- **Decision 2: the upside-down test stays as it is.** The networks were trained with upside-down noise, so it could be too kind. It is not: at the cut the clean stars of sectors 99-108 give 39 events the right way up and 122 upside down.
+- **Decision 3: no new experiments except the three in CLAUDE.md, and a freeze on 10 January.** Alternative: go on as before. Not chosen: the brief asks for analysis, a notebook and a video; more than 100 decisions wait for a review that nobody can do in one go. The seven that matter are in `docs/FOR_ADIR.md`.
+- **Decision 4: the notebook shows the network's code, a reason for every part, the settings with "tested" or "not tuned", and saved outputs.** The brief asks for these; the notebook had none of them.
