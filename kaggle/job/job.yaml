@@ -156,11 +156,21 @@
 # Fixed now: this is a description, not a choice. The main table (0.897 against 0.862, both with at most one transit per window) stays. Added next to it, whatever
 # comes out: TransitUNet 0.888 (run 24) against this group, with the star bootstrap (script 27). No search, no setting and no recommended training depends on it.
 # About 0.28 h each: ~1.5 GPU h. No data sync needed.
+# Run 26 finished 26 Dec 04:35 UTC (1.7 GPU h).
+#
+# Run 27 (written 26 Dec 06:45): a small tuning table for the notebook. The course brief asks for hyperparameter tuning, and the learning rate and the number of
+# transformer layers were never varied. Run 24's settings (unet_detloc_noise_two10: learning rate 0.001, 4 layers) with ONE thing changed, seeds 0 and 1 each:
+# learning rate 0.0003 / 0.003, layers 2 / 6. Compare the VALIDATION findable recall at 1% false alarms with run 24's seeds 0 and 1 (never the test split).
+# Fixed now: this is a sensitivity table. No network, setting, search or main number is replaced, whatever comes out. Two seeds show only big differences.
+# About 0.3 h each: ~2.5 GPU h. No data sync needed. It is the last training before the freeze of 10 Jan.
 job: train
-time_limit_h: 3
+time_limit_h: 5
 runs:
-  - {name: astronet_norm_two10_s0, model: astronet, model_kw: {norm: true}, loss: {seg_weight: 0.0, lambda_phys: 0.0}, pipeline: {p_neg_invert: 0.25, p_second_transit: 0.1}, amp: false, epochs: 40, time_budget_h: 0.6, seed: 0}
-  - {name: astronet_norm_two10_s1, model: astronet, model_kw: {norm: true}, loss: {seg_weight: 0.0, lambda_phys: 0.0}, pipeline: {p_neg_invert: 0.25, p_second_transit: 0.1}, amp: false, epochs: 40, time_budget_h: 0.6, seed: 1}
-  - {name: astronet_norm_two10_s2, model: astronet, model_kw: {norm: true}, loss: {seg_weight: 0.0, lambda_phys: 0.0}, pipeline: {p_neg_invert: 0.25, p_second_transit: 0.1}, amp: false, epochs: 40, time_budget_h: 0.6, seed: 2}
-  - {name: astronet_norm_two10_s3, model: astronet, model_kw: {norm: true}, loss: {seg_weight: 0.0, lambda_phys: 0.0}, pipeline: {p_neg_invert: 0.25, p_second_transit: 0.1}, amp: false, epochs: 40, time_budget_h: 0.6, seed: 3}
-  - {name: astronet_norm_two10_s4, model: astronet, model_kw: {norm: true}, loss: {seg_weight: 0.0, lambda_phys: 0.0}, pipeline: {p_neg_invert: 0.25, p_second_transit: 0.1}, amp: false, epochs: 40, time_budget_h: 0.6, seed: 4}
+  - {name: unet_two10_lr0003_s0, model_kw: {detach_locator: true, depth_in_noise: true}, pipeline: {p_neg_invert: 0.25, p_second_transit: 0.1}, lr: 0.0003, epochs: 30, time_budget_h: 0.6, seed: 0}
+  - {name: unet_two10_lr0003_s1, model_kw: {detach_locator: true, depth_in_noise: true}, pipeline: {p_neg_invert: 0.25, p_second_transit: 0.1}, lr: 0.0003, epochs: 30, time_budget_h: 0.6, seed: 1}
+  - {name: unet_two10_lr003_s0, model_kw: {detach_locator: true, depth_in_noise: true}, pipeline: {p_neg_invert: 0.25, p_second_transit: 0.1}, lr: 0.003, epochs: 30, time_budget_h: 0.6, seed: 0}
+  - {name: unet_two10_lr003_s1, model_kw: {detach_locator: true, depth_in_noise: true}, pipeline: {p_neg_invert: 0.25, p_second_transit: 0.1}, lr: 0.003, epochs: 30, time_budget_h: 0.6, seed: 1}
+  - {name: unet_two10_l2_s0, model_kw: {detach_locator: true, depth_in_noise: true, n_layers: 2}, pipeline: {p_neg_invert: 0.25, p_second_transit: 0.1}, lr: 0.001, epochs: 30, time_budget_h: 0.6, seed: 0}
+  - {name: unet_two10_l2_s1, model_kw: {detach_locator: true, depth_in_noise: true, n_layers: 2}, pipeline: {p_neg_invert: 0.25, p_second_transit: 0.1}, lr: 0.001, epochs: 30, time_budget_h: 0.6, seed: 1}
+  - {name: unet_two10_l6_s0, model_kw: {detach_locator: true, depth_in_noise: true, n_layers: 6}, pipeline: {p_neg_invert: 0.25, p_second_transit: 0.1}, lr: 0.001, epochs: 30, time_budget_h: 0.6, seed: 0}
+  - {name: unet_two10_l6_s1, model_kw: {detach_locator: true, depth_in_noise: true, n_layers: 6}, pipeline: {p_neg_invert: 0.25, p_second_transit: 0.1}, lr: 0.001, epochs: 30, time_budget_h: 0.6, seed: 1}
