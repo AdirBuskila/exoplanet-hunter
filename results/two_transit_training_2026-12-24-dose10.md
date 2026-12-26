@@ -27,3 +27,19 @@ Two minus one, alone: +0.01 (-0.01 to +0.04).
 - The dose was chosen after seeing run 23, and tested on the same stars. It is a follow-up, not an independent confirmation.
 - The cure is large but not complete: a dip with an equal neighbour is still found less often than one that is alone (-0.09, range -0.12 to -0.06).
 - The candidate lists come from the 15 older search networks, trained with one transit per window. They keep this weakness; no search is repeated.
+
+## 26 Dec: the baseline with the same training (run 26)
+
+(AI-assisted: written by Claude, the scheduled task.)
+
+The AstroNet baseline (batch norm) never got the second transit in its training windows. Run 26 trained it that way: 5 seeds, everything else as in run 17, 1.7 GPU hours.
+It was fixed before the run that this describes the comparison and changes no setting, search or main number.
+
+| trained with a second transit in 10% of the transit windows | findable recall at 1% false alarms (lowest-highest seed) |
+|---|---|
+| TransitUNet (run 24) | 0.888 (0.870-0.906) |
+| AstroNet, batch norm (run 26) | 0.861 (0.842-0.880) |
+
+- Lead of the TransitUNet: 2.7 points, 95% range 0.2 to 5.5 (test stars and seeds drawn again 2,000 times, script 27). The range only just stays above zero.
+- AstroNet without the second transit had 0.862, so this training makes no visible difference to its result on single dips.
+- These are the 1,184 development stars, which were used for about 20 comparisons. Read it as a check under equal training, not as the main number.
