@@ -8,7 +8,7 @@ These are the ones that carry the project. About 15 minutes each. **Answer in yo
 | When | What | Who |
 |---|---|---|
 | **Thu 7 Jan, 11:04** | Hand in the proposal on Moodle (see "Proposal" below) | you |
-| Sun 10 Jan | Numbers are frozen: no new training, search or test after this | the scheduled task |
+| Sun 10 Jan | Numbers are frozen: no new training, search or test after this | done (28 Dec) |
 | 10 - 24 Jan | Your answers below; rewrite the notebook text and the video script | you, with Claude's help |
 | 24 Jan - 7 Feb | Record and upload the video (10-15 minutes) | you |
 | **Sun 14 Feb, 18:05** | Links to the notebook and the video on Moodle | you |
@@ -35,4 +35,4 @@ Also check the sentence "reviews and can explain every part of the pipeline": it
 ## Small things that need your hands
 - Open the notebook on Colab once with your own account and run it: that is how the lecturer may open it.
 - The PC restarts without warning (since 3 Nov, before this project existed). Keep it on the charger and have the hardware checked before you record the video.
-- Around 1 Feb: report the eclipsing binary to ExoFOP (you decided this on 16 Dec).
+- Around 1 Feb: the eclipsing binary (you decided on 16 Dec to report it to ExoFOP). Ask their help desk first: since 2026 ExoFOP takes planet candidates only after a peer-reviewed publication.

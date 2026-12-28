@@ -15,6 +15,6 @@ Proposal due 7 Jan 2027. Final submission 14 Feb 2027. Updated by Claude on 26 D
 | until 7 Jan | Proposal | written; Adir hands it in |
 | **10 Jan** | Freeze: no new training, search or number after this | notebook runs on a Kaggle GPU; has runs 19-20 and the repaired size head (run 21) |
 | January - 14 Feb | Video, report texts, AI appendix: Adir's own words | drafts exist (`docs/VIDEO_SCRIPT_DRAFT.md`, `docs/AI_APPENDIX_DRAFT.md`) |
-| February and later | Candidates to ExoFOP (Adir), optional Research Note | open |
+| February and later | Code to Zenodo; show the method and the 2 dips to an exoplanet researcher (ExoFOP now needs a peer-reviewed publication first) | open |
 
 Good place to start for the video: [`MODEL_EXPLAINED.md`](MODEL_EXPLAINED.md), the network step by step.

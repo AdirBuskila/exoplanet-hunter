@@ -120,7 +120,7 @@ Put your Kaggle username and API token in `.env` (copy `.env.example`; `.env` is
 .venv/Scripts/python.exe scripts/kaggle_sync_data.py            # upload code + data to a private Kaggle dataset
 .venv/Scripts/python.exe scripts/kaggle_run.py                  # run kaggle/job on a Kaggle GPU, fetch results
 ```
-A Claude Code scheduled task runs `kaggle_run.py` several times a day. It skips the run when nothing changed and keeps the week under
+Until 28 Dec 2026 a Claude Code scheduled task ran `kaggle_run.py` several times a day. The script skips the run when nothing changed and keeps the week under
 25 GPU-hours (Kaggle's week starts Saturday 00:00 UTC).
 
 ## How one training example is made

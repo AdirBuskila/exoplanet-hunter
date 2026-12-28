@@ -122,7 +122,7 @@ Third, a blind test of the look by eye: no artificial planet was thrown out, but
 What is left may mean that such planets are rarer around these stars than the Kepler numbers say, but I cannot claim that.
 [ADIR: the judge in the blind test was a fresh Claude agent, not you: say so. Which explanation do you believe?]
 
-[Do not show star names before the candidates are on ExoFOP.]
+[Do not show star names of candidates.]
 
 Source: `results/candidates_search_2026-12-15_2026-12-15.md`, `results/candidates_search_2026-12-16_older_2026-12-16.md`,
 `results/candidates_search_2026-12-17_s85_88_2026-12-17.md`, `results/background_known_2026-12-16.md`, `results/background_ecliptic_2026-12-16.md`,

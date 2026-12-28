@@ -39,6 +39,12 @@ confirmation needs follow-up by other teams.
   Ablations planned: no recon loss, no physics head, no flares/spots.
 - **The full diary of all runs is in `docs/HISTORY.md`** (read the part you need, not all of it). Below: the state on 26 Dec 2026.
 
+### 28 Dec 2026 (these win over everything below)
+- Adir: the project is finished, only the submission is left. Scheduled task `kaggle-daily-gpu` is PAUSED (he asked to delete it; the app only allows that from another session). No more runs.
+- Submission package: `submission/` (private, not in git): checklist, answer sheet, corrected proposal, what to do afterwards. The AI appendix may be at most half a page.
+- The course's project page now says "Submit the project in pairs"; Adir must ask the lecturer if working alone is fine. The AI policy lets the lecturer ask for oral explanations.
+- ExoFOP takes new candidates only after a peer-reviewed publication, and RNAAS no longer takes simple candidate notes (checked 28 Dec): don't promise either.
+
 ### PRIORITIES since the audit of 26 Dec 2026 (these win over every older "next" in this file, in HISTORY and in AUTO_DECISIONS)
 - The science is good enough for the course; what is missing is ADIR: his own answers, his own text, the video. `docs/FOR_ADIR.md` has the dates and the seven things he must understand and answer.
   The list of allowed experiments (runs 25c, 26, 27, sectors 31-36) is DONE since 26 Dec. No new ones.
