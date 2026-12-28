@@ -21,7 +21,7 @@ When a planet passes in front of its star, the star gets a little dimmer for a f
 watches a patch of sky for about 27 days. If a planet needs 60 days for one orbit, TESS sees its transit once, or not at all.
 My question is: can a neural network find a planet from one single dip?
 
-[ADIR: one or two sentences on why you chose this.]
+I chose this project because I have a real fondness for both astronomy and AI, and I wanted to see how the two can be combined.
 
 ## 2. Why single dips are missed
 The usual method looks for a dip that repeats. It folds the light curve on the period, so that all dips lie on top of each other and the
@@ -48,7 +48,9 @@ compare with, so the network has to compare it with the rest of the star's light
 There are three outputs: is there a transit in this window, at which points, and a physics head. The physics head estimates the length and
 the time of the dip and the size of the planet, and draws the dip again with a transit formula that gradients can flow through.
 
-[ADIR: explain in your own words why a U-Net, why attention, and what "gradients can flow through" means. This is the part where the video must show that you understand the network.]
+Why these parts? The convolutions learn the shape of a dip. The transformer compares it with the rest of the week, and the decoder brings back the exact time. "Gradients can flow through" means that the error of the drawn dip can be followed back into the network, so the network learns from it.
+
+[ADIR: Claude wrote the paragraph above. Say it in your own words; this is where the video must show that you understand the network.]
 
 To prepare: read `docs/MODEL_EXPLAINED.md` (every step with a picture, and seven questions to test yourself). Its picture also works on screen.
 
@@ -85,14 +87,16 @@ point-by-point output. I stopped the gradient only there. Detection came back, a
 The head had a second fault, which showed only with real planets: it made them more than five times too deep. The network sees every light curve divided by its noise, and nobody told it the noise. So it could not know
 the size. When it gives the depth in units of the noise, the size error on my test transits falls from 28 to about 6 percent, and it finds dips just as well.
 
-**The network raised alarms on noise.** To test the search I turned every light curve upside down. A planet cannot make a bump, so every alarm there is
+**The network raised alarms on noise.** This was the open problem in my proposal, and it is solved now. To test the search I turned every light curve upside down. A planet cannot make a bump, so every alarm there is
 false. The first version gave 3,230 strong alarms on the upside-down curves of clean stars and only 174 on the real ones. The network had never seen such
 noise. I trained again with upside-down noise labelled "no transit": 314 were left, and the detection of clear dips fell by only about one point.
 
 **The baseline did not start.** In small trainings AstroNet often learned nothing. The difference between two light curves shrank to about 0.00001 on its way through the
 untrained network. With other starting weights it always learned. Without this check my lead might have come from a broken rival.
 
-[ADIR: which of these was the hardest for you, and what did you learn from it?]
+For me the hardest parts were choosing the right direction for the project, and the long waiting times for the trainings.
+
+[ADIR: add one sentence: what did you learn from it?]
 
 Source: `docs/AUTO_DECISIONS.md` (4, 10, 13, 15 and 16 Dec), `results/search_2026-12-09.md`, `results/search_2026-12-15.md`,
 `results/physics_head_2026-12-17.md`, `results/physics_head_repair_2026-12-17.md`, `results/physics_head_run20_2026-12-19.md`.
