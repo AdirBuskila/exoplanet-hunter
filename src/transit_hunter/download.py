@@ -85,14 +85,15 @@ def parse_curl_script(text: str) -> dict[tuple[int, int], str]:
     return out
 
 
-def sector_lc_urls(sector: int, cache_dir: Path) -> dict[tuple[int, int], str]:
-    """All SPOC 2-min light-curve URLs of one sector (script cached in cache_dir)."""
+# AI-assisted (Claude), 28 Dec 2026: tries again when the archive answers "503 Service Unavailable" (it stopped the notebook on Colab)
+def sector_lc_urls(sector: int, cache_dir: Path, tries: int = 8) -> dict[tuple[int, int], str]:
+    """All SPOC 2-min light-curve URLs of one sector (script cached in cache_dir). Waits 5, 10, 15, ... seconds between tries."""
+    from .targets import _get
+
     cache = Path(cache_dir) / f"tesscurl_sector_{int(sector)}_lc.sh"
     if not cache.exists():
         cache.parent.mkdir(parents=True, exist_ok=True)
-        req = urllib.request.Request(CURL_SCRIPT_URL.format(sector=int(sector)), headers={"User-Agent": "python-urllib"})
-        with urllib.request.urlopen(req, timeout=300) as r:
-            cache.write_bytes(r.read())
+        cache.write_bytes(_get(CURL_SCRIPT_URL.format(sector=int(sector)), timeout=120, tries=tries))
     return parse_curl_script(cache.read_text())
 
 

@@ -231,7 +231,7 @@ def body(slide, video):
     cw = 38.2
     title(slide, X0, y, cw, "Conclusions")
     rows = [("Goal in the proposal", "Result"),
-            ("Beat both baselines", "{D9480F|Partly.} Yes for M dwarfs with artificial planets; on real transits equal to AstroNet, twice the box search"),
+            ("Beat both baselines", "{D9480F|Partly.} Yes for M dwarfs with artificial planets; on real ones no lead over AstroNet, twice the box search"),
             ("Search new sectors", "{D9480F|Met.} 25–36 and 73–109: 76,791 light curves"),
             ("Control false alarms", "{D9480F|Met.} 10 times fewer after the new training"),
             ("Estimate the planet", "{D9480F|Met.} On artificial planets: size error 6%, duration error 7%"),
@@ -249,7 +249,7 @@ def body(slide, video):
     rect(slide, xd, y - 0.3, dw, bottom - y + 0.3, NIGHT)
     title(slide, xd + 1.2, y, dw - 2, "Discussions", "FFFFFF")
     text(slide, xd + 1.2, y + 2.6, dw - 2.2, 10, [
-        "**Search again with two dips per training window:** a second dip nearby cut detection from 61% to 39%.",
+        "**Search older sectors again** with the new training: a second dip nearby cut detection from 61% to 39%.",
         "**Add pixel images,** to see when a neighbour star causes the dip.",
         "**Confirm the candidates** with other telescopes."], SMALL, "FFFFFF", gap=8, spacing=0.9)
     q = 5.6
@@ -264,7 +264,7 @@ def body(slide, video):
         b.name = "VIDEO QR PLACEHOLDER"
         fill(b.text_frame, "QR comes here", SMALL, PALE, "c", "m")
     text(slide, xv + q + 0.4, yq, 5, q, ["**Video**"], SMALL, "FFFFFF", anchor="m")
-    text(slide, X0, bottom + 0.35, W, 1.4, "Made with AI help: Claude (Anthropic) wrote code, ran experiments and drafted this poster. Full log in the code repository.", SMALL, SOFT, align="c")
+    text(slide, X0, bottom + 0.35, W, 1.4, "Made with AI help: Claude (Anthropic) wrote code, ran experiments, drafted this poster and drew the star. Full log in the repository.", SMALL, SOFT, align="c")
 
 
 def build(path, video, as_shapes=False):

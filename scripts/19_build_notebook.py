@@ -34,7 +34,7 @@ over time) of small red stars (M dwarfs).
 
 **This notebook** reruns the project at demo scale: about 600 light curves of one TESS sector instead of
 17,284 of ten sectors, a far shorter training. It runs end to end on a free Kaggle GPU
-in well under an hour (tested there; it is written to run on Colab too, but that was not tried yet). The full-scale numbers are shown next to the demo numbers at the end.
+in well under an hour, and on a free Colab T4 GPU as well (tested on both; if NASA's archive is busy, run the failed cell again). The full-scale numbers are shown next to the demo numbers at the end.
 The saved outputs below come from a complete run on a free Kaggle T4 GPU."""),
     (MD, """## 1. Setup
 Clones the project repository and installs it (the code lives in the package `transit_hunter`).

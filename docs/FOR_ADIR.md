@@ -33,6 +33,6 @@ It is complete. Two statements are older than the project now; change them only 
 Also check the sentence "reviews and can explain every part of the pipeline": it is about you, so it must be true when you sign it.
 
 ## Small things that need your hands
-- Open the notebook on Colab once with your own account and run it: that is how the lecturer may open it.
+- Done 28 Dec: the notebook ran on Colab with your account, all 18 code cells. NASA's archive failed once; the download now tries again by itself.
 - The PC restarts without warning (since 3 Nov, before this project existed). Keep it on the charger and have the hardware checked before you record the video.
 - Around 1 Feb: the eclipsing binary (you decided on 16 Dec to report it to ExoFOP). Ask their help desk first: since 2026 ExoFOP takes planet candidates only after a peer-reviewed publication.
